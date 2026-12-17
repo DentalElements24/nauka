@@ -1,0 +1,770 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Bundesländer & Hauptstädte · Training</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one task per screen, like a worksheet on graph paper; tab strip of task numbers on top, big touch targets for a tablet */
+:root{
+  --bg:#EDF1F6; --grid:#DCE3EC; --panel:#FFFFFF; --ink:#17223A; --muted:#5A6781; --line:#C9D2DF;
+  --accent:#2C55D8; --accent-soft:#E3EAFD; --ok:#17845A; --ok-soft:#DDF3E8; --bad:#C2412A; --bad-soft:#FBE3DD;
+  --code-bg:#F4F6FA; --sel:#2C55D8; --sel-ink:#FFFFFF; --note:#FFF5D6; --note-ink:#5C4500;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1522; --grid:#18202F; --panel:#172033; --ink:#E6EBF5; --muted:#9AA7C0; --line:#2C3850;
+  --accent:#7D9BFF; --accent-soft:#1F2C50; --ok:#4CC58E; --ok-soft:#123528; --bad:#FF8A70; --bad-soft:#3D1D17;
+  --code-bg:#111A2A; --sel:#7D9BFF; --sel-ink:#0F1522; --note:#3A3115; --note-ink:#F3DE9C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1522; --grid:#18202F; --panel:#172033; --ink:#E6EBF5; --muted:#9AA7C0; --line:#2C3850;
+  --accent:#7D9BFF; --accent-soft:#1F2C50; --ok:#4CC58E; --ok-soft:#123528; --bad:#FF8A70; --bad-soft:#3D1D17;
+  --code-bg:#111A2A; --sel:#7D9BFF; --sel-ink:#0F1522; --note:#3A3115; --note-ink:#F3DE9C; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-size:1.6rem;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font-family:var(--f-body);font-size:.85rem;font-weight:500;color:var(--muted);letter-spacing:0}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.lang button{border:0;background:transparent;color:var(--ink);font:600 1rem var(--f-body);padding:10px 18px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--sel-ink)}
+.score{font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:9px 14px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+nav button{flex:0 0 auto;min-width:48px;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:700 1.05rem var(--f-display);cursor:pointer;position:relative}
+nav button.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+nav button.done-ok{background:var(--ok-soft);border-color:var(--ok)}
+nav button.done-part{background:var(--note);border-color:var(--note-ink)}
+nav button.res{padding:0 14px;font-size:.95rem}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:18px;min-width:0}
+.thead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.thead h2{font-family:var(--f-display);font-size:1.3rem;margin:0;text-wrap:balance}
+.thead h2 span{color:var(--accent);margin-right:6px}
+.pts{font-family:var(--f-mono);color:var(--muted);white-space:nowrap}
+.section-label{font:600 .78rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:10px;min-width:0}
+.q{font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;min-height:52px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.opt .mk{flex:0 0 22px;height:22px;border:2px solid var(--muted);border-radius:6px;margin-top:2px;display:grid;place-items:center;font-size:14px;font-weight:700}
+.opt.radio .mk{border-radius:50%}
+.opt.on{border-color:var(--sel);background:var(--accent-soft)}
+.opt.on .mk{background:var(--sel);border-color:var(--sel);color:var(--sel-ink)}
+.opt.is-ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.miss{border-style:dashed;border-color:var(--ok)}
+.opt:disabled{cursor:default}
+.opt pre{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .opt{width:auto;min-width:110px;justify-content:center}
+pre,.mono{font-family:var(--f-mono);font-size:.92rem}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:12px 14px;margin:0;overflow-x:auto;line-height:1.55}
+.opt pre.code{border-left-width:1px;background:transparent;border:0;padding:0}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px}
+.match ol,.match ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.match li{display:flex;gap:8px}
+.match li b{min-width:26px;color:var(--accent);font-family:var(--f-display)}
+.mgrid{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.mgrid div{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.mgrid div:last-child{border-right:0}
+.mgrid span{text-align:center;font:700 1rem var(--f-display);padding:6px 0;border-bottom:1px solid var(--line)}
+.mgrid select{appearance:none;-webkit-appearance:none;border:0;background:var(--panel);color:var(--ink);font:700 1.15rem var(--f-display);text-align:center;text-align-last:center;min-height:52px;width:100%;cursor:pointer}
+.mgrid select.is-ok{background:var(--ok-soft)} .mgrid select.is-bad{background:var(--bad-soft)}
+.inrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:1.05rem}
+.inrow input{font:600 1.05rem var(--f-mono);padding:10px 12px;min-height:48px;width:min(100%,220px);border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.inrow input.is-ok{border-color:var(--ok);background:var(--ok-soft)} .inrow input.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.inrow sub{font-size:.75em}
+.fix{font:600 .9rem var(--f-mono);color:var(--ok)}
+.order-pool,.order-list{display:grid;gap:8px}
+.order-list{counter-reset:s}
+.order-list .opt{counter-increment:s}
+.order-list .opt::before{content:counter(s) ".";font:700 1rem var(--f-display);color:var(--accent);min-width:22px}
+.empty{color:var(--muted);font-style:italic;padding:8px 0}
+.serp{display:grid;gap:10px;font-family:Arial,Helvetica,sans-serif}
+.serp .bar{border:2px solid var(--muted);border-radius:999px;padding:10px 18px;color:var(--muted)}
+.serp .ai{border:2px solid var(--ok);background:var(--ok-soft);border-radius:10px;padding:12px 16px}
+.serp .ai b{display:block;margin-bottom:4px}
+.serp .res{border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+.serp .res .t{color:var(--accent);font-size:1.05rem}
+.serp .res .u{color:var(--ok);font-size:.8rem}
+.serp .res .d{color:var(--muted);font-size:.9rem}
+.serp .num{font:700 .75rem var(--f-body);background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:1px 7px;margin-right:6px}
+.tablewrap{overflow-x:auto}
+table.sheet{border-collapse:collapse;font-size:.88rem;min-width:560px}
+table.sheet th,table.sheet td{border:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}
+table.sheet th{background:var(--code-bg);font-weight:600;color:var(--muted)}
+table.sheet td.hl{background:var(--accent-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:50px;padding:0 22px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 1rem var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--sel-ink)}
+.btn:focus-visible,.opt:focus-visible,nav button:focus-visible,select:focus-visible,input:focus-visible,.lang button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.verdict{display:flex;align-items:center;gap:10px;font:700 1.1rem var(--f-display);padding:12px 16px;border-radius:10px}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)} .verdict.part{background:var(--note);color:var(--note-ink)} .verdict.bad{background:var(--bad-soft);color:var(--bad)}
+.explain{border-top:2px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.explain h3{font-family:var(--f-display);margin:0;font-size:1.15rem}
+.explain p,.explain ul,.explain ol{margin:0}
+.explain li{margin:4px 0}
+.explain code{font-family:var(--f-mono);background:var(--code-bg);padding:1px 5px;border-radius:4px;font-size:.9em}
+.note{background:var(--note);color:var(--note-ink);border-radius:8px;padding:10px 14px}
+.pc{font:600 .8rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:3px 10px;align-self:flex-start}
+.restable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.restable td{padding:10px 6px;border-bottom:1px solid var(--line)}
+.restable td:last-child{text-align:right;font-family:var(--f-mono);font-weight:600}
+.big{font:700 3rem var(--f-display);letter-spacing:-.02em}
+.bar2{height:14px;border-radius:7px;background:var(--code-bg);border:1px solid var(--line);overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--accent)}
+@media (max-width:640px){.match{grid-template-columns:1fr}.mgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.mgrid div:nth-child(4){border-right:0}.mgrid div:nth-child(-n+4){border-bottom:1px solid var(--line)}}
+nav button.answered{border-color:var(--accent);color:var(--accent)}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.unit{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:6px 12px;align-items:center;text-align:left;padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;min-height:76px}
+.unit .un{grid-row:1/3;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font:700 1.15rem var(--f-display)}
+.unit.done{border-color:var(--ok)} .unit.done .un{background:var(--ok);color:var(--sel-ink)}
+.unit .ut{grid-column:2;grid-row:1;font-weight:600;line-height:1.3;min-width:0}
+.unit .uc{grid-column:3;grid-row:1;white-space:nowrap;font:600 .85rem var(--f-mono);color:var(--muted)}
+.unit .up{grid-column:2/4;grid-row:2;height:8px;border-radius:4px;background:var(--code-bg);border:1px solid var(--line);overflow:hidden}
+.unit .up i{display:block;height:100%;background:var(--ok)}
+.testcard{border-color:var(--accent);border-width:2px}
+.qbox{display:flex;gap:12px;padding:14px;border:1.5px solid var(--line);border-radius:12px;min-width:0}
+.qbox.ok{border-color:var(--ok)} .qbox.bad{border-color:var(--bad)}
+.qn{flex:0 0 30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 .95rem var(--f-display)}
+.qbox.ok .qn{background:var(--ok);color:var(--sel-ink)}
+.qin{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.tip{margin:0;background:var(--note);color:var(--note-ink);border-radius:8px;padding:10px 14px}
+@media (prefers-reduced-motion:no-preference){.opt,.btn,nav button{transition:background .15s,border-color .15s}}
+.lcard img.map{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+.lcard{display:flex;flex-direction:column;gap:10px;line-height:1.55}
+.lcard p,.lcard ul,.lcard ol{margin:0}.lcard li{margin:4px 0}
+ul.tl{list-style:none;padding:0;border-left:3px solid var(--accent);margin-left:6px}
+ul.tl li{padding:4px 0 4px 14px;position:relative}
+ul.tl li::before{content:"";position:absolute;left:-8px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+table.names{border-collapse:collapse;width:100%}table.names td{padding:8px 6px;border-bottom:1px solid var(--line)}table.names td:first-child{font-weight:600;width:45%}
+details.cards{border:1.5px solid var(--accent);border-radius:12px;padding:10px 14px;background:var(--accent-soft)}
+details.cards summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:32px;display:flex;align-items:center}
+details.cards h3{font-family:var(--f-display);margin:14px 0 6px}
+details.cards .lcard{background:var(--panel);border-radius:8px;padding:12px}
+.cardlist{display:flex;flex-wrap:wrap;gap:8px}
+.chipc{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer;min-height:40px}
+.chipc b{color:var(--accent);margin-right:4px}
+.tfl{display:flex;flex-direction:column;gap:8px}
+.tfrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px}
+.tfrow.is-ok{border-color:var(--ok);background:var(--ok-soft)}.tfrow.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.tft{flex:1 1 240px;min-width:0}
+.tfb{display:flex;gap:6px}
+.tfb button{min-height:44px;min-width:92px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 1rem var(--f-body);cursor:pointer}
+.tfb button.on{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+.cap{font-size:1.15rem;margin:0}.facts li{margin:6px 0}
+</style>
+
+</head><body>
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div class="score" id="score"></div>
+      <div class="lang" role="group" aria-label="Język / Sprache">
+        <button id="lang-pl" type="button">PL</button><button id="lang-de" type="button">DE</button>
+      </div>
+    </div>
+  </header>
+  <nav id="nav" aria-label="Navigation"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+(function(){
+"use strict";
+let lang = "de";
+const L = o => (o == null ? "" : typeof o === "string" || Array.isArray(o) ? o : (o.all ?? o[lang] ?? o.pl));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const LET = "ABCDEFGHIJ";
+
+const UI = {
+  title:{de:"Bundesländer & Hauptstädte · Training"},
+  sub:{de:"Die 16 Länder Deutschlands – mit spannenden Fakten"},
+  check:{pl:"Sprawdź",de:"Prüfen"},
+  next:{pl:"Dalej →",de:"Weiter →"}, prev:{pl:"← Wstecz",de:"← Zurück"},
+  result:{pl:"Wynik",de:"Ergebnis"}, explain:{pl:"Wyjaśnienie",de:"Erklärung"},
+  ok:{pl:"Świetnie, wszystko dobrze!",de:"Super, alles richtig!"},
+  part:{pl:"Częściowo dobrze",de:"Teilweise richtig"}, bad:{pl:"Jeszcze nie – zobacz wyjaśnienie",de:"Noch nicht – schau dir die Erklärung an"},
+  pts:{pl:"pkt",de:"Pkt"},
+  sure:{pl:"Na pewno? Dotknij jeszcze raz",de:"Sicher? Nochmal antippen"},
+  tapOrder:{pl:"Dotykaj w dobrej kolejności:",de:"Tippe in der richtigen Reihenfolge an:"},
+  yourOrder:{pl:"Twoja kolejność:",de:"Deine Reihenfolge:"}, none:{pl:"jeszcze nic",de:"noch nichts"},
+  clear:{pl:"Wyczyść",de:"Leeren"}, also:{pl:"też dobrze:",de:"auch richtig:"},
+  correctIs:{pl:"dobrze:",de:"richtig:"},
+  resIntro:{pl:"Twój wynik w teście",de:"Dein Ergebnis im Test"},
+  task:{pl:"Zadanie",de:"Aufgabe"},
+  step0:{pl:"Krok 1 · Karty do nauki",de:"Schritt 1 · Lernkarten"},
+  step0t:{pl:"Najpierw przeczytaj karty. Wszystko, co jest w ćwiczeniach i w teście, znajdziesz tutaj.",de:"Lies zuerst die Lernkarten. Alles, was in den Übungen und im Test vorkommt, steht hier."},
+  readCards:{pl:"Czytaj karty",de:"Karten lesen"}, card:{pl:"Karta",de:"Karte"},
+  step1:{pl:"Krok 2 · Ćwiczenia",de:"Schritt 2 · Übungen"},
+  step1t:{pl:"Łatwe zadania do każdego tematu. Każde od razu sprawdzisz i zobaczysz wskazówkę.",de:"Leichte Aufgaben zu jedem Thema. Jede prüfst du sofort und siehst einen Tipp."},
+  step2:{pl:"Krok 3 · Test",de:"Schritt 3 · Test"},
+  step2t:{de:"Ergebnis und Erklärungen siehst du erst nach dem Abgeben des Tests."},
+  startTest:{pl:"Rozpocznij test",de:"Test starten"}, contTest:{pl:"Kontynuuj test",de:"Test fortsetzen"}, showRes:{pl:"Zobacz wynik testu",de:"Testergebnis ansehen"},
+  testHint:{pl:"Najpierw zrób wszystkie ćwiczenia – wtedy test pójdzie łatwiej.",de:"Mach zuerst alle Übungen – dann klappt der Test besser."},
+  ready:{pl:"Wszystkie ćwiczenia zrobione – możesz pisać test!",de:"Alle Übungen geschafft – du kannst den Test schreiben!"},
+  menu:{pl:"Menu",de:"Menü"},
+  nextUnit:{pl:"Następne ćwiczenie →",de:"Nächste Übung →"}, toTest:{pl:"Do testu →",de:"Zum Test →"},
+  good:{pl:"Dobrze!",de:"Richtig!"}, notYet:{pl:"Jeszcze nie.",de:"Noch nicht."},
+  tryAgain:{pl:"Spróbuj jeszcze raz",de:"Nochmal versuchen"},
+  unitDone:{pl:"Ćwiczenie zrobione – wszystko dobrze!",de:"Übung geschafft – alles richtig!"},
+  submit:{pl:"Oddaj test",de:"Test abgeben"}, submitSure:{pl:"Na pewno oddać? Dotknij jeszcze raz",de:"Wirklich abgeben? Nochmal antippen"},
+  answered:{pl:"odpowiedź jest",de:"beantwortet"}, open:{pl:"brak odpowiedzi",de:"noch offen"},
+  finish:{pl:"Zakończ →",de:"Fertig →"}, submitTitle:{pl:"Oddanie testu",de:"Test abgeben"},
+  submitText:{pl:"Sprawdź, czy odpowiedziałeś na wszystkie zadania. Po oddaniu zobaczysz punkty i wyjaśnienia.",de:"Schau, ob du alle Aufgaben beantwortet hast. Nach dem Abgeben siehst du die Punkte und die Erklärungen."},
+  newTest:{pl:"Napisz test jeszcze raz",de:"Test nochmal schreiben"},
+  resetAll:{pl:"Wszystko od nowa (ćwiczenia i test)",de:"Alles zurücksetzen (Übungen und Test)"},
+  exercise:{pl:"Ćwiczenie",de:"Übung"}, tipL:{pl:"Wskazówka:",de:"Tipp:"},
+  exProg:{pl:"Ćwiczenia",de:"Übungen"}, testL:{pl:"Test",de:"Test"},
+  cardsHere:{pl:"Karty do tego ćwiczenia (dotknij, żeby otworzyć)",de:"Lernkarten zu dieser Übung (antippen zum Öffnen)"},
+  seeExpl:{pl:"Dotknij numeru zadania na górze, żeby zobaczyć wyjaśnienia. Tematy z mniejszą liczbą punktów powtórz w kartach i ćwiczeniach.",de:"Tippe oben auf eine Aufgabennummer, um die Erklärungen zu sehen. Themen mit wenigen Punkten nochmal mit Karten und Übungen wiederholen."},
+  toExercises:{pl:"Do ćwiczeń →",de:"Zu den Übungen →"}
+};
+
+// ===== Bundesländer und Hauptstädte (nur Deutsch) =====
+const PF = {de:["Richtig","Falsch"], pl:["Prawda","Fałsz"]};
+const card = (land, hs, facts, extra="") => ({ t: land, b: `<p class="cap">Hauptstadt: <b>${hs}</b></p><ul class="facts">${facts.map(f=>`<li>${f}</li>`).join("")}</ul>${extra}` });
+
+const CARDS = [
+{ t:"Überblick: 16 Bundesländer", b:`<p>Deutschland besteht aus <b>16 Bundesländern</b>. Jedes Land hat eine eigene <b>Landeshauptstadt</b> und eine eigene Regierung.</p>
+<p><b>3 Stadtstaaten:</b> Berlin, Hamburg und Bremen sind Stadt und Bundesland zugleich.</p>
+<ul><li>Größtes Land (Fläche): <b>Bayern</b></li><li>Meiste Einwohner: <b>Nordrhein-Westfalen</b> (rund 18 Millionen)</li><li>Kleinstes Land: <b>Bremen</b></li><li>Kleinstes Flächenland (kein Stadtstaat): <b>Saarland</b></li></ul>
+<p class="note">🤓 Seit der Wiedervereinigung 1990 gibt es 16 Länder. Damals kamen 5 „neue“ Länder dazu: Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt und Thüringen. Berlin wurde wieder eine Stadt.</p>` },
+{ t:"Karte: alle 16 Länder", b:`<a href="karte.png" target="_blank" rel="noopener"><img class="map" src="karte.png" alt="Karte der 16 Bundesländer mit Hauptstädten"></a><p class="note">Tippe auf die Karte, um sie groß zu öffnen.</p><ul><li><b>Roter Punkt</b> – Landeshauptstadt, <b>roter Stern</b> – Bundeshauptstadt Berlin.</li><li><b>Orange</b> – die 3 Stadtstaaten Berlin, Hamburg und Bremen. Zu Bremen gehört auch <b>Bremerhaven</b> an der Nordsee.</li><li>Achte auf die <b>Nachbarn</b>: Wiesbaden und Mainz liegen direkt gegenüber am Rhein, Potsdam direkt neben Berlin.</li></ul>` },
+card("Schleswig-Holstein","Kiel",[
+ "Das nördlichste Bundesland – es liegt zwischen <b>Nordsee</b> und <b>Ostsee</b> und grenzt an <b>Dänemark</b>.",
+ "Bei der <b>Kieler Woche</b> treffen sich jedes Jahr im Juni Segler aus aller Welt – laut Veranstalter das größte Segelevent der Welt.",
+ "Der <b>Nord-Ostsee-Kanal</b> endet in Kiel. Er gilt als meistbefahrene künstliche Wasserstraße für Seeschiffe der Welt.",
+ "Auch die Hochseeinsel <b>Helgoland</b> gehört zu Schleswig-Holstein."]),
+card("Hamburg","Hamburg (Stadtstaat)",[
+ "Zweitgrößte Stadt Deutschlands nach Berlin.",
+ "Hamburg hat den größten <b>Seehafen</b> Deutschlands – obwohl die Stadt etwa 100 km vom Meer entfernt an der <b>Elbe</b> liegt.",
+ "In Hamburg gibt es über 2.000 <b>Brücken</b> – mehr als in Venedig.",
+ "Das Konzerthaus <b>Elbphilharmonie</b> steht auf einem alten Speicher im Hafen."]),
+card("Bremen","Bremen (Stadtstaat)",[
+ "Das <b>kleinste Bundesland</b>.",
+ "Es besteht aus zwei Städten, die nicht zusammenhängen: <b>Bremen</b> und <b>Bremerhaven</b>. Dazwischen liegt Niedersachsen.",
+ "Bekannt aus dem Märchen der Brüder Grimm: die <b>Bremer Stadtmusikanten</b> (Esel, Hund, Katze und Hahn). Ihre Statue steht am Rathaus."]),
+card("Niedersachsen","Hannover",[
+ "Das zweitgrößte Bundesland nach der Fläche.",
+ "Niedersachsen umschließt das Land Bremen fast vollständig.",
+ "In Hannover liegt eines der größten Messegelände der Welt.",
+ "In <b>Wolfsburg</b> hat Volkswagen seinen Hauptsitz. Zu Niedersachsen gehören auch die <b>Ostfriesischen Inseln</b>."]),
+card("Mecklenburg-Vorpommern","Schwerin",[
+ "<b>Schwerin</b> ist die kleinste Landeshauptstadt Deutschlands. Ihr Schloss steht auf einer Insel im See.",
+ "Hier liegt <b>Rügen</b>, die größte Insel Deutschlands, und die <b>Müritz</b>, der größte See, der ganz in Deutschland liegt.",
+ "Das Land mit den wenigsten Einwohnern pro Quadratkilometer – viel Natur, viele Seen."]),
+card("Berlin","Berlin (Stadtstaat)",[
+ "<b>Hauptstadt Deutschlands</b> und größte Stadt (rund 3,7 Millionen Einwohner).",
+ "Achtung, Falle: Das <b>Brandenburger Tor</b> steht in Berlin, nicht in Brandenburg!",
+ "Von 1961 bis 1989 teilte die <b>Berliner Mauer</b> die Stadt in Ost und West."]),
+card("Brandenburg","Potsdam",[
+ "Brandenburg umschließt Berlin komplett – wie ein Ring.",
+ "In Potsdam steht <b>Schloss Sanssouci</b>, das Sommerschloss von König Friedrich dem Großen. „Sans souci“ ist Französisch und heißt „ohne Sorge“.",
+ "Brandenburg grenzt an <b>Polen</b>."]),
+card("Sachsen-Anhalt","Magdeburg",[
+ "In <b>Wittenberg</b> veröffentlichte Martin Luther 1517 seine 95 Thesen – der Beginn der Reformation.",
+ "Bei Magdeburg fließt der Mittellandkanal auf einer Brücke über die Elbe – die längste Kanalbrücke Europas. Schiffe fahren dort über einen Fluss!",
+ "Otto von Guericke zeigte in Magdeburg mit den „Magdeburger Halbkugeln“, wie stark Luftdruck ist: Selbst Pferde konnten sie nicht auseinanderziehen."]),
+card("Sachsen","Dresden",[
+ "Dresden wird wegen seiner schönen Bauten an der Elbe „<b>Elbflorenz</b>“ genannt.",
+ "Die <b>Frauenkirche</b> wurde 1945 zerstört und bis 2005 wieder aufgebaut.",
+ "In <b>Meißen</b> wurde 1710 die erste Porzellan-Manufaktur Europas gegründet.",
+ "Sachsen grenzt an <b>Polen</b> und <b>Tschechien</b>."]),
+card("Thüringen","Erfurt",[
+ "Thüringen wird das „<b>grüne Herz Deutschlands</b>“ genannt, weil es in der Mitte liegt und viel Wald hat.",
+ "Auf der <b>Wartburg</b> bei Eisenach übersetzte Martin Luther das Neue Testament ins Deutsche.",
+ "In Erfurt steht die <b>Krämerbrücke</b> – eine Brücke, auf der Häuser stehen, in denen Menschen wohnen.",
+ "Berühmt: die <b>Thüringer Rostbratwurst</b>. In <b>Weimar</b> lebten die Dichter Goethe und Schiller."]),
+card("Nordrhein-Westfalen","Düsseldorf",[
+ "Das Land mit den <b>meisten Einwohnern</b> (rund 18 Millionen).",
+ "Achtung, Falle: Die größte Stadt ist <b>Köln</b> mit dem berühmten <b>Kölner Dom</b> – Hauptstadt ist aber <b>Düsseldorf</b>.",
+ "Köln und Düsseldorf sind alte Rivalen – sogar beim Bier: In Köln trinkt man Kölsch, in Düsseldorf Altbier.",
+ "Im <b>Ruhrgebiet</b> wurde früher viel Kohle abgebaut."]),
+card("Hessen","Wiesbaden",[
+ "Achtung, Falle: Die größte Stadt ist <b>Frankfurt am Main</b> – Hauptstadt ist aber <b>Wiesbaden</b>.",
+ "Frankfurt hat den größten Flughafen Deutschlands und viele Hochhäuser – deshalb nennt man es manchmal „Mainhattan“.",
+ "In Frankfurt sitzt die <b>Europäische Zentralbank</b>, die über den Euro wacht."]),
+card("Rheinland-Pfalz","Mainz",[
+ "In Mainz erfand <b>Johannes Gutenberg</b> um 1450 den Buchdruck mit beweglichen Buchstaben – eine der wichtigsten Erfindungen der Geschichte.",
+ "Mainz und Wiesbaden liegen sich am <b>Rhein</b> direkt gegenüber – zwei Landeshauptstädte, nur ein Fluss dazwischen!",
+ "Rheinland-Pfalz ist das größte Weinbauland Deutschlands. Mainz ist außerdem eine Hochburg des <b>Karnevals</b> („Fastnacht“)."]),
+card("Saarland","Saarbrücken",[
+ "Das <b>kleinste Flächenland</b> (also das kleinste, das kein Stadtstaat ist).",
+ "Es grenzt an <b>Frankreich</b> und <b>Luxemburg</b>. Viele Saarländer sprechen auch Französisch.",
+ "Berühmt ist die <b>Saarschleife</b>: Dort macht der Fluss Saar eine fast kreisrunde Kurve."]),
+card("Baden-Württemberg","Stuttgart",[
+ "In <b>Mannheim</b> baute Carl Benz 1886 das erste Auto mit Benzinmotor. Heute haben <b>Mercedes-Benz</b> und <b>Porsche</b> ihren Sitz in Stuttgart.",
+ "Im <b>Schwarzwald</b> kommen die berühmten Kuckucksuhren her.",
+ "Am <b>Bodensee</b> treffen sich Deutschland, Österreich und die Schweiz."]),
+card("Bayern","München",[
+ "Das <b>größte Bundesland</b> nach der Fläche.",
+ "Hier steht die <b>Zugspitze</b>, der höchste Berg Deutschlands (2.962 m).",
+ "<b>Schloss Neuschwanstein</b> gilt als Vorbild für das Disney-Schloss.",
+ "Zum <b>Oktoberfest</b> in München kommen jedes Jahr Millionen Besucher. Bayern grenzt an <b>Österreich</b> und <b>Tschechien</b>."]),
+{ t:"Merktricks", b:`<ul class="facts">
+<li><b>Die zwei großen Fallen:</b> In NRW ist Köln die größte Stadt, Hauptstadt ist aber <b>Düsseldorf</b>. In Hessen ist Frankfurt die größte Stadt, Hauptstadt ist aber <b>Wiesbaden</b>.</li><li><b>Rhein-Paar:</b> Wiesbaden (Hessen) und <b>Mainz</b> (Rheinland-Pfalz) liegen sich am Rhein gegenüber.</li>
+<li><b>Gleicher Name:</b> Berlin, Hamburg und Bremen – Land und Hauptstadt heißen gleich.</li>
+<li><b>Sachsen-Trio:</b> Sachsen → Dresden, Sachsen-Anhalt → Magdeburg, Niedersachsen → Hannover.</li>
+<li><b>Klingt ähnlich:</b> <b>S</b>aarland → <b>S</b>aarbrücken. <b>Sch</b>leswig-Holstein hat Kiel, <b>Sch</b>werin gehört zu Mecklenburg-Vorpommern.</li>
+<li><b>Ganz im Süden:</b> Bayern → München, Baden-Württemberg → Stuttgart (Autos!).</li>
+<li><b>Um Berlin herum:</b> Brandenburg → Potsdam (Schloss Sanssouci).</li>
+<li><b>Mitte:</b> Thüringen → Erfurt (grünes Herz).</li></ul>` }
+];
+
+const UNITS = [
+ { title:"Überblick", cards:[0,1], qs:[
+  {type:"single", q:"Wie viele Bundesländer hat Deutschland?", options:[{t:"12",ok:0},{t:"16",ok:1},{t:"20",ok:0}], tip:"16 Länder – seit der Wiedervereinigung 1990."},
+  {type:"multi", q:"Welche Bundesländer sind Stadtstaaten? Tippe alle an.", options:[{t:"Berlin",ok:1},{t:"Hamburg",ok:1},{t:"Bremen",ok:1},{t:"München",ok:0},{t:"Köln",ok:0}], tip:"Berlin, Hamburg und Bremen. München und Köln sind Städte, aber keine Bundesländer."},
+  {type:"single", q:"Welches Bundesland ist das größte (Fläche)?", options:[{t:"Niedersachsen",ok:0},{t:"Bayern",ok:1},{t:"Nordrhein-Westfalen",ok:0}], tip:"Bayern ist das größte. Niedersachsen ist Nummer 2."},
+  {type:"single", q:"In welchem Bundesland wohnen die meisten Menschen?", options:[{t:"Bayern",ok:0},{t:"Berlin",ok:0},{t:"Nordrhein-Westfalen",ok:1}], tip:"NRW – rund 18 Millionen Menschen."},
+  {type:"single", q:"Welches ist das kleinste Bundesland?", options:[{t:"Bremen",ok:1},{t:"Saarland",ok:0},{t:"Hamburg",ok:0}], tip:"Bremen. Das kleinste Flächenland (kein Stadtstaat) ist das Saarland."}]},
+
+ { title:"Der Norden", cards:[2,3,4,5,6], qs:[
+  {type:"single", q:"Was ist die Hauptstadt von Schleswig-Holstein?", options:[{t:"Lübeck",ok:0},{t:"Kiel",ok:1},{t:"Flensburg",ok:0}], tip:"Kiel – bekannt durch die Kieler Woche."},
+  {type:"single", q:"Was ist die Hauptstadt von Niedersachsen?", options:[{t:"Hannover",ok:1},{t:"Braunschweig",ok:0},{t:"Wolfsburg",ok:0}], tip:"Hannover. In Wolfsburg sitzt VW."},
+  {type:"single", q:"Was ist die Hauptstadt von Mecklenburg-Vorpommern?", options:[{t:"Rostock",ok:0},{t:"Schwerin",ok:1},{t:"Greifswald",ok:0}], tip:"Schwerin – die kleinste Landeshauptstadt, mit Schloss auf einer Insel."},
+  {type:"single", q:"Aus welchen zwei Städten besteht das Land Bremen?", options:[{t:"Bremen und Bremerhaven",ok:1},{t:"Bremen und Hamburg",ok:0},{t:"Bremen und Oldenburg",ok:0}], tip:"Bremen und Bremerhaven – sie hängen nicht zusammen."},
+  {type:"single", q:"Welches Bundesland grenzt an Dänemark?", options:[{t:"Niedersachsen",ok:0},{t:"Mecklenburg-Vorpommern",ok:0},{t:"Schleswig-Holstein",ok:1}], tip:"Schleswig-Holstein – ganz im Norden."},
+  {type:"inputs", q:"Schreib die Hauptstadt.", rows:[{pre:"Schleswig-Holstein:",ans:["Kiel"],text:1},{pre:"Niedersachsen:",ans:["Hannover"],text:1},{pre:"Mecklenburg-Vorpommern:",ans:["Schwerin"],text:1}], tip:"Kiel, Hannover, Schwerin."}]},
+
+ { title:"Der Osten", cards:[7,8,9,10,11], qs:[
+  {type:"single", q:"Was ist die Hauptstadt von Brandenburg?", options:[{t:"Brandenburg an der Havel",ok:0},{t:"Potsdam",ok:1},{t:"Cottbus",ok:0}], tip:"Potsdam – mit Schloss Sanssouci."},
+  {type:"single", q:"Wo steht das Brandenburger Tor?", options:[{t:"in Berlin",ok:1},{t:"in Potsdam",ok:0},{t:"in Brandenburg an der Havel",ok:0}], tip:"Falle! Es steht in Berlin."},
+  {type:"single", q:"Was ist die Hauptstadt von Sachsen?", options:[{t:"Leipzig",ok:0},{t:"Chemnitz",ok:0},{t:"Dresden",ok:1}], tip:"Dresden – „Elbflorenz“ mit der Frauenkirche."},
+  {type:"single", q:"Was ist die Hauptstadt von Sachsen-Anhalt?", options:[{t:"Magdeburg",ok:1},{t:"Halle",ok:0},{t:"Wittenberg",ok:0}], tip:"Magdeburg. In Wittenberg veröffentlichte Luther seine Thesen."},
+  {type:"single", q:"Was ist die Hauptstadt von Thüringen?", options:[{t:"Weimar",ok:0},{t:"Erfurt",ok:1},{t:"Jena",ok:0}], tip:"Erfurt – mit der Krämerbrücke."},
+  {type:"inputs", q:"Schreib die Hauptstadt.", rows:[{pre:"Brandenburg:",ans:["Potsdam"],text:1},{pre:"Sachsen:",ans:["Dresden"],text:1},{pre:"Sachsen-Anhalt:",ans:["Magdeburg"],text:1},{pre:"Thüringen:",ans:["Erfurt"],text:1}], tip:"Potsdam, Dresden, Magdeburg, Erfurt."}]},
+
+ { title:"Der Westen", cards:[12,13,14,15], qs:[
+  {type:"single", q:"Was ist die Hauptstadt von Nordrhein-Westfalen?", options:[{t:"Köln",ok:0},{t:"Düsseldorf",ok:1},{t:"Dortmund",ok:0}], tip:"Falle! Köln ist größer, Hauptstadt ist Düsseldorf."},
+  {type:"single", q:"Was ist die Hauptstadt von Hessen?", options:[{t:"Frankfurt am Main",ok:0},{t:"Kassel",ok:0},{t:"Wiesbaden",ok:1}], tip:"Falle! Frankfurt ist größer, Hauptstadt ist Wiesbaden."},
+  {type:"single", q:"Was ist die Hauptstadt von Rheinland-Pfalz?", options:[{t:"Mainz",ok:1},{t:"Koblenz",ok:0},{t:"Trier",ok:0}], tip:"Mainz – Gutenbergs Stadt, Wiesbaden gegenüber."},
+  {type:"single", q:"Was ist die Hauptstadt des Saarlandes?", options:[{t:"Saarlouis",ok:0},{t:"Saarbrücken",ok:1},{t:"Trier",ok:0}], tip:"Saarbrücken – Saar am Anfang, wie das Land."},
+  {type:"single", q:"Welche zwei Landeshauptstädte liegen sich am Rhein direkt gegenüber?", options:[{t:"Mainz und Wiesbaden",ok:1},{t:"Köln und Düsseldorf",ok:0},{t:"Bonn und Koblenz",ok:0}], tip:"Mainz (Rheinland-Pfalz) und Wiesbaden (Hessen)."},
+  {type:"inputs", q:"Schreib die Hauptstadt.", rows:[{pre:"Nordrhein-Westfalen:",ans:["Düsseldorf"],text:1},{pre:"Hessen:",ans:["Wiesbaden"],text:1},{pre:"Rheinland-Pfalz:",ans:["Mainz"],text:1},{pre:"Saarland:",ans:["Saarbrücken"],text:1}], tip:"Düsseldorf, Wiesbaden, Mainz, Saarbrücken."}]},
+
+ { title:"Der Süden", cards:[16,17], qs:[
+  {type:"single", q:"Was ist die Hauptstadt von Bayern?", options:[{t:"Nürnberg",ok:0},{t:"München",ok:1},{t:"Augsburg",ok:0}], tip:"München – mit dem Oktoberfest."},
+  {type:"single", q:"Was ist die Hauptstadt von Baden-Württemberg?", options:[{t:"Stuttgart",ok:1},{t:"Karlsruhe",ok:0},{t:"Freiburg",ok:0}], tip:"Stuttgart – Stadt von Mercedes-Benz und Porsche."},
+  {type:"single", q:"Wie heißt der höchste Berg Deutschlands?", options:[{t:"Brocken",ok:0},{t:"Feldberg",ok:0},{t:"Zugspitze",ok:1}], tip:"Zugspitze, 2.962 m, in Bayern."},
+  {type:"single", q:"Wo baute Carl Benz 1886 das erste Auto mit Benzinmotor?", options:[{t:"in Mannheim (Baden-Württemberg)",ok:1},{t:"in München (Bayern)",ok:0},{t:"in Wolfsburg (Niedersachsen)",ok:0}], tip:"In Mannheim, Baden-Württemberg."},
+  {type:"inputs", q:"Schreib die Hauptstadt.", rows:[{pre:"Bayern:",ans:["München"],text:1},{pre:"Baden-Württemberg:",ans:["Stuttgart"],text:1}], tip:"München und Stuttgart."}]},
+
+ { title:"Spannende Fakten", cards:[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17], qs:[
+  {type:"match", q:"Wo steht das? Ordne das Bauwerk dem Bundesland zu.",
+   terms:["Kölner Dom","Schloss Neuschwanstein","Elbphilharmonie","Brandenburger Tor","Frauenkirche Dresden","Wartburg"],
+   descs:["Berlin","Thüringen","Nordrhein-Westfalen","Sachsen","Hamburg","Bayern"], answer:["C","F","E","A","D","B"],
+   tip:"Kölner Dom – NRW, Neuschwanstein – Bayern, Elbphilharmonie – Hamburg, Brandenburger Tor – Berlin, Frauenkirche – Sachsen, Wartburg – Thüringen."},
+  {type:"tf", q:"Richtig oder falsch?", items:[
+   {t:"Rügen ist die größte Insel Deutschlands.",ok:true},
+   {t:"Hamburg liegt direkt an der Nordsee.",ok:false},
+   {t:"In Mainz erfand Gutenberg den Buchdruck.",ok:true},
+   {t:"Schwerin ist die größte Landeshauptstadt.",ok:false},
+   {t:"Brandenburg umschließt Berlin komplett.",ok:true}],
+   tip:"Hamburg liegt an der Elbe, rund 100 km vom Meer. Schwerin ist die kleinste Landeshauptstadt."},
+  {type:"single", q:"Was zeigten die „Magdeburger Halbkugeln“?", options:[{t:"wie stark der Luftdruck ist",ok:1},{t:"wie rund die Erde ist",ok:0},{t:"wie man Porzellan macht",ok:0}], tip:"Selbst Pferde konnten die luftleeren Halbkugeln nicht auseinanderziehen."},
+  {type:"single", q:"Welches Land grenzt an Frankreich und Luxemburg?", options:[{t:"Saarland",ok:1},{t:"Sachsen",ok:0},{t:"Bremen",ok:0}], tip:"Das Saarland – viele Saarländer sprechen auch Französisch."},
+  {type:"single", q:"Wofür ist Meißen in Sachsen berühmt?", options:[{t:"für Porzellan",ok:1},{t:"für Kuckucksuhren",ok:0},{t:"für Marzipan",ok:0}], tip:"1710 entstand dort die erste Porzellan-Manufaktur Europas. Kuckucksuhren kommen aus dem Schwarzwald."}]},
+
+ { title:"Alle 16 zuordnen", cards:[18], qs:[
+  {type:"match", q:"Ordne die Hauptstädte zu (Norden und Osten).",
+   terms:["Schleswig-Holstein","Niedersachsen","Mecklenburg-Vorpommern","Bremen","Brandenburg","Sachsen","Sachsen-Anhalt","Thüringen"],
+   descs:["Magdeburg","Kiel","Erfurt","Potsdam","Schwerin","Bremen","Dresden","Hannover"], answer:["B","H","E","F","D","G","A","C"],
+   tip:"Kiel, Hannover, Schwerin, Bremen, Potsdam, Dresden, Magdeburg, Erfurt."},
+  {type:"match", q:"Ordne die Hauptstädte zu (Westen und Süden).",
+   terms:["Nordrhein-Westfalen","Hessen","Rheinland-Pfalz","Saarland","Baden-Württemberg","Bayern","Hamburg","Berlin"],
+   descs:["Stuttgart","Mainz","Berlin","Düsseldorf","München","Saarbrücken","Wiesbaden","Hamburg"], answer:["D","G","B","F","A","E","H","C"],
+   tip:"Düsseldorf, Wiesbaden, Mainz, Saarbrücken, Stuttgart, München, Hamburg, Berlin."}]}
+];
+
+const TASKS = [
+ { pts:4, title:"Hauptstädte im Norden und Osten",
+   parts:[{type:"match", q:"Ordne jedem Land seine Hauptstadt zu.",
+     terms:["Mecklenburg-Vorpommern","Sachsen","Schleswig-Holstein","Thüringen","Brandenburg","Niedersachsen","Sachsen-Anhalt","Bremen"],
+     descs:["Hannover","Bremen","Erfurt","Kiel","Dresden","Magdeburg","Schwerin","Potsdam"], answer:["G","E","D","C","H","A","F","B"]}],
+   explain:`<p>Mecklenburg-Vorpommern – <b>Schwerin</b> · Sachsen – <b>Dresden</b> · Schleswig-Holstein – <b>Kiel</b> · Thüringen – <b>Erfurt</b> · Brandenburg – <b>Potsdam</b> · Niedersachsen – <b>Hannover</b> · Sachsen-Anhalt – <b>Magdeburg</b> · Bremen – <b>Bremen</b></p><p class="note">Merktrick Sachsen-Trio: Sachsen → Dresden, Sachsen-Anhalt → Magdeburg, Niedersachsen → Hannover.</p>`},
+ { pts:4, title:"Hauptstädte im Westen und Süden",
+   parts:[{type:"match", q:"Ordne jedem Land seine Hauptstadt zu.",
+     terms:["Hessen","Bayern","Saarland","Nordrhein-Westfalen","Baden-Württemberg","Rheinland-Pfalz","Berlin","Hamburg"],
+     descs:["Düsseldorf","Hamburg","Mainz","Wiesbaden","Berlin","Stuttgart","Saarbrücken","München"], answer:["D","H","G","A","F","C","E","B"]}],
+   explain:`<p>Hessen – <b>Wiesbaden</b> · Bayern – <b>München</b> · Saarland – <b>Saarbrücken</b> · Nordrhein-Westfalen – <b>Düsseldorf</b> · Baden-Württemberg – <b>Stuttgart</b> · Rheinland-Pfalz – <b>Mainz</b> · Berlin und Hamburg – gleicher Name.</p>`},
+ { pts:6, title:"Hauptstädte schreiben",
+   parts:[{type:"inputs", q:"Schreib die Hauptstadt.",
+     rows:[{pre:"Thüringen:",ans:["Erfurt"],text:1},{pre:"Hessen:",ans:["Wiesbaden"],text:1},{pre:"Mecklenburg-Vorpommern:",ans:["Schwerin"],text:1},{pre:"Nordrhein-Westfalen:",ans:["Düsseldorf"],text:1},{pre:"Sachsen-Anhalt:",ans:["Magdeburg"],text:1},{pre:"Rheinland-Pfalz:",ans:["Mainz"],text:1}]}],
+   explain:`<p>Erfurt · Wiesbaden · Schwerin · Düsseldorf · Magdeburg · Mainz</p><p class="note">Umlaute kannst du auch als ue/oe/ae schreiben (Duesseldorf). Groß- und Kleinschreibung zählt nicht.</p>`},
+ { pts:2, title:"Stadtstaaten",
+   parts:[{type:"multi", q:"Welche Bundesländer sind Stadtstaaten? Tippe alle an.", options:[{t:"Hamburg",ok:1},{t:"Saarland",ok:0},{t:"Berlin",ok:1},{t:"Bremen",ok:1},{t:"München",ok:0}]}],
+   explain:`<p><b>Berlin, Hamburg und Bremen.</b> Das Saarland ist klein, aber ein Flächenland. München ist eine Stadt, kein Bundesland.</p>`},
+ { pts:3, title:"Die großen Fallen",
+   parts:[
+    {type:"single", q:"Hauptstadt von Nordrhein-Westfalen?", options:[{t:"Köln",ok:0},{t:"Düsseldorf",ok:1},{t:"Bonn",ok:0}]},
+    {type:"single", q:"Hauptstadt von Hessen?", options:[{t:"Frankfurt am Main",ok:0},{t:"Wiesbaden",ok:1},{t:"Darmstadt",ok:0}]},
+    {type:"single", q:"In welchem Bundesland steht das Brandenburger Tor?", options:[{t:"Brandenburg",ok:0},{t:"Berlin",ok:1},{t:"Sachsen",ok:0}]}],
+   explain:`<ul><li>NRW: Köln ist die größte Stadt, Hauptstadt ist <b>Düsseldorf</b>.</li><li>Hessen: Frankfurt ist die größte Stadt, Hauptstadt ist <b>Wiesbaden</b>.</li><li>Das Brandenburger Tor steht in <b>Berlin</b>.</li></ul>`},
+ { pts:5, title:"Rekorde",
+   parts:[
+    {type:"single", q:"Größtes Bundesland (Fläche)?", options:[{t:"Bayern",ok:1},{t:"Niedersachsen",ok:0},{t:"Nordrhein-Westfalen",ok:0}]},
+    {type:"single", q:"Die meisten Einwohner hat …", options:[{t:"Bayern",ok:0},{t:"Nordrhein-Westfalen",ok:1},{t:"Berlin",ok:0}]},
+    {type:"single", q:"Kleinstes Bundesland?", options:[{t:"Saarland",ok:0},{t:"Hamburg",ok:0},{t:"Bremen",ok:1}]},
+    {type:"single", q:"Höchster Berg Deutschlands?", options:[{t:"Zugspitze",ok:1},{t:"Brocken",ok:0},{t:"Feldberg",ok:0}]},
+    {type:"single", q:"Größte Insel Deutschlands?", options:[{t:"Sylt",ok:0},{t:"Rügen",ok:1},{t:"Helgoland",ok:0}]}],
+   explain:`<ul><li>Größtes Land: <b>Bayern</b></li><li>Meiste Einwohner: <b>Nordrhein-Westfalen</b> (rund 18 Mio.)</li><li>Kleinstes Land: <b>Bremen</b></li><li>Höchster Berg: <b>Zugspitze</b>, 2.962 m (Bayern)</li><li>Größte Insel: <b>Rügen</b> (Mecklenburg-Vorpommern)</li></ul>`},
+ { pts:3, title:"Nachbarländer",
+   parts:[
+    {type:"single", q:"Welches Bundesland grenzt an Dänemark?", options:[{t:"Schleswig-Holstein",ok:1},{t:"Hamburg",ok:0},{t:"Brandenburg",ok:0}]},
+    {type:"single", q:"Welches Bundesland grenzt an Frankreich und Luxemburg?", options:[{t:"Hessen",ok:0},{t:"Saarland",ok:1},{t:"Thüringen",ok:0}]},
+    {type:"single", q:"Welches Bundesland grenzt an Polen und Tschechien?", options:[{t:"Sachsen",ok:1},{t:"Niedersachsen",ok:0},{t:"Bayern",ok:0}]}],
+   explain:`<ul><li><b>Schleswig-Holstein</b> grenzt an Dänemark.</li><li>Das <b>Saarland</b> grenzt an Frankreich und Luxemburg.</li><li><b>Sachsen</b> grenzt an Polen und Tschechien. (Bayern grenzt an Tschechien und Österreich, aber nicht an Polen.)</li></ul>`},
+ { pts:3, title:"Von Nord nach Süd",
+   parts:[{type:"order", q:"Ordne die Länder von Norden nach Süden.", items:["Schleswig-Holstein","Niedersachsen","Hessen","Baden-Württemberg"]}],
+   explain:`<p><b>Schleswig-Holstein</b> (ganz oben, an Dänemark) → <b>Niedersachsen</b> → <b>Hessen</b> (Mitte) → <b>Baden-Württemberg</b> (ganz unten, am Bodensee).</p>`},
+ { pts:5, title:"Richtig oder falsch?",
+   parts:[{type:"tf", q:"Beurteile die Aussagen.", items:[
+     {t:"Mainz und Wiesbaden liegen sich am Rhein gegenüber.",ok:true},
+     {t:"Das Land Bremen besteht nur aus der Stadt Bremen.",ok:false},
+     {t:"Martin Luther veröffentlichte seine Thesen 1517 in Wittenberg (Sachsen-Anhalt).",ok:true},
+     {t:"Die Kieler Woche ist ein großes Segelfest in Schleswig-Holstein.",ok:true},
+     {t:"Köln ist die Hauptstadt von Nordrhein-Westfalen.",ok:false}]}],
+   explain:`<ul><li>Richtig – zwei Landeshauptstädte, nur der Rhein dazwischen.</li><li>Falsch – auch <b>Bremerhaven</b> gehört dazu.</li><li>Richtig.</li><li>Richtig.</li><li>Falsch – Hauptstadt ist <b>Düsseldorf</b>.</li></ul>`},
+ { pts:5, title:"Was gehört wohin?",
+   parts:[{type:"match", q:"Ordne das Bekannte dem Bundesland zu.",
+     terms:["Schloss Sanssouci","Oktoberfest","Bremer Stadtmusikanten","Gutenberg und der Buchdruck","Mercedes-Benz und Porsche","Kölner Dom","Krämerbrücke","Elbphilharmonie"],
+     descs:["Baden-Württemberg","Hamburg","Brandenburg","Thüringen","Bremen","Nordrhein-Westfalen","Rheinland-Pfalz","Bayern"], answer:["C","H","E","G","A","F","D","B"]}],
+   explain:`<p>Sanssouci – <b>Brandenburg</b> (Potsdam) · Oktoberfest – <b>Bayern</b> (München) · Stadtmusikanten – <b>Bremen</b> · Gutenberg – <b>Rheinland-Pfalz</b> (Mainz) · Mercedes und Porsche – <b>Baden-Württemberg</b> (Stuttgart) · Kölner Dom – <b>NRW</b> · Krämerbrücke – <b>Thüringen</b> (Erfurt) · Elbphilharmonie – <b>Hamburg</b></p>`}
+];
+
+
+const NT = TASKS.length, TOTAL = TASKS.reduce((s,t)=>s+t.pts,0);
+const KEY = "bl-state-v1";
+let S = null;
+function fresh(){ return { view:"home", card:0, unit:0, cur:0, ans:{}, perm:{}, qc:{}, solved:{}, submitted:false, score:{} }; }
+try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e) { S = null; }
+if (!S || typeof S !== "object" || !S.ans || !S.view) S = fresh();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const tk = (ti,pi) => "t"+ti+"_"+pi, uk = (ui,qi) => "u"+ui+"_"+qi;
+function perm(key, n){
+  if (!S.perm[key] || S.perm[key].length !== n){
+    const a = [...Array(n).keys()];
+    for (let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    S.perm[key] = a;
+  }
+  return S.perm[key];
+}
+const norm = s => String(s||"").toUpperCase().replace(/Ä/g,"A").replace(/Ö/g,"O").replace(/Ü/g,"U").replace(/AE/g,"A").replace(/OE/g,"O").replace(/UE/g,"U").replace(/ß/g,"SS").replace(/[\s.,'’_\-]/g,"").replace(/^0+(?=.)/,"");
+
+// ---------- scoring ----------
+function partResult(p, a){
+  if (p.type === "match"){ let g=0; p.answer.forEach((x,i)=>{ if(a && a[i]===x) g++; }); return [g,p.answer.length]; }
+  if (p.type === "inputs"){ let g=0; p.rows.forEach((r,i)=>{ const v=norm(a&&a[i]); if(r.ans.map(norm).includes(v)||(r.alt||[]).map(norm).includes(v)) g++; }); return [g,p.rows.length]; }
+  if (p.type === "tf"){ let g=0; p.items.forEach((it,i)=>{ if(a && a[i]===it.ok) g++; }); return [g,p.items.length]; }
+  if (p.type === "single"){ return [a!=null && p.options[a] && p.options[a].ok ? 1:0, 1]; }
+  if (p.type === "multi"){ const sel=new Set(a||[]); const ok=p.options.every((o,i)=>!!o.ok===sel.has(i)); return [ok?1:0,1]; }
+  if (p.type === "order"){ const n=L(p.items).length; let g=0; (a||[]).forEach((x,i)=>{ if(x===i) g++; }); return [g,n]; }
+  return [0,1];
+}
+const isRight = (p,a) => { const [g,t]=partResult(p,a); return g===t; };
+function hasAnswer(p,a){
+  if (a==null) return false;
+  if (Array.isArray(a)) return a.some(x => x!=="" && x!=null);
+  return true;
+}
+function taskScore(ti){
+  const t=TASKS[ti]; let g=0,tot=0;
+  t.parts.forEach((p,pi)=>{ const [a,b]=partResult(p, S.ans[tk(ti,pi)]); g+=a/b; tot+=1; });
+  return Math.round(t.pts * g / tot * 2) / 2;
+}
+const taskAnswered = ti => TASKS[ti].parts.some((p,pi)=>hasAnswer(p, S.ans[tk(ti,pi)]));
+const totalScore = () => TASKS.reduce((s,t,i)=> s + (S.submitted ? (S.score[i]||0) : 0), 0);
+const unitSolved = ui => UNITS[ui].qs.filter((q,qi)=>S.solved[uk(ui,qi)]).length;
+const unitDone = ui => unitSolved(ui) === UNITS[ui].qs.length;
+const allUnitsDone = () => UNITS.every((u,i)=>unitDone(i));
+const exTotal = UNITS.reduce((s,u)=>s+u.qs.length,0);
+const exSolved = () => UNITS.reduce((s,u,i)=>s+unitSolved(i),0);
+const fmt = n => (Math.round(n*2)/2).toLocaleString(lang==="pl"?"pl-PL":"de-DE");
+
+// ---------- render helpers ----------
+const $ = id => document.getElementById(id);
+const go = (patch) => { Object.assign(S, patch); save(); render(); window.scrollTo({top:0}); };
+function btn(txt, cls, fn){ const b=document.createElement("button"); b.type="button"; b.className="btn "+(cls||""); b.textContent=txt; b.onclick=fn; return b; }
+function navBtn(nav, txt, cls, fn, label){ const b=document.createElement("button"); b.type="button"; b.textContent=txt; if(cls) b.className=cls; if(label) b.setAttribute("aria-label",label); b.onclick=fn; nav.appendChild(b); return b; }
+
+function renderHeader(){
+  document.documentElement.lang = lang;
+  $("title").innerHTML = `${esc(L(UI.title))}<small>${esc(L(UI.sub))}</small>`;
+  $("lang-pl").setAttribute("aria-pressed", lang==="pl"); $("lang-de").setAttribute("aria-pressed", lang==="de");
+  const sc=$("score");
+  if (S.view==="test" && S.submitted) sc.textContent = `${L(UI.testL)}: ${fmt(totalScore())} / ${TOTAL} ${L(UI.pts)}`;
+  else if (S.view==="test") sc.textContent = `${L(UI.testL)}`;
+  else sc.textContent = `${L(UI.exProg)}: ${exSolved()} / ${exTotal}`;
+  const nav=$("nav"); nav.innerHTML=""; nav.hidden = S.view==="home";
+  if (S.view==="home") return;
+  navBtn(nav, "☰ "+L(UI.menu), "res", ()=>go({view:"home"}));
+  if (S.view==="cards"){
+    CARDS.forEach((c,i)=>navBtn(nav, i+1, S.card===i?"cur":"", ()=>go({card:i}), `${L(UI.card)} ${i+1}`));
+  } else if (S.view==="unit"){
+    UNITS.forEach((u,i)=>{
+      let cls = S.unit===i ? "cur" : "";
+      if (unitDone(i)) cls+=" done-ok"; else if (unitSolved(i)>0) cls+=" done-part";
+      navBtn(nav, i+1, cls, ()=>go({unit:i}), `${L(UI.exercise)} ${i+1}`);
+    });
+  } else {
+    TASKS.forEach((t,i)=>{
+      let cls = S.cur===i ? "cur" : "";
+      if (S.submitted) cls += S.score[i]===t.pts ? " done-ok" : " done-part";
+      else if (taskAnswered(i)) cls += " answered";
+      navBtn(nav, i+1, cls, ()=>go({cur:i}), `${L(UI.task)} ${i+1}`);
+    });
+    navBtn(nav, S.submitted?L(UI.result):L(UI.submit), "res"+(S.cur===NT?" cur":""), ()=>go({cur:NT}));
+  }
+}
+
+function optBtn(html, cls, on, onClick, disabled){
+  const b=document.createElement("button"); b.type="button"; b.className="opt "+cls+(on?" on":""); b.disabled=!!disabled;
+  b.setAttribute("aria-pressed", on?"true":"false");
+  b.innerHTML = `<span class="mk">${on?"✓":""}</span><span style="min-width:0;flex:1">${html}</span>`;
+  b.onclick=onClick; return b;
+}
+
+function renderPart(key, p, box, checked){
+  let a=S.ans[key];
+  const wrap=document.createElement("div"); wrap.className="part";
+  if (p.q) wrap.insertAdjacentHTML("beforeend", `<div class="q">${esc(L(p.q))}</div>`);
+  const set = v => { S.ans[key]=v; save(); render(); };
+
+  if (p.type==="single" || p.type==="multi"){
+    const multi = p.type==="multi";
+    const holder=document.createElement("div"); holder.className="opts";
+    perm(key, p.options.length).forEach(i=>{
+      const o=p.options[i]; const on = multi ? (a||[]).includes(i) : a===i;
+      let cls = multi ? "" : "radio";
+      if (checked){ if (on && o.ok) cls+=" is-ok"; else if (on && !o.ok) cls+=" is-bad"; else if (!on && o.ok) cls+=" miss"; }
+      holder.appendChild(optBtn(esc(L(o.t)), cls, on, ()=>{
+        if (multi){ const s=new Set(a||[]); s.has(i)?s.delete(i):s.add(i); set([...s]); } else set(i);
+      }, checked));
+    });
+    wrap.appendChild(holder);
+  }
+  else if (p.type==="tf"){
+    const holder=document.createElement("div"); holder.className="tfl";
+    p.items.forEach((it,i)=>{
+      const row=document.createElement("div"); row.className="tfrow";
+      const cur = a ? a[i] : undefined;
+      if (checked) row.classList.add(cur===it.ok ? "is-ok" : "is-bad");
+      row.insertAdjacentHTML("beforeend", `<span class="tft">${esc(L(it.t))}</span>`);
+      const bs=document.createElement("div"); bs.className="tfb";
+      [true,false].forEach((v,j)=>{
+        const b=document.createElement("button"); b.type="button"; b.textContent=PF[lang][j];
+        b.className = cur===v ? "on" : ""; b.disabled=checked; b.setAttribute("aria-pressed", cur===v?"true":"false");
+        b.onclick=()=>{ const nv=(a||Array(p.items.length).fill(null)).slice(); nv[i]=v; set(nv); };
+        bs.appendChild(b);
+      });
+      row.appendChild(bs);
+      if (checked && cur!==it.ok) row.insertAdjacentHTML("beforeend", `<span class="fix">→ ${esc(PF[lang][it.ok?0:1])}</span>`);
+      holder.appendChild(row);
+    });
+    wrap.appendChild(holder);
+  }
+  else if (p.type==="match"){
+    const terms=L(p.terms), descs=L(p.descs), n=terms.length;
+    wrap.insertAdjacentHTML("beforeend", `<div class="match"><ol>${terms.map((t,i)=>`<li><b>${i+1})</b><span>${esc(t)}</span></li>`).join("")}</ol><ul>${descs.map((d,i)=>`<li><b>${LET[i]}.</b><span>${esc(d)}</span></li>`).join("")}</ul></div>`);
+    const g=document.createElement("div"); g.className="mgrid"; g.style.setProperty("--n", n);
+    for (let i=0;i<n;i++){
+      const c=document.createElement("div"); c.innerHTML=`<span>${i+1}</span>`;
+      const sel=document.createElement("select"); sel.id=`${key}_m${i}`; sel.setAttribute("aria-label", `${i+1}`); sel.disabled=checked;
+      sel.innerHTML = `<option value="">–</option>` + LET.slice(0,descs.length).split("").map(x=>`<option${a&&a[i]===x?" selected":""}>${x}</option>`).join("");
+      if (checked) sel.className = (a&&a[i]===p.answer[i]) ? "is-ok" : "is-bad";
+      sel.onchange=()=>{ const v=(a||Array(n).fill("")).slice(); v[i]=sel.value; S.ans[key]=v; a=v; save(); renderHeader(); };
+      c.appendChild(sel); g.appendChild(c);
+    }
+    wrap.appendChild(g);
+    if (checked && !isRight(p,a)) wrap.insertAdjacentHTML("beforeend", `<div class="fix">${L(UI.correctIs)} ${p.answer.map((x,i)=>`${i+1}–${x}`).join(", ")}</div>`);
+  }
+  else if (p.type==="inputs"){
+    const g=document.createElement("div"); g.className="opts";
+    p.rows.forEach((r,i)=>{
+      const row=document.createElement("div"); row.className="inrow";
+      if (r.pre) row.insertAdjacentHTML("beforeend", `<span>${esc(L(r.pre))}</span>`);
+      const inp=document.createElement("input"); inp.id=`${key}_i${i}`; inp.inputMode=r.text?"text":"numeric"; if(r.text) inp.autocapitalize="words"; inp.autocomplete="off"; inp.spellcheck=false;
+      inp.value=(a&&a[i])||""; inp.disabled=checked; inp.placeholder="…";
+      inp.oninput=()=>{ const v=(a||Array(p.rows.length).fill("")).slice(); v[i]=inp.value; S.ans[key]=v; a=v; save(); };
+      inp.onblur=()=>renderHeader();
+      row.appendChild(inp);
+      if (checked){
+        const v=norm(a&&a[i]); const main=r.ans.map(norm).includes(v); const alt=(r.alt||[]).map(norm).includes(v);
+        inp.className = (main||alt) ? "is-ok" : "is-bad";
+        if (alt) row.insertAdjacentHTML("beforeend", `<span class="fix">✓ (${L(UI.also)} ${r.show||r.ans[0]})</span>`);
+        else if (!main) row.insertAdjacentHTML("beforeend", `<span class="fix">→ ${r.show||r.ans[0]}</span>`);
+      }
+      g.appendChild(row);
+    });
+    wrap.appendChild(g);
+  }
+  else if (p.type==="order"){
+    const items=L(p.items); const seq=a||[]; const pm=perm(key, items.length);
+    wrap.insertAdjacentHTML("beforeend", `<div class="section-label">${esc(L(UI.yourOrder))}</div>`);
+    const list=document.createElement("div"); list.className="order-list";
+    if (!seq.length) list.innerHTML=`<div class="empty">${esc(L(UI.none))}</div>`;
+    seq.forEach((x,pos)=>{
+      let cls=""; if (checked) cls = x===pos ? "is-ok" : "is-bad";
+      const b=optBtn(esc(items[x]), cls, false, ()=>{ set(seq.filter((_,j)=>j!==pos)); }, checked);
+      b.querySelector(".mk").textContent=pos+1; list.appendChild(b);
+    });
+    wrap.appendChild(list);
+    if (!checked){
+      const rest=pm.filter(x=>!seq.includes(x));
+      if (rest.length){
+        wrap.insertAdjacentHTML("beforeend", `<div class="section-label">${esc(L(UI.tapOrder))}</div>`);
+        const pool=document.createElement("div"); pool.className="order-pool";
+        rest.forEach(x=>{ const b=optBtn(esc(items[x]), "", false, ()=>set([...seq,x])); b.querySelector(".mk").textContent="+"; pool.appendChild(b); });
+        wrap.appendChild(pool);
+      }
+      if (seq.length){ const c=btn(L(UI.clear),"",()=>set([])); c.style.alignSelf="flex-start"; wrap.appendChild(c); }
+    } else if (!isRight(p,a)) {
+      wrap.insertAdjacentHTML("beforeend", `<div class="fix">${L(UI.correctIs)} ${items.map((t,i)=>`${i+1}. ${esc(t)}`).join(" · ")}</div>`);
+    }
+  }
+  box.appendChild(wrap);
+}
+
+// ---------- views ----------
+const cardHTML = i => `<div class="lcard">${L(CARDS[i].b)}</div>`;
+
+function renderHome(){
+  const box=document.createElement("div"); box.style.cssText="display:flex;flex-direction:column;gap:16px";
+  const c0=document.createElement("section"); c0.className="card";
+  c0.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.step0))}</h2><div class="pts">${CARDS.length}</div></div><p style="margin:0;color:var(--muted)">${esc(L(UI.step0t))}</p>`);
+  const cl=document.createElement("div"); cl.className="cardlist";
+  CARDS.forEach((c,i)=>{ const b=document.createElement("button"); b.type="button"; b.className="chipc"; b.innerHTML=`<b>${i+1}</b> ${esc(L(c.t))}`; b.onclick=()=>go({view:"cards",card:i}); cl.appendChild(b); });
+  c0.appendChild(cl);
+  const a0=document.createElement("div"); a0.className="actions"; a0.appendChild(btn(L(UI.readCards),"primary",()=>go({view:"cards",card:0}))); c0.appendChild(a0);
+  box.appendChild(c0);
+
+  const c1=document.createElement("section"); c1.className="card";
+  c1.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.step1))}</h2><div class="pts">${exSolved()} / ${exTotal}</div></div><p style="margin:0;color:var(--muted)">${esc(L(UI.step1t))}</p>`);
+  const grid=document.createElement("div"); grid.className="units";
+  UNITS.forEach((u,i)=>{
+    const s=unitSolved(i), n=u.qs.length;
+    const b=document.createElement("button"); b.type="button"; b.className="unit"+(s===n?" done":"");
+    b.innerHTML=`<span class="un">${s===n?"✓":i+1}</span><span class="ut">${esc(L(u.title))}</span><span class="up"><i style="width:${Math.round(s/n*100)}%"></i></span><span class="uc">${s} / ${n}</span>`;
+    b.onclick=()=>go({view:"unit", unit:i});
+    grid.appendChild(b);
+  });
+  c1.appendChild(grid); box.appendChild(c1);
+
+  const c2=document.createElement("section"); c2.className="card testcard";
+  const done=allUnitsDone();
+  c2.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.step2))}</h2><div class="pts">${S.submitted?`${fmt(totalScore())} / ${TOTAL} ${L(UI.pts)}`:`${TOTAL} ${L(UI.pts)}`}</div></div><p style="margin:0;color:var(--muted)">${esc(L(UI.step2t))}</p><p class="note" style="margin:0">${esc(done?L(UI.ready):L(UI.testHint))}</p>`);
+  const act=document.createElement("div"); act.className="actions";
+  const started = TASKS.some((t,i)=>taskAnswered(i));
+  act.appendChild(btn(S.submitted?L(UI.showRes):(started?L(UI.contTest):L(UI.startTest)), done||started||S.submitted?"primary":"", ()=>go({view:"test", cur:S.submitted?NT:(started?S.cur:0)})));
+  c2.appendChild(act); box.appendChild(c2);
+
+  const reset=btn(L(UI.resetAll),"",null); reset.style.alignSelf="flex-start";
+  let armed=false; reset.onclick=()=>{ if(!armed){ armed=true; reset.textContent=L(UI.sure); reset.classList.add("primary"); return; } S=fresh(); save(); render(); };
+  box.appendChild(reset);
+  return box;
+}
+
+function renderCard(ci){
+  const card=document.createElement("section"); card.className="card";
+  card.insertAdjacentHTML("beforeend", `<div class="thead"><h2><span>${L(UI.card)} ${ci+1}.</span>${esc(L(CARDS[ci].t))}</h2><div class="pts">${ci+1} / ${CARDS.length}</div></div>${cardHTML(ci)}`);
+  const act=document.createElement("div"); act.className="actions";
+  if (ci>0) act.appendChild(btn(L(UI.prev),"",()=>go({card:ci-1})));
+  if (ci<CARDS.length-1) act.appendChild(btn(L(UI.next),"primary",()=>go({card:ci+1})));
+  else act.appendChild(btn(L(UI.toExercises),"primary",()=>go({view:"unit",unit:0})));
+  card.appendChild(act);
+  return card;
+}
+
+function renderUnit(ui){
+  const u=UNITS[ui];
+  const card=document.createElement("section"); card.className="card";
+  card.insertAdjacentHTML("beforeend", `<div class="thead"><h2><span>${L(UI.exercise)} ${ui+1}.</span>${esc(L(u.title))}</h2><div class="pts">${unitSolved(ui)} / ${u.qs.length}</div></div>`);
+  if (u.cards && u.cards.length){
+    card.insertAdjacentHTML("beforeend", `<details class="cards"><summary>📖 ${esc(L(UI.cardsHere))}</summary>${u.cards.map(i=>`<h3>${esc(L(CARDS[i].t))}</h3>${cardHTML(i)}`).join("")}</details>`);
+  }
+  u.qs.forEach((q,qi)=>{
+    const key=uk(ui,qi), checked=!!S.qc[key];
+    const qb=document.createElement("div"); qb.className="qbox"+(checked?(isRight(q,S.ans[key])?" ok":" bad"):"");
+    qb.insertAdjacentHTML("beforeend", `<div class="qn">${qi+1}</div>`);
+    const inner=document.createElement("div"); inner.className="qin";
+    renderPart(key, q, inner, checked);
+    if (checked){
+      const right=isRight(q,S.ans[key]);
+      inner.insertAdjacentHTML("beforeend", `<div class="verdict ${right?"ok":"bad"}">${right?"✓ "+esc(L(UI.good)):"✗ "+esc(L(UI.notYet))}</div><p class="tip"><b>${esc(L(UI.tipL))}</b> ${esc(L(q.tip))}</p>`);
+      if (!right){ const r=btn(L(UI.tryAgain),"",()=>{ delete S.qc[key]; delete S.ans[key]; delete S.perm[key]; save(); render(); }); r.style.alignSelf="flex-start"; inner.appendChild(r); }
+    } else {
+      const c=btn(L(UI.check),"primary",()=>{ S.qc[key]=true; if (isRight(q,S.ans[key])) S.solved[key]=true; save(); render(); });
+      c.style.alignSelf="flex-start"; inner.appendChild(c);
+    }
+    qb.appendChild(inner); card.appendChild(qb);
+  });
+  if (unitDone(ui)) card.insertAdjacentHTML("beforeend", `<div class="verdict ok">✓ ${esc(L(UI.unitDone))}</div>`);
+  const act=document.createElement("div"); act.className="actions";
+  if (ui>0) act.appendChild(btn(L(UI.prev),"",()=>go({unit:ui-1})));
+  if (ui<UNITS.length-1) act.appendChild(btn(L(UI.nextUnit), unitDone(ui)?"primary":"", ()=>go({unit:ui+1})));
+  else act.appendChild(btn(L(UI.toTest), "primary", ()=>go({view:"home"})));
+  card.appendChild(act);
+  return card;
+}
+
+function renderTask(ti){
+  const t=TASKS[ti], checked=S.submitted;
+  const card=document.createElement("section"); card.className="card";
+  card.insertAdjacentHTML("beforeend", `<div class="thead"><h2><span>${ti+1}.</span>${esc(L(t.title))}</h2><div class="pts">${checked?fmt(S.score[ti]):"……"} / ${t.pts} ${L(UI.pts)}</div></div>`);
+  t.parts.forEach((p,pi)=>renderPart(tk(ti,pi),p,card,checked));
+  if (checked){
+    const sc=S.score[ti]; const cls = sc===t.pts ? "ok" : sc>0 ? "part" : "bad";
+    card.insertAdjacentHTML("beforeend", `<div class="verdict ${cls}">${cls==="ok"?"✓":cls==="part"?"◐":"✗"} ${esc(L(UI[cls]))} · ${fmt(sc)} / ${t.pts} ${L(UI.pts)}</div>`);
+    card.insertAdjacentHTML("beforeend", `<div class="explain"><h3>${esc(L(UI.explain))}</h3>${L(t.explain)}</div>`);
+  }
+  const act=document.createElement("div"); act.className="actions";
+  if (ti>0) act.appendChild(btn(L(UI.prev),"",()=>go({cur:ti-1})));
+  act.appendChild(btn(ti<NT-1?L(UI.next):(checked?L(UI.result):L(UI.finish)), "primary", ()=>go({cur:ti+1})));
+  card.appendChild(act);
+  return card;
+}
+
+function renderTestEnd(){
+  const card=document.createElement("section"); card.className="card";
+  if (!S.submitted){
+    card.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.submitTitle))}</h2></div><p style="margin:0">${esc(L(UI.submitText))}</p>`);
+    let rows=""; TASKS.forEach((t,i)=>{ const a=taskAnswered(i); rows+=`<tr><td>${i+1}. ${esc(L(t.title))}</td><td style="color:${a?"var(--ok)":"var(--bad)"};font-family:var(--f-body)">${a?"✓ "+esc(L(UI.answered)):"○ "+esc(L(UI.open))}</td></tr>`; });
+    card.insertAdjacentHTML("beforeend", `<table class="restable">${rows}</table>`);
+    const act=document.createElement("div"); act.className="actions";
+    act.appendChild(btn(L(UI.prev),"",()=>go({cur:NT-1})));
+    const sb=btn(L(UI.submit),"primary",null); let armed=false;
+    sb.onclick=()=>{ if(!armed){ armed=true; sb.textContent=L(UI.submitSure); return; } S.submitted=true; TASKS.forEach((t,i)=>{ S.score[i]=taskScore(i); }); go({cur:NT}); };
+    act.appendChild(sb); card.appendChild(act);
+    return card;
+  }
+  const tot=totalScore();
+  card.insertAdjacentHTML("beforeend", `<div class="section-label">${esc(L(UI.resIntro))}</div><div class="big">${fmt(tot)} <span style="font-size:1.4rem;color:var(--muted)">/ ${TOTAL} ${L(UI.pts)}</span></div><div class="bar2"><i style="width:${Math.round(tot/TOTAL*100)}%"></i></div>`);
+  let rows=""; TASKS.forEach((t,i)=>{ rows+=`<tr><td>${i+1}. ${esc(L(t.title))}</td><td>${fmt(S.score[i])} / ${t.pts}</td></tr>`; });
+  card.insertAdjacentHTML("beforeend", `<table class="restable">${rows}</table><p class="note" style="margin:0">${esc(L(UI.seeExpl))}</p>`);
+  const act=document.createElement("div"); act.className="actions";
+  const nb=btn(L(UI.newTest),"",null); let armed=false;
+  nb.onclick=()=>{ if(!armed){ armed=true; nb.textContent=L(UI.sure); nb.classList.add("primary"); return; }
+    Object.keys(S.ans).forEach(k2=>{ if(k2[0]==="t") delete S.ans[k2]; }); Object.keys(S.perm).forEach(k2=>{ if(k2[0]==="t") delete S.perm[k2]; });
+    S.submitted=false; S.score={}; go({cur:0}); };
+  act.appendChild(btn(L(UI.menu),"",()=>go({view:"home"}))); act.appendChild(nb); card.appendChild(act);
+  return card;
+}
+
+function render(){
+  renderHeader();
+  const m=$("main"); m.innerHTML="";
+  if (S.view==="home") m.appendChild(renderHome());
+  else if (S.view==="cards") m.appendChild(renderCard(Math.min(S.card||0, CARDS.length-1)));
+  else if (S.view==="unit") m.appendChild(renderUnit(Math.min(S.unit||0, UNITS.length-1)));
+  else m.appendChild(S.cur>=NT ? renderTestEnd() : renderTask(S.cur));
+}
+const setLang = l => { lang=l; render(); };
+try { $("lang-pl").parentElement.hidden = true; } catch(e) {}
+render();
+})();
+</script>
+</body></html>

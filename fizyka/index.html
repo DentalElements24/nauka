@@ -1,0 +1,803 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Fizyka · Trening</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one task per screen, like a worksheet on graph paper; tab strip of task numbers on top, big touch targets for a tablet */
+:root{
+  --bg:#EDF1F6; --grid:#DCE3EC; --panel:#FFFFFF; --ink:#17223A; --muted:#5A6781; --line:#C9D2DF;
+  --accent:#2C55D8; --accent-soft:#E3EAFD; --ok:#17845A; --ok-soft:#DDF3E8; --bad:#C2412A; --bad-soft:#FBE3DD;
+  --code-bg:#F4F6FA; --sel:#2C55D8; --sel-ink:#FFFFFF; --note:#FFF5D6; --note-ink:#5C4500;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1522; --grid:#18202F; --panel:#172033; --ink:#E6EBF5; --muted:#9AA7C0; --line:#2C3850;
+  --accent:#7D9BFF; --accent-soft:#1F2C50; --ok:#4CC58E; --ok-soft:#123528; --bad:#FF8A70; --bad-soft:#3D1D17;
+  --code-bg:#111A2A; --sel:#7D9BFF; --sel-ink:#0F1522; --note:#3A3115; --note-ink:#F3DE9C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1522; --grid:#18202F; --panel:#172033; --ink:#E6EBF5; --muted:#9AA7C0; --line:#2C3850;
+  --accent:#7D9BFF; --accent-soft:#1F2C50; --ok:#4CC58E; --ok-soft:#123528; --bad:#FF8A70; --bad-soft:#3D1D17;
+  --code-bg:#111A2A; --sel:#7D9BFF; --sel-ink:#0F1522; --note:#3A3115; --note-ink:#F3DE9C; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-size:1.6rem;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font-family:var(--f-body);font-size:.85rem;font-weight:500;color:var(--muted);letter-spacing:0}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.lang button{border:0;background:transparent;color:var(--ink);font:600 1rem var(--f-body);padding:10px 18px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--sel-ink)}
+.score{font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:9px 14px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+nav button{flex:0 0 auto;min-width:48px;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:700 1.05rem var(--f-display);cursor:pointer;position:relative}
+nav button.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+nav button.done-ok{background:var(--ok-soft);border-color:var(--ok)}
+nav button.done-part{background:var(--note);border-color:var(--note-ink)}
+nav button.res{padding:0 14px;font-size:.95rem}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:18px;min-width:0}
+.thead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.thead h2{font-family:var(--f-display);font-size:1.3rem;margin:0;text-wrap:balance}
+.thead h2 span{color:var(--accent);margin-right:6px}
+.pts{font-family:var(--f-mono);color:var(--muted);white-space:nowrap}
+.section-label{font:600 .78rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:10px;min-width:0}
+.q{font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;min-height:52px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.opt .mk{flex:0 0 22px;height:22px;border:2px solid var(--muted);border-radius:6px;margin-top:2px;display:grid;place-items:center;font-size:14px;font-weight:700}
+.opt.radio .mk{border-radius:50%}
+.opt.on{border-color:var(--sel);background:var(--accent-soft)}
+.opt.on .mk{background:var(--sel);border-color:var(--sel);color:var(--sel-ink)}
+.opt.is-ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.miss{border-style:dashed;border-color:var(--ok)}
+.opt:disabled{cursor:default}
+.opt pre{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .opt{width:auto;min-width:110px;justify-content:center}
+pre,.mono{font-family:var(--f-mono);font-size:.92rem}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:12px 14px;margin:0;overflow-x:auto;line-height:1.55}
+.opt pre.code{border-left-width:1px;background:transparent;border:0;padding:0}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px}
+.match ol,.match ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.match li{display:flex;gap:8px}
+.match li b{min-width:26px;color:var(--accent);font-family:var(--f-display)}
+.mgrid{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.mgrid div{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.mgrid div:last-child{border-right:0}
+.mgrid span{text-align:center;font:700 1rem var(--f-display);padding:6px 0;border-bottom:1px solid var(--line)}
+.mgrid select{appearance:none;-webkit-appearance:none;border:0;background:var(--panel);color:var(--ink);font:700 1.15rem var(--f-display);text-align:center;text-align-last:center;min-height:52px;width:100%;cursor:pointer}
+.mgrid select.is-ok{background:var(--ok-soft)} .mgrid select.is-bad{background:var(--bad-soft)}
+.inrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:1.05rem}
+.inrow input{font:600 1.05rem var(--f-mono);padding:10px 12px;min-height:48px;width:min(100%,220px);border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.inrow input.is-ok{border-color:var(--ok);background:var(--ok-soft)} .inrow input.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.inrow sub{font-size:.75em}
+.fix{font:600 .9rem var(--f-mono);color:var(--ok)}
+.order-pool,.order-list{display:grid;gap:8px}
+.order-list{counter-reset:s}
+.order-list .opt{counter-increment:s}
+.order-list .opt::before{content:counter(s) ".";font:700 1rem var(--f-display);color:var(--accent);min-width:22px}
+.empty{color:var(--muted);font-style:italic;padding:8px 0}
+.serp{display:grid;gap:10px;font-family:Arial,Helvetica,sans-serif}
+.serp .bar{border:2px solid var(--muted);border-radius:999px;padding:10px 18px;color:var(--muted)}
+.serp .ai{border:2px solid var(--ok);background:var(--ok-soft);border-radius:10px;padding:12px 16px}
+.serp .ai b{display:block;margin-bottom:4px}
+.serp .res{border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+.serp .res .t{color:var(--accent);font-size:1.05rem}
+.serp .res .u{color:var(--ok);font-size:.8rem}
+.serp .res .d{color:var(--muted);font-size:.9rem}
+.serp .num{font:700 .75rem var(--f-body);background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:1px 7px;margin-right:6px}
+.tablewrap{overflow-x:auto}
+table.sheet{border-collapse:collapse;font-size:.88rem;min-width:560px}
+table.sheet th,table.sheet td{border:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}
+table.sheet th{background:var(--code-bg);font-weight:600;color:var(--muted)}
+table.sheet td.hl{background:var(--accent-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:50px;padding:0 22px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 1rem var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--sel-ink)}
+.btn:focus-visible,.opt:focus-visible,nav button:focus-visible,select:focus-visible,input:focus-visible,.lang button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.verdict{display:flex;align-items:center;gap:10px;font:700 1.1rem var(--f-display);padding:12px 16px;border-radius:10px}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)} .verdict.part{background:var(--note);color:var(--note-ink)} .verdict.bad{background:var(--bad-soft);color:var(--bad)}
+.explain{border-top:2px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.explain h3{font-family:var(--f-display);margin:0;font-size:1.15rem}
+.explain p,.explain ul,.explain ol{margin:0}
+.explain li{margin:4px 0}
+.explain code{font-family:var(--f-mono);background:var(--code-bg);padding:1px 5px;border-radius:4px;font-size:.9em}
+.note{background:var(--note);color:var(--note-ink);border-radius:8px;padding:10px 14px}
+.pc{font:600 .8rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:3px 10px;align-self:flex-start}
+.restable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.restable td{padding:10px 6px;border-bottom:1px solid var(--line)}
+.restable td:last-child{text-align:right;font-family:var(--f-mono);font-weight:600}
+.big{font:700 3rem var(--f-display);letter-spacing:-.02em}
+.bar2{height:14px;border-radius:7px;background:var(--code-bg);border:1px solid var(--line);overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--accent)}
+@media (max-width:640px){.match{grid-template-columns:1fr}.mgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.mgrid div:nth-child(4){border-right:0}.mgrid div:nth-child(-n+4){border-bottom:1px solid var(--line)}}
+nav button.answered{border-color:var(--accent);color:var(--accent)}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.unit{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:6px 12px;align-items:center;text-align:left;padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;min-height:76px}
+.unit .un{grid-row:1/3;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font:700 1.15rem var(--f-display)}
+.unit.done{border-color:var(--ok)} .unit.done .un{background:var(--ok);color:var(--sel-ink)}
+.unit .ut{grid-column:2;grid-row:1;font-weight:600;line-height:1.3;min-width:0}
+.unit .uc{grid-column:3;grid-row:1;white-space:nowrap;font:600 .85rem var(--f-mono);color:var(--muted)}
+.unit .up{grid-column:2/4;grid-row:2;height:8px;border-radius:4px;background:var(--code-bg);border:1px solid var(--line);overflow:hidden}
+.unit .up i{display:block;height:100%;background:var(--ok)}
+.testcard{border-color:var(--accent);border-width:2px}
+.qbox{display:flex;gap:12px;padding:14px;border:1.5px solid var(--line);border-radius:12px;min-width:0}
+.qbox.ok{border-color:var(--ok)} .qbox.bad{border-color:var(--bad)}
+.qn{flex:0 0 30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 .95rem var(--f-display)}
+.qbox.ok .qn{background:var(--ok);color:var(--sel-ink)}
+.qin{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.tip{margin:0;background:var(--note);color:var(--note-ink);border-radius:8px;padding:10px 14px}
+@media (prefers-reduced-motion:no-preference){.opt,.btn,nav button{transition:background .15s,border-color .15s}}
+.lcard img.map{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+.lcard{display:flex;flex-direction:column;gap:10px;line-height:1.55}
+.lcard p,.lcard ul,.lcard ol{margin:0}.lcard li{margin:4px 0}
+ul.tl{list-style:none;padding:0;border-left:3px solid var(--accent);margin-left:6px}
+ul.tl li{padding:4px 0 4px 14px;position:relative}
+ul.tl li::before{content:"";position:absolute;left:-8px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+table.names{border-collapse:collapse;width:100%}table.names td{padding:8px 6px;border-bottom:1px solid var(--line)}table.names td:first-child{font-weight:600;width:45%}
+details.cards{border:1.5px solid var(--accent);border-radius:12px;padding:10px 14px;background:var(--accent-soft)}
+details.cards summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:32px;display:flex;align-items:center}
+details.cards h3{font-family:var(--f-display);margin:14px 0 6px}
+details.cards .lcard{background:var(--panel);border-radius:8px;padding:12px}
+.cardlist{display:flex;flex-wrap:wrap;gap:8px}
+.chipc{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer;min-height:40px}
+.chipc b{color:var(--accent);margin-right:4px}
+.tfl{display:flex;flex-direction:column;gap:8px}
+.tfrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px}
+.tfrow.is-ok{border-color:var(--ok);background:var(--ok-soft)}.tfrow.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.tft{flex:1 1 240px;min-width:0}
+.tfb{display:flex;gap:6px}
+.tfb button{min-height:44px;min-width:92px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 1rem var(--f-body);cursor:pointer}
+.tfb button.on{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+.facts li{margin:6px 0}table.t{border-collapse:collapse;width:100%}table.t td,table.t th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}table.t th{background:var(--accent-soft)}
+</style>
+
+</head><body>
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div class="score" id="score"></div>
+      <div class="lang" role="group" aria-label="Język / Sprache">
+        <button id="lang-pl" type="button">PL</button><button id="lang-de" type="button">DE</button>
+      </div>
+    </div>
+  </header>
+  <nav id="nav" aria-label="Nawigacja"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+(function(){
+"use strict";
+let lang = "pl";
+try { lang = localStorage.getItem("fiz07-lang") || "pl"; } catch(e) {}
+const L = o => (o == null ? "" : typeof o === "string" || Array.isArray(o) ? o : (o.all ?? o[lang] ?? o.pl));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const LET = "ABCDEFGHIJ";
+
+const UI = {
+  title:{pl:"Fizyka · trening",de:"Physik · Training"},
+  sub:{pl:"Klasa 7: jednostki, siły, ruch, energia",de:"Klasse 7: Einheiten, Kräfte, Bewegung, Energie"},
+  check:{pl:"Sprawdź",de:"Prüfen"},
+  next:{pl:"Dalej →",de:"Weiter →"}, prev:{pl:"← Wstecz",de:"← Zurück"},
+  result:{pl:"Wynik",de:"Ergebnis"}, explain:{pl:"Wyjaśnienie",de:"Erklärung"},
+  ok:{pl:"Świetnie, wszystko dobrze!",de:"Super, alles richtig!"},
+  part:{pl:"Częściowo dobrze",de:"Teilweise richtig"}, bad:{pl:"Jeszcze nie – zobacz wyjaśnienie",de:"Noch nicht – schau dir die Erklärung an"},
+  pts:{pl:"pkt",de:"Pkt"},
+  sure:{pl:"Na pewno? Dotknij jeszcze raz",de:"Sicher? Nochmal antippen"},
+  tapOrder:{pl:"Dotykaj w dobrej kolejności:",de:"Tippe in der richtigen Reihenfolge an:"},
+  yourOrder:{pl:"Twoja kolejność:",de:"Deine Reihenfolge:"}, none:{pl:"jeszcze nic",de:"noch nichts"},
+  clear:{pl:"Wyczyść",de:"Leeren"}, also:{pl:"też dobrze:",de:"auch richtig:"},
+  correctIs:{pl:"dobrze:",de:"richtig:"},
+  resIntro:{pl:"Twój wynik w teście",de:"Dein Ergebnis im Test"},
+  task:{pl:"Zadanie",de:"Aufgabe"},
+  step0:{pl:"Krok 1 · Karty do nauki",de:"Schritt 1 · Lernkarten"},
+  step0t:{pl:"Najpierw przeczytaj karty. Wszystko, co jest w ćwiczeniach i w teście, znajdziesz tutaj.",de:"Lies zuerst die Lernkarten. Alles, was in den Übungen und im Test vorkommt, steht hier."},
+  readCards:{pl:"Czytaj karty",de:"Karten lesen"}, card:{pl:"Karta",de:"Karte"},
+  step1:{pl:"Krok 2 · Ćwiczenia",de:"Schritt 2 · Übungen"},
+  step1t:{pl:"Łatwe zadania do każdego tematu. Każde od razu sprawdzisz i zobaczysz wskazówkę.",de:"Leichte Aufgaben zu jedem Thema. Jede prüfst du sofort und siehst einen Tipp."},
+  step2:{pl:"Krok 3 · Test",de:"Schritt 3 · Test"},
+  step2t:{pl:"Wynik i wyjaśnienia zobaczysz dopiero po oddaniu testu.",de:"Ergebnis und Erklärungen siehst du erst nach dem Abgeben des Tests."},
+  startTest:{pl:"Rozpocznij test",de:"Test starten"}, contTest:{pl:"Kontynuuj test",de:"Test fortsetzen"}, showRes:{pl:"Zobacz wynik testu",de:"Testergebnis ansehen"},
+  testHint:{pl:"Najpierw zrób wszystkie ćwiczenia – wtedy test pójdzie łatwiej.",de:"Mach zuerst alle Übungen – dann klappt der Test besser."},
+  ready:{pl:"Wszystkie ćwiczenia zrobione – możesz pisać test!",de:"Alle Übungen geschafft – du kannst den Test schreiben!"},
+  menu:{pl:"Menu",de:"Menü"},
+  nextUnit:{pl:"Następne ćwiczenie →",de:"Nächste Übung →"}, toTest:{pl:"Do testu →",de:"Zum Test →"},
+  good:{pl:"Dobrze!",de:"Richtig!"}, notYet:{pl:"Jeszcze nie.",de:"Noch nicht."},
+  tryAgain:{pl:"Spróbuj jeszcze raz",de:"Nochmal versuchen"},
+  unitDone:{pl:"Ćwiczenie zrobione – wszystko dobrze!",de:"Übung geschafft – alles richtig!"},
+  submit:{pl:"Oddaj test",de:"Test abgeben"}, submitSure:{pl:"Na pewno oddać? Dotknij jeszcze raz",de:"Wirklich abgeben? Nochmal antippen"},
+  answered:{pl:"odpowiedź jest",de:"beantwortet"}, open:{pl:"brak odpowiedzi",de:"noch offen"},
+  finish:{pl:"Zakończ →",de:"Fertig →"}, submitTitle:{pl:"Oddanie testu",de:"Test abgeben"},
+  submitText:{pl:"Sprawdź, czy odpowiedziałeś na wszystkie zadania. Po oddaniu zobaczysz punkty i wyjaśnienia.",de:"Schau, ob du alle Aufgaben beantwortet hast. Nach dem Abgeben siehst du die Punkte und die Erklärungen."},
+  newTest:{pl:"Napisz test jeszcze raz",de:"Test nochmal schreiben"},
+  resetAll:{pl:"Wszystko od nowa (ćwiczenia i test)",de:"Alles zurücksetzen (Übungen und Test)"},
+  exercise:{pl:"Ćwiczenie",de:"Übung"}, tipL:{pl:"Wskazówka:",de:"Tipp:"},
+  exProg:{pl:"Ćwiczenia",de:"Übungen"}, testL:{pl:"Test",de:"Test"},
+  cardsHere:{pl:"Karty do tego ćwiczenia (dotknij, żeby otworzyć)",de:"Lernkarten zu dieser Übung (antippen zum Öffnen)"},
+  seeExpl:{pl:"Dotknij numeru zadania na górze, żeby zobaczyć wyjaśnienia. Tematy z mniejszą liczbą punktów powtórz w kartach i ćwiczeniach.",de:"Tippe oben auf eine Aufgabennummer, um die Erklärungen zu sehen. Themen mit wenigen Punkten nochmal mit Karten und Übungen wiederholen."},
+  toExercises:{pl:"Do ćwiczeń →",de:"Zu den Übungen →"}
+};
+
+// ===== Fizyka klasa 7 (PL/DE) =====
+const PF = {pl:["Prawda","Fałsz"], de:["Richtig","Falsch"]};
+const C = (tpl, tde, bpl, bde) => ({ t:{pl:tpl,de:tde}, b:{pl:bpl,de:bde} });
+const S1 = (pl,de,ok) => ({t:{pl,de},ok:ok?1:0});
+const N1 = (pre, ans, post) => ({pre, ans, post});
+
+const CARDS = [
+C("Jednostki układu SI","SI-Einheiten",
+`<table class="t"><tr><th>Wielkość</th><th>Jednostka (symbol)</th></tr>
+<tr><td>długość</td><td><b>metr (m)</b></td></tr>
+<tr><td>masa</td><td><b>kilogram (kg)</b></td></tr>
+<tr><td>czas</td><td><b>sekunda (s)</b></td></tr>
+<tr><td>natężenie prądu</td><td><b>amper (A)</b></td></tr>
+<tr><td>temperatura</td><td><b>kelwin (K)</b></td></tr>
+<tr><td>(ilość substancji, światłość)</td><td>(mol, kandela)</td></tr></table>
+<p class="note">🧠 Pułapka: temperatura w układzie SI to <b>kelwin</b>, nie stopień Celsjusza! 0 °C = 273 K.</p>`,
+`<table class="t"><tr><th>Größe (wielkość)</th><th>Einheit (symbol)</th></tr>
+<tr><td>Länge (długość)</td><td><b>Meter (m)</b></td></tr>
+<tr><td>Masse (masa)</td><td><b>Kilogramm (kg)</b></td></tr>
+<tr><td>Zeit (czas)</td><td><b>Sekunde (s)</b></td></tr>
+<tr><td>Stromstärke (natężenie prądu)</td><td><b>Ampere (A)</b></td></tr>
+<tr><td>Temperatur</td><td><b>Kelvin (K)</b></td></tr></table>
+<p class="note">🧠 Falle: Die SI-Einheit der Temperatur ist <b>Kelvin</b>, nicht Grad Celsius! 0 °C = 273 K.</p>`),
+C("Przeliczanie jednostek","Einheiten umrechnen",
+`<table class="t"><tr><td>1 h = 60 min = <b>3600 s</b></td><td>1 min = <b>60 s</b></td></tr>
+<tr><td>1 m = 100 cm = <b>1000 mm</b></td><td>1 km = <b>1000 m</b></td></tr>
+<tr><td>1 kg = <b>1000 g</b></td><td>1 t = <b>1000 kg</b></td></tr></table>
+<p><b>Przykład 1:</b> 2 h 9 min 56 s = 2·3600 + 9·60 + 56 = 7200 + 540 + 56 = <b>7796 s</b>.</p>
+<p><b>Przykład 2:</b> 567 mm = 567 : 1000 = <b>0,567 m</b>.</p>
+<p><b>Przykład 3:</b> 13 390 g = 13 390 : 1000 = <b>13,39 kg</b>.</p>
+<p class="note">🧠 Z małej jednostki na dużą – <b>dzielisz</b>. Z dużej na małą – <b>mnożysz</b>.</p>`,
+`<table class="t"><tr><td>1 h = 60 min = <b>3600 s</b></td><td>1 min = <b>60 s</b></td></tr>
+<tr><td>1 m = 100 cm = <b>1000 mm</b></td><td>1 km = <b>1000 m</b></td></tr>
+<tr><td>1 kg = <b>1000 g</b></td><td>1 t = <b>1000 kg</b></td></tr></table>
+<p><b>Beispiel 1:</b> 2 h 9 min 56 s = 2·3600 + 9·60 + 56 = 7200 + 540 + 56 = <b>7796 s</b>.</p>
+<p><b>Beispiel 2:</b> 567 mm = 567 : 1000 = <b>0,567 m</b>.</p>
+<p><b>Beispiel 3:</b> 13 390 g = 13 390 : 1000 = <b>13,39 kg</b>.</p>
+<p class="note">🧠 Von kleiner zu großer Einheit – <b>teilen</b>. Von groß zu klein – <b>malnehmen</b>.</p>`),
+C("Przyrządy pomiarowe","Messgeräte",
+`<p>Przyrząd dobieramy tak, żeby <b>niepewność pomiaru była jak najmniejsza</b> – mierzymy rzeczy, które pasują do jego zakresu i dokładności.</p>
+<table class="t"><tr><th>Przyrząd</th><th>Dokładność</th><th>Co zmierzyć?</th></tr>
+<tr><td><b>taśma miernicza 20 m</b></td><td>1 cm</td><td>długość <b>boiska, pokoju, ogrodu</b>, skok w dal</td></tr>
+<tr><td><b>linijka 20 cm</b></td><td>1 mm</td><td>długość <b>zeszytu, ołówka, długopisu</b></td></tr>
+<tr><td><b>miara krawiecka 150 cm</b></td><td>1 mm–1 cm, giętka</td><td><b>obwód głowy, talii, ramienia</b> – rzeczy okrągłe</td></tr>
+<tr><td><b>suwmiarka 150 mm</b></td><td>0,1 mm (lub 0,05 mm)</td><td><b>grubość monety</b>, średnica śruby, drutu, ołówka</td></tr></table>`,
+`<p>Man wählt das Messgerät so, dass die <b>Messunsicherheit möglichst klein</b> ist – also Dinge, die zu Messbereich und Genauigkeit passen.</p>
+<table class="t"><tr><th>Gerät</th><th>Genauigkeit</th><th>Was messen?</th></tr>
+<tr><td><b>Maßband 20 m</b> (taśma miernicza)</td><td>1 cm</td><td><b>Sportplatz, Zimmer, Garten</b>, Weitsprung</td></tr>
+<tr><td><b>Lineal 20 cm</b> (linijka)</td><td>1 mm</td><td><b>Heft, Bleistift, Kuli</b></td></tr>
+<tr><td><b>Schneidermaßband 150 cm</b> (miara krawiecka)</td><td>biegsam</td><td><b>Kopf-, Bauch-, Armumfang</b> – runde Dinge</td></tr>
+<tr><td><b>Messschieber 150 mm</b> (suwmiarka)</td><td>0,1 mm</td><td><b>Dicke einer Münze</b>, Durchmesser einer Schraube, eines Drahts</td></tr></table>`),
+C("Wektory i skalary, ciężar","Vektoren und Skalare, Gewichtskraft",
+`<p><b>Wielkość wektorowa</b> (np. <b>siła</b>, prędkość) ma:</p>
+<ul><li><b>wartość</b> (ile, np. 10 N)</li><li><b>kierunek</b> (np. poziomy, pionowy)</li><li><b>zwrot</b> (w którą stronę, np. w prawo, w dół)</li><li><b>punkt przyłożenia</b> (gdzie działa)</li></ul>
+<p>Rysujemy ją jako <b>strzałkę</b>.</p>
+<p><b>Wielkość skalarna</b> ma tylko wartość: <b>masa, czas, temperatura</b>, objętość, długość.</p>
+<p><b>Ciężar</b> to siła, z jaką Ziemia przyciąga ciało: <b>F = m · g</b> (g ≈ 10 N/kg). Jednostka: <b>niuton (N)</b> = <b>kg·m/s²</b>. Kilogram to jednostka <b>masy</b>, nie ciężaru!</p>`,
+`<p>Eine <b>vektorielle Größe</b> (z. B. <b>Kraft</b>, Geschwindigkeit) hat:</p>
+<ul><li><b>Betrag</b> (wartość – wie viel, z. B. 10 N)</li><li><b>Richtung</b> (kierunek – waagrecht, senkrecht)</li><li><b>Orientierung</b> (zwrot – nach rechts, nach unten)</li><li><b>Angriffspunkt</b> (punkt przyłożenia)</li></ul>
+<p>Man zeichnet sie als <b>Pfeil</b>.</p>
+<p>Eine <b>skalare Größe</b> hat nur einen Wert: <b>Masse, Zeit, Temperatur</b>, Volumen, Länge.</p>
+<p><b>Gewichtskraft</b> (ciężar) = Kraft, mit der die Erde zieht: <b>F = m · g</b> (g ≈ 10 N/kg). Einheit: <b>Newton (N)</b> = <b>kg·m/s²</b>. Kilogramm ist die Einheit der <b>Masse</b>, nicht der Gewichtskraft!</p>`),
+C("Stany skupienia","Aggregatzustände",
+`<p>W temperaturze <b>20 °C</b> i przy ciśnieniu <b>1013 hPa</b> (warunki pokojowe):</p>
+<table class="t"><tr><th>Substancja</th><th>Stan</th></tr>
+<tr><td>woda</td><td><b>ciecz</b></td></tr>
+<tr><td>azot</td><td><b>gaz</b></td></tr>
+<tr><td>rtęć</td><td><b>ciecz</b> (jedyny metal płynny!)</td></tr>
+<tr><td>złoto</td><td><b>ciało stałe</b></td></tr>
+<tr><td>wodór</td><td><b>gaz</b></td></tr>
+<tr><td>węgiel</td><td><b>ciało stałe</b></td></tr></table>
+<p>Zmiany stanu: topnienie (stały → ciecz), krzepnięcie, parowanie (ciecz → gaz), skraplanie, sublimacja (stały → gaz), resublimacja.</p>`,
+`<p>Bei <b>20 °C</b> und <b>1013 hPa</b> (Zimmerbedingungen):</p>
+<table class="t"><tr><th>Stoff</th><th>Zustand</th></tr>
+<tr><td>Wasser (woda)</td><td><b>flüssig</b> (ciecz)</td></tr>
+<tr><td>Stickstoff (azot)</td><td><b>gasförmig</b> (gaz)</td></tr>
+<tr><td>Quecksilber (rtęć)</td><td><b>flüssig</b> (einziges flüssiges Metall!)</td></tr>
+<tr><td>Gold (złoto)</td><td><b>fest</b> (ciało stałe)</td></tr>
+<tr><td>Wasserstoff (wodór)</td><td><b>gasförmig</b></td></tr>
+<tr><td>Kohlenstoff (węgiel)</td><td><b>fest</b></td></tr></table>
+<p>Übergänge: Schmelzen (topnienie), Erstarren (krzepnięcie), Verdampfen (parowanie), Kondensieren (skraplanie), Sublimieren (sublimacja), Resublimieren.</p>`),
+C("Rozszerzalność temperaturowa i napięcie powierzchniowe","Wärmeausdehnung und Oberflächenspannung",
+`<p><b>Rozszerzalność temperaturowa (cieplna)</b>: ciała po <b>ogrzaniu się rozszerzają</b>, a po <b>ochłodzeniu kurczą</b>. Balonik na mrozie się zmniejsza – gaz w środku się ochładza i kurczy.</p>
+<p>W ciałach stałych widać to np.:</p>
+<ul><li><b>przerwy dylatacyjne</b> na mostach i w szynach kolejowych</li><li>druty linii wysokiego napięcia <b>zwisają latem</b>, a zimą są napięte</li><li>zakrętka słoika łatwiej się odkręca pod ciepłą wodą</li></ul>
+<p><b>Napięcie powierzchniowe</b>: powierzchnia wody zachowuje się jak cienka, sprężysta „błonka”. Dlatego <b>nartnik</b> chodzi po wodzie, a spinacz może na niej leżeć.</p>`,
+`<p><b>Wärmeausdehnung</b> (rozszerzalność temperaturowa): Körper <b>dehnen sich beim Erwärmen aus</b> und <b>ziehen sich beim Abkühlen zusammen</b>. Der Luftballon in der Kälte wird kleiner – das Gas kühlt ab und zieht sich zusammen.</p>
+<p>Bei festen Körpern sieht man es z. B.:</p>
+<ul><li><b>Dehnungsfugen</b> an Brücken und Schienen (przerwy dylatacyjne)</li><li>Stromleitungen <b>hängen im Sommer durch</b>, im Winter sind sie straff</li><li>ein Glasdeckel geht unter warmem Wasser leichter auf</li></ul>
+<p><b>Oberflächenspannung</b> (napięcie powierzchniowe): Die Wasseroberfläche wirkt wie eine dünne, elastische „Haut“. Deshalb läuft der <b>Wasserläufer</b> (nartnik) übers Wasser.</p>`),
+C("Ciśnienie atmosferyczne","Luftdruck",
+`<p><b>Ciśnienie atmosferyczne</b> to nacisk powietrza. Na poziomie morza średnio <b>1013 hPa</b>.</p>
+<ul><li><b>Wysokość</b>: im <b>wyżej</b> (np. na Mount Everest), tym ciśnienie jest <b>niższe</b> – nad nami jest mniej powietrza.</li><li><b>Pogoda</b>: <b>wyż</b> (wysokie ciśnienie) = zwykle <b>ładna, słoneczna</b> pogoda; <b>niż</b> (niskie ciśnienie) = <b>chmury, deszcz, wiatr, burze</b>. Huragan ma bardzo niskie ciśnienie w środku.</li></ul>
+<p>Ciśnienie mierzy <b>barometr</b>.</p>`,
+`<p><b>Luftdruck</b> (ciśnienie atmosferyczne) ist der Druck der Luft. Auf Meereshöhe im Mittel <b>1013 hPa</b>.</p>
+<ul><li><b>Höhe</b>: Je <b>höher</b> (z. B. Mount Everest), desto <b>niedriger</b> der Druck – über uns ist weniger Luft.</li><li><b>Wetter</b>: <b>Hoch</b> (wyż, hoher Druck) = meist <b>schönes, sonniges</b> Wetter; <b>Tief</b> (niż, niedriger Druck) = <b>Wolken, Regen, Wind, Gewitter</b>. Ein Hurrikan hat in der Mitte sehr niedrigen Druck.</li></ul>
+<p>Den Luftdruck misst das <b>Barometer</b>.</p>`),
+C("Prędkość","Geschwindigkeit",
+`<p><b>v = s : t</b> &nbsp; (prędkość = droga : czas) &nbsp;→&nbsp; <b>t = s : v</b>, &nbsp; <b>s = v · t</b></p>
+<p><b>Ślimak:</b> s = 135 cm, v = 5 cm/min → t = 135 : 5 = <b>27 min</b>.</p>
+<p><b>W km/h:</b> 5 cm/min · 60 = 300 cm/h = 3 m/h = <b>0,003 km/h</b>.</p>
+<p><b>Ważne:</b> 1 m/s = <b>3,6 km/h</b>. Żeby zamienić km/h na m/s – <b>dziel przez 3,6</b>. 36 km/h = 10 m/s, 100 km/h ≈ 27,8 m/s.</p>`,
+`<p><b>v = s : t</b> &nbsp; (Geschwindigkeit = Weg : Zeit) &nbsp;→&nbsp; <b>t = s : v</b>, &nbsp; <b>s = v · t</b></p>
+<p><b>Schnecke:</b> s = 135 cm, v = 5 cm/min → t = 135 : 5 = <b>27 min</b>.</p>
+<p><b>In km/h:</b> 5 cm/min · 60 = 300 cm/h = 3 m/h = <b>0,003 km/h</b>.</p>
+<p><b>Wichtig:</b> 1 m/s = <b>3,6 km/h</b>. km/h in m/s – <b>durch 3,6 teilen</b>. 36 km/h = 10 m/s, 100 km/h ≈ 27,8 m/s.</p>`),
+C("Przyspieszenie","Beschleunigung",
+`<p><b>a = Δv : t</b> &nbsp; (zmiana prędkości : czas). Jednostka: <b>m/s²</b>.</p>
+<p><b>Porsche 911:</b> od 0 do 100 km/h w 3 s.</p>
+<ol><li>100 km/h = 100 : 3,6 ≈ <b>27,8 m/s</b></li><li>a = 27,8 : 3 ≈ <b>9,3 m/s²</b></li></ol>
+<p class="note">🧠 To prawie tyle, ile przyspieszenie spadającego kamienia (g ≈ 9,8 m/s²)!</p>`,
+`<p><b>a = Δv : t</b> &nbsp; (Geschwindigkeitsänderung : Zeit). Einheit: <b>m/s²</b>.</p>
+<p><b>Porsche 911:</b> von 0 auf 100 km/h in 3 s.</p>
+<ol><li>100 km/h = 100 : 3,6 ≈ <b>27,8 m/s</b></li><li>a = 27,8 : 3 ≈ <b>9,3 m/s²</b></li></ol>
+<p class="note">🧠 Fast so viel wie ein fallender Stein (g ≈ 9,8 m/s²)!</p>`),
+C("Zasady dynamiki Newtona","Newtonsche Gesetze",
+`<p><b>I zasada (bezwładności):</b> ciało pozostaje w <b>spoczynku</b> lub porusza się <b>ruchem jednostajnym prostoliniowym</b>, gdy <b>nie działają na nie żadne siły</b> lub <b>siły się równoważą</b>. Przykład: w hamującym autobusie lecimy do przodu.</p>
+<p><b>II zasada:</b> a = F : m – większa siła = większe przyspieszenie.</p>
+<p><b>III zasada (akcji i reakcji):</b> gdy ciało A działa na B siłą, to B działa na A siłą <b>tej samej wartości, przeciwnie zwróconą</b>. Przykłady:</p>
+<ul><li>wyskakujesz z łódki na brzeg – <b>łódka odpływa</b> do tyłu</li><li>odpychasz się od ściany w basenie</li><li>wypuszczony balonik leci, <b>rakieta</b> startuje</li><li>odrzut przy strzale, wiosłowanie</li></ul>`,
+`<p><b>1. Gesetz (Trägheit):</b> Ein Körper bleibt in <b>Ruhe</b> oder bewegt sich <b>gleichförmig geradlinig</b>, wenn <b>keine Kräfte</b> auf ihn wirken oder <b>die Kräfte sich ausgleichen</b>. Beispiel: Im bremsenden Bus kippen wir nach vorn.</p>
+<p><b>2. Gesetz:</b> a = F : m – größere Kraft = größere Beschleunigung.</p>
+<p><b>3. Gesetz (actio = reactio):</b> Wirkt A mit einer Kraft auf B, wirkt B mit <b>gleich großer, entgegengesetzter</b> Kraft auf A. Beispiele:</p>
+<ul><li>du springst aus dem Boot ans Ufer – <b>das Boot fährt zurück</b></li><li>du stößt dich im Schwimmbad von der Wand ab</li><li>ein losgelassener Luftballon fliegt, eine <b>Rakete</b> startet</li><li>Rückstoß beim Schuss, Rudern</li></ul>`),
+C("Praca i energia kinetyczna","Arbeit und Bewegungsenergie",
+`<p><b>Praca: W = F · s</b> (siła · przesunięcie). Jednostka: <b>dżul (J)</b>.</p>
+<p>Teodor pcha skrzynię siłą 120 N, ale ona się <b>nie przesuwa</b> (s = 0) → W = 120 · 0 = <b>0 J</b>. Zmęczył się, ale pracy w sensie fizycznym <b>nie wykonał</b>!</p>
+<p><b>Energia kinetyczna: Ek = m · v² : 2</b> (v w m/s!).</p>
+<table class="t"><tr><th></th><th>Ciężarówka</th><th>Porsche</th></tr>
+<tr><td>masa</td><td>20 t = 20 000 kg</td><td>1000 kg</td></tr>
+<tr><td>prędkość</td><td>40 km/h ≈ 11,1 m/s</td><td>200 km/h ≈ 55,6 m/s</td></tr>
+<tr><td>Ek</td><td>20 000 · 11,1² : 2 ≈ <b>1,23 mln J</b></td><td>1000 · 55,6² : 2 ≈ <b>1,54 mln J</b></td></tr></table>
+<p>➡ <b>Porsche</b> ma większą energię kinetyczną – prędkość liczy się <b>do kwadratu</b>!</p>`,
+`<p><b>Arbeit: W = F · s</b> (Kraft · Weg). Einheit: <b>Joule (J)</b>.</p>
+<p>Teodor drückt mit 120 N gegen eine Kiste, aber sie <b>bewegt sich nicht</b> (s = 0) → W = 120 · 0 = <b>0 J</b>. Er ist müde, aber physikalisch hat er <b>keine Arbeit</b> verrichtet!</p>
+<p><b>Bewegungsenergie: Ek = m · v² : 2</b> (v in m/s!).</p>
+<table class="t"><tr><th></th><th>Lkw</th><th>Porsche</th></tr>
+<tr><td>Masse</td><td>20 t = 20 000 kg</td><td>1000 kg</td></tr>
+<tr><td>Geschwindigkeit</td><td>40 km/h ≈ 11,1 m/s</td><td>200 km/h ≈ 55,6 m/s</td></tr>
+<tr><td>Ek</td><td>20 000 · 11,1² : 2 ≈ <b>1,23 Mio. J</b></td><td>1000 · 55,6² : 2 ≈ <b>1,54 Mio. J</b></td></tr></table>
+<p>➡ Der <b>Porsche</b> hat mehr Bewegungsenergie – die Geschwindigkeit zählt <b>im Quadrat</b>!</p>`),
+C("Maszyny proste","Einfache Maschinen",
+`<p><b>Maszyna prosta</b> ułatwia pracę – pozwala użyć <b>mniejszej siły</b>.</p>
+<table class="t"><tr><th>Maszyna</th><th>Zastosowanie</th></tr>
+<tr><td><b>dźwignia</b></td><td>huśtawka, nożyczki, łom, otwieracz do butelek, taczka</td></tr>
+<tr><td><b>blok (krążek)</b></td><td>podnoszenie flagi, wiadro w studni, dźwig</td></tr>
+<tr><td><b>kołowrót</b></td><td>studnia z korbą</td></tr>
+<tr><td><b>równia pochyła</b></td><td>podjazd dla wózków, rampa</td></tr>
+<tr><td><b>klin</b></td><td>siekiera, nóż</td></tr></table>
+<p class="note">🧠 Gotowa odpowiedź: „Dźwignia dwustronna – np. huśtawka albo łom. Dłuższym ramieniem podnosimy ciężar mniejszą siłą.”</p>`,
+`<p>Eine <b>einfache Maschine</b> erleichtert die Arbeit – man braucht <b>weniger Kraft</b>.</p>
+<table class="t"><tr><th>Maschine</th><th>Anwendung</th></tr>
+<tr><td><b>Hebel</b> (dźwignia)</td><td>Wippe, Schere, Brecheisen, Flaschenöffner, Schubkarre</td></tr>
+<tr><td><b>Rolle</b> (blok)</td><td>Fahne hochziehen, Eimer im Brunnen, Kran</td></tr>
+<tr><td><b>Wellrad</b> (kołowrót)</td><td>Brunnen mit Kurbel</td></tr>
+<tr><td><b>schiefe Ebene</b> (równia pochyła)</td><td>Rampe für Rollstühle</td></tr>
+<tr><td><b>Keil</b> (klin)</td><td>Axt, Messer</td></tr></table>
+<p class="note">🧠 Fertige Antwort (PL): „Dźwignia dwustronna – np. huśtawka albo łom. Dłuższym ramieniem podnosimy ciężar mniejszą siłą.“</p>`)
+];
+
+const UNITS = [
+ { title:{pl:"Jednostki i przeliczanie",de:"Einheiten und Umrechnen"}, cards:[0,1], qs:[
+  {type:"match", q:{pl:"Dopasuj wielkość do jednostki SI.",de:"Ordne der Größe die SI-Einheit zu."}, terms:{pl:["długość","masa","czas","natężenie prądu","temperatura"],de:["Länge","Masse","Zeit","Stromstärke","Temperatur"]}, descs:{pl:["kelwin (K)","sekunda (s)","metr (m)","amper (A)","kilogram (kg)","stopień Celsjusza (°C)"],de:["Kelvin (K)","Sekunde (s)","Meter (m)","Ampere (A)","Kilogramm (kg)","Grad Celsius (°C)"]}, answer:["C","E","B","D","A"], tip:{pl:"Temperatura w SI = kelwin, nie °C.",de:"Temperatur in SI = Kelvin, nicht °C."}},
+  {type:"inputs", q:{pl:"Przelicz.",de:"Rechne um."}, rows:[N1({pl:"1 h =",de:"1 h ="},["3600"],"s"),N1({pl:"1 km =",de:"1 km ="},["1000"],"m"),N1({pl:"1 kg =",de:"1 kg ="},["1000"],"g")], tip:{pl:"1 h = 3600 s, 1 km = 1000 m, 1 kg = 1000 g.",de:"1 h = 3600 s, 1 km = 1000 m, 1 kg = 1000 g."}},
+  {type:"inputs", q:{pl:"Ile to sekund? 1 h 5 min 10 s",de:"Wie viele Sekunden? 1 h 5 min 10 s"}, rows:[N1(null,["3910"],"s")], tip:{pl:"3600 + 300 + 10 = 3910 s.",de:"3600 + 300 + 10 = 3910 s."}},
+  {type:"inputs", q:{pl:"Przelicz.",de:"Rechne um."}, rows:[N1({pl:"250 mm =",de:"250 mm ="},["0,25","0,250"],"m"),N1({pl:"4500 g =",de:"4500 g ="},["4,5","4,50"],"kg")], tip:{pl:"Dzielisz przez 1000: 0,25 m i 4,5 kg.",de:"Durch 1000 teilen: 0,25 m und 4,5 kg."}},
+  {type:"single", q:{pl:"Z mniejszej jednostki na większą (np. g → kg)…",de:"Von kleiner zu großer Einheit (z. B. g → kg) …"}, options:[S1("dzielimy","teilt man",1),S1("mnożymy","multipliziert man",0),S1("dodajemy","addiert man",0)], tip:{pl:"Kilogramów jest mniej niż gramów – więc dzielimy.",de:"Es sind weniger Kilogramm als Gramm – also teilen."}}]},
+ { title:{pl:"Pomiary, wektory, ciężar",de:"Messen, Vektoren, Gewichtskraft"}, cards:[2,3], qs:[
+  {type:"match", q:{pl:"Czym najlepiej zmierzyć…?",de:"Womit misst man am besten …?"}, terms:{pl:["długość boiska","długość ołówka","obwód głowy","grubość monety"],de:["Länge des Sportplatzes","Länge eines Bleistifts","Kopfumfang","Dicke einer Münze"]}, descs:{pl:["suwmiarka","miara krawiecka","taśma miernicza 20 m","linijka 20 cm"],de:["Messschieber","Schneidermaßband","Maßband 20 m","Lineal 20 cm"]}, answer:["C","D","B","A"], tip:{pl:"Duże – taśma; małe – linijka; okrągłe – miara krawiecka; bardzo cienkie – suwmiarka.",de:"Groß – Maßband; klein – Lineal; rund – Schneidermaßband; sehr dünn – Messschieber."}},
+  {type:"multi", q:{pl:"Co ma każda wielkość wektorowa? Zaznacz wszystkie.",de:"Was hat jede vektorielle Größe? Tippe alle an."}, options:[S1("wartość","Betrag",1),S1("kierunek","Richtung",1),S1("zwrot","Orientierung",1),S1("kolor","Farbe",0)], tip:{pl:"Wartość, kierunek, zwrot (i punkt przyłożenia).",de:"Betrag, Richtung, Orientierung (und Angriffspunkt)."}},
+  {type:"multi", q:{pl:"Które wielkości są skalarne? Zaznacz wszystkie.",de:"Welche Größen sind skalar? Tippe alle an."}, options:[S1("masa","Masse",1),S1("czas","Zeit",1),S1("temperatura","Temperatur",1),S1("siła","Kraft",0),S1("prędkość","Geschwindigkeit",0)], tip:{pl:"Siła i prędkość mają kierunek – to wektory.",de:"Kraft und Geschwindigkeit haben eine Richtung – Vektoren."}},
+  {type:"multi", q:{pl:"W jakich jednostkach mierzymy ciężar? Zaznacz wszystkie.",de:"In welchen Einheiten misst man die Gewichtskraft? Tippe alle an."}, options:[S1("N","N",1),S1("kg·m/s²","kg·m/s²",1),S1("kg","kg",0),S1("A","A",0)], tip:{pl:"Ciężar to siła: niuton = kg·m/s². Kilogram to masa.",de:"Gewichtskraft ist eine Kraft: Newton = kg·m/s². Kilogramm ist die Masse."}},
+  {type:"inputs", q:{pl:"Ciężar plecaka o masie 5 kg (g = 10 N/kg):",de:"Gewichtskraft eines 5-kg-Rucksacks (g = 10 N/kg):"}, rows:[N1({pl:"F =",de:"F ="},["50"],"N")], tip:{pl:"F = m · g = 5 · 10 = 50 N.",de:"F = m · g = 5 · 10 = 50 N."}}]},
+ { title:{pl:"Stany skupienia i zjawiska",de:"Aggregatzustände und Phänomene"}, cards:[4,5,6], qs:[
+  {type:"multi", q:{pl:"Które substancje są cieczami w 20 °C? Zaznacz wszystkie.",de:"Welche Stoffe sind bei 20 °C flüssig? Tippe alle an."}, options:[S1("woda","Wasser",1),S1("rtęć","Quecksilber",1),S1("azot","Stickstoff",0),S1("złoto","Gold",0),S1("wodór","Wasserstoff",0)], tip:{pl:"Ciecze: woda i rtęć (jedyny płynny metal).",de:"Flüssig: Wasser und Quecksilber (einziges flüssiges Metall)."}},
+  {type:"multi", q:{pl:"Które są gazami w 20 °C? Zaznacz wszystkie.",de:"Welche sind bei 20 °C gasförmig? Tippe alle an."}, options:[S1("azot","Stickstoff",1),S1("wodór","Wasserstoff",1),S1("węgiel","Kohlenstoff",0),S1("złoto","Gold",0)], tip:{pl:"Gazy: azot, wodór. Stałe: złoto, węgiel.",de:"Gas: Stickstoff, Wasserstoff. Fest: Gold, Kohlenstoff."}},
+  {type:"single", q:{pl:"Balonik na mrozie zrobił się mniejszy. Dlaczego?",de:"Der Luftballon wird in der Kälte kleiner. Warum?"}, options:[S1("rozszerzalność temperaturowa – gaz się ochłodził i skurczył","Wärmeausdehnung – das Gas kühlt ab und zieht sich zusammen",1),S1("napięcie powierzchniowe","Oberflächenspannung",0),S1("tarcie","Reibung",0)], tip:{pl:"Zimno → kurczenie, ciepło → rozszerzanie.",de:"Kalt → zusammenziehen, warm → ausdehnen."}},
+  {type:"multi", q:{pl:"Gdzie widać rozszerzalność cieplną ciał stałych? Zaznacz wszystkie.",de:"Wo sieht man die Wärmeausdehnung fester Körper? Tippe alle an."}, options:[S1("przerwy dylatacyjne na moście","Dehnungsfugen an Brücken",1),S1("druty energetyczne zwisają latem","Stromleitungen hängen im Sommer durch",1),S1("przerwy między szynami","Lücken zwischen Schienen",1),S1("nartnik na wodzie","Wasserläufer auf dem Wasser",0)], tip:{pl:"Most, druty, szyny – wszystko rośnie w upale.",de:"Brücke, Leitungen, Schienen – alles wächst bei Hitze."}},
+  {type:"single", q:{pl:"Dzięki czemu nartnik chodzi po wodzie?",de:"Warum kann der Wasserläufer übers Wasser laufen?"}, options:[S1("napięcie powierzchniowe","Oberflächenspannung",1),S1("rozszerzalność cieplna","Wärmeausdehnung",0),S1("ciśnienie atmosferyczne","Luftdruck",0)], tip:{pl:"Powierzchnia wody działa jak błonka.",de:"Die Wasseroberfläche wirkt wie eine Haut."}},
+  {type:"tf", q:{pl:"Ciśnienie atmosferyczne – prawda czy fałsz?",de:"Luftdruck – richtig oder falsch?"}, items:[{t:{pl:"Na szczycie Mount Everestu ciśnienie jest wyższe niż nad morzem.",de:"Auf dem Mount Everest ist der Druck höher als am Meer."},ok:false},{t:{pl:"Niż przynosi zwykle chmury i deszcz.",de:"Ein Tief bringt meist Wolken und Regen."},ok:true},{t:{pl:"Wyż oznacza zwykle ładną pogodę.",de:"Ein Hoch bedeutet meist schönes Wetter."},ok:true}], tip:{pl:"Wyżej = niższe ciśnienie. Wyż = słońce, niż = deszcz.",de:"Höher = niedrigerer Druck. Hoch = Sonne, Tief = Regen."}}]},
+ { title:{pl:"Ruch: prędkość i przyspieszenie",de:"Bewegung: Geschwindigkeit und Beschleunigung"}, cards:[7,8], qs:[
+  {type:"inputs", q:{pl:"Ślimak: grządka 135 cm, prędkość 5 cm/min.",de:"Schnecke: Beet 135 cm, Geschwindigkeit 5 cm/min."}, rows:[N1({pl:"czas t =",de:"Zeit t ="},["27"],"min")], tip:{pl:"t = s : v = 135 : 5 = 27 min.",de:"t = s : v = 135 : 5 = 27 min."}},
+  {type:"inputs", q:{pl:"Rower: 30 km w 2 h.",de:"Fahrrad: 30 km in 2 h."}, rows:[N1({pl:"v =",de:"v ="},["15"],"km/h")], tip:{pl:"v = 30 : 2 = 15 km/h.",de:"v = 30 : 2 = 15 km/h."}},
+  {type:"inputs", q:{pl:"Zamień km/h na m/s (dziel przez 3,6).",de:"Rechne km/h in m/s um (durch 3,6)."}, rows:[N1({pl:"36 km/h =",de:"36 km/h ="},["10"],"m/s"),N1({pl:"72 km/h =",de:"72 km/h ="},["20"],"m/s")], tip:{pl:"36 : 3,6 = 10; 72 : 3,6 = 20.",de:"36 : 3,6 = 10; 72 : 3,6 = 20."}},
+  {type:"single", q:{pl:"5 cm/min to ile km/h?",de:"5 cm/min sind wie viel km/h?"}, options:[S1("0,003 km/h","0,003 km/h",1),S1("0,3 km/h","0,3 km/h",0),S1("3 km/h","3 km/h",0)], tip:{pl:"5 · 60 = 300 cm/h = 3 m/h = 0,003 km/h.",de:"5 · 60 = 300 cm/h = 3 m/h = 0,003 km/h."}},
+  {type:"inputs", q:{pl:"Samochód przyspiesza od 0 do 20 m/s w 4 s.",de:"Ein Auto beschleunigt von 0 auf 20 m/s in 4 s."}, rows:[N1({pl:"a =",de:"a ="},["5"],"m/s²")], tip:{pl:"a = 20 : 4 = 5 m/s².",de:"a = 20 : 4 = 5 m/s²."}}]},
+ { title:{pl:"Zasady dynamiki",de:"Newtonsche Gesetze"}, cards:[9], qs:[
+  {type:"multi", q:{pl:"I zasada: ciało pozostaje w spoczynku, gdy… Zaznacz oba.",de:"1. Gesetz: Ein Körper bleibt in Ruhe, wenn … Tippe beide an."}, options:[S1("nie działają na nie żadne siły","keine Kräfte wirken",1),S1("siły działające na nie się równoważą","die Kräfte sich ausgleichen",1),S1("działa na nie jedna duża siła","eine große Kraft wirkt",0)], tip:{pl:"Brak sił albo siły równoważą się.",de:"Keine Kräfte oder Kräfte im Gleichgewicht."}},
+  {type:"multi", q:{pl:"Gdzie działa III zasada dynamiki? Zaznacz wszystkie.",de:"Wo wirkt das 3. Gesetz? Tippe alle an."}, options:[S1("wyskok z łódki – łódka odpływa","Sprung aus dem Boot – Boot fährt zurück",1),S1("start rakiety","Raketenstart",1),S1("odbicie od ściany w basenie","Abstoßen von der Wand im Becken",1),S1("lód topnieje w słońcu","Eis schmilzt in der Sonne",0)], tip:{pl:"Akcja = reakcja: odpychasz – coś odpycha ciebie.",de:"Actio = reactio: du stößt – etwas stößt zurück."}},
+  {type:"single", q:{pl:"W hamującym autobusie lecimy do przodu. To przykład…",de:"Im bremsenden Bus kippen wir nach vorn. Das ist …"}, options:[S1("bezwładności (I zasada)","Trägheit (1. Gesetz)",1),S1("III zasady","das 3. Gesetz",0),S1("napięcia powierzchniowego","Oberflächenspannung",0)], tip:{pl:"Ciało chce dalej jechać – bezwładność.",de:"Der Körper will weiterfahren – Trägheit."}}]},
+ { title:{pl:"Praca, energia, maszyny",de:"Arbeit, Energie, Maschinen"}, cards:[10,11], qs:[
+  {type:"inputs", q:{pl:"Teodor pcha skrzynię siłą 120 N, ale jej nie przesuwa.",de:"Teodor drückt mit 120 N, die Kiste bewegt sich nicht."}, rows:[N1({pl:"W =",de:"W ="},["0"],"J")], tip:{pl:"s = 0, więc W = F · s = 0 J.",de:"s = 0, also W = F · s = 0 J."}},
+  {type:"inputs", q:{pl:"Pchasz wózek siłą 50 N na drodze 10 m.",de:"Du schiebst einen Wagen mit 50 N über 10 m."}, rows:[N1({pl:"W =",de:"W ="},["500"],"J")], tip:{pl:"W = 50 · 10 = 500 J.",de:"W = 50 · 10 = 500 J."}},
+  {type:"inputs", q:{pl:"Piłka: m = 2 kg, v = 3 m/s. Ek = m · v² : 2",de:"Ball: m = 2 kg, v = 3 m/s. Ek = m · v² : 2"}, rows:[N1({pl:"Ek =",de:"Ek ="},["9"],"J")], tip:{pl:"2 · 9 : 2 = 9 J.",de:"2 · 9 : 2 = 9 J."}},
+  {type:"single", q:{pl:"Ciężarówka 20 t, 40 km/h czy Porsche 1000 kg, 200 km/h – kto ma większą Ek?",de:"Lkw 20 t, 40 km/h oder Porsche 1000 kg, 200 km/h – wer hat mehr Ek?"}, options:[S1("Porsche","Porsche",1),S1("ciężarówka","Lkw",0),S1("tyle samo","gleich viel",0)], tip:{pl:"Porsche ≈ 1,54 mln J, ciężarówka ≈ 1,23 mln J. Prędkość do kwadratu!",de:"Porsche ≈ 1,54 Mio. J, Lkw ≈ 1,23 Mio. J. Geschwindigkeit im Quadrat!"}},
+  {type:"match", q:{pl:"Dopasuj maszynę prostą do przykładu.",de:"Ordne die einfache Maschine zu."}, terms:{pl:["dźwignia","blok","równia pochyła","klin"],de:["Hebel","Rolle","schiefe Ebene","Keil"]}, descs:{pl:["podjazd dla wózków","siekiera","huśtawka, łom","podnoszenie flagi na maszt"],de:["Rampe für Rollstühle","Axt","Wippe, Brecheisen","Fahne am Mast hochziehen"]}, answer:["C","D","A","B"], tip:{pl:"Dźwignia – huśtawka; blok – flaga; równia – podjazd; klin – siekiera.",de:"Hebel – Wippe; Rolle – Fahne; schiefe Ebene – Rampe; Keil – Axt."}}]}
+];
+
+const TASKS = [
+ { pts:3, title:{pl:"Jednostki SI",de:"SI-Einheiten"},
+   parts:[{type:"match", q:{pl:"Uzupełnij tabelę jednostek SI.",de:"Ergänze die Tabelle der SI-Einheiten."}, terms:{pl:["długość","kilogram (kg) – jaka wielkość?","czas","amper (A) – jaka wielkość?","temperatura"],de:["Länge","Kilogramm (kg) – welche Größe?","Zeit","Ampere (A) – welche Größe?","Temperatur"]}, descs:{pl:["natężenie prądu","metr (m)","kelwin (K)","masa","sekunda (s)","stopień Celsjusza"],de:["Stromstärke","Meter (m)","Kelvin (K)","Masse","Sekunde (s)","Grad Celsius"]}, answer:["B","D","E","A","C"]}],
+   explain:{pl:`<p>długość – <b>metr (m)</b>; kg – <b>masa</b>; czas – <b>sekunda (s)</b>; A – <b>natężenie prądu</b>; temperatura – <b>kelwin (K)</b>.</p>`,de:`<p>Länge – <b>Meter</b>; kg – <b>Masse</b>; Zeit – <b>Sekunde</b>; A – <b>Stromstärke</b>; Temperatur – <b>Kelvin</b>.</p>`}},
+ { pts:3, title:{pl:"Przeliczanie",de:"Umrechnen"},
+   parts:[{type:"inputs", q:{pl:"Przelicz jednostki.",de:"Rechne um."}, rows:[N1({pl:"2 h 9 min 56 s =",de:"2 h 9 min 56 s ="},["7796"],"s"),N1({pl:"567 mm =",de:"567 mm ="},["0,567"],"m"),N1({pl:"13 390 g =",de:"13 390 g ="},["13,39","13,390"],"kg")]}],
+   explain:{pl:`<p>7200 + 540 + 56 = <b>7796 s</b>; 567 : 1000 = <b>0,567 m</b>; 13 390 : 1000 = <b>13,39 kg</b>.</p>`,de:`<p>7200 + 540 + 56 = <b>7796 s</b>; 567 : 1000 = <b>0,567 m</b>; 13 390 : 1000 = <b>13,39 kg</b>.</p>`}},
+ { pts:4, title:{pl:"Przyrządy pomiarowe",de:"Messgeräte"},
+   parts:[{type:"match", q:{pl:"Co zmierzysz z najmniejszą niepewnością?",de:"Was misst du am genauesten?"}, terms:{pl:["taśma miernicza 20 m","linijka szkolna 20 cm","miara krawiecka 150 cm","suwmiarka 150 mm"],de:["Maßband 20 m","Schullineal 20 cm","Schneidermaßband 150 cm","Messschieber 150 mm"]}, descs:{pl:["obwód talii","średnica śrubki","długość klasy","długość zeszytu"],de:["Bauchumfang","Durchmesser einer Schraube","Länge des Klassenzimmers","Länge eines Hefts"]}, answer:["C","D","A","B"]}],
+   explain:{pl:`<p>Taśma – <b>klasa, boisko</b>; linijka – <b>zeszyt</b>; miara krawiecka – <b>obwód talii, głowy</b>; suwmiarka – <b>śrubka, moneta</b>.</p>`,de:`<p>Maßband – <b>Zimmer, Sportplatz</b>; Lineal – <b>Heft</b>; Schneidermaßband – <b>Umfang</b>; Messschieber – <b>Schraube, Münze</b>.</p>`}},
+ { pts:4, title:{pl:"Wektory i ciężar",de:"Vektoren und Gewichtskraft"},
+   parts:[{type:"multi", q:{pl:"Siła jest wektorem, bo ma… (zaznacz wszystkie)",de:"Kraft ist ein Vektor, weil sie … hat (alle markieren)"}, options:[S1("wartość","Betrag",1),S1("kierunek","Richtung",1),S1("zwrot","Orientierung",1),S1("temperaturę","Temperatur",0)]},
+    {type:"single", q:{pl:"Przykład wielkości skalarnej:",de:"Beispiel für eine skalare Größe:"}, options:[S1("masa","Masse",1),S1("siła","Kraft",0),S1("prędkość","Geschwindigkeit",0)]},
+    {type:"multi", q:{pl:"W jakich jednostkach mierzymy ciężar?",de:"In welchen Einheiten misst man die Gewichtskraft?"}, options:[S1("kg","kg",0),S1("N","N",1),S1("A","A",0),S1("kg·m/s²","kg·m/s²",1)]}],
+   explain:{pl:`<p>Wektor: <b>wartość, kierunek, zwrot</b> (i punkt przyłożenia). Skalar: np. <b>masa</b>, czas, temperatura. Ciężar: <b>N</b> i <b>kg·m/s²</b>.</p>`,de:`<p>Vektor: <b>Betrag, Richtung, Orientierung</b> (und Angriffspunkt). Skalar: z. B. <b>Masse</b>, Zeit, Temperatur. Gewichtskraft: <b>N</b> und <b>kg·m/s²</b>.</p>`}},
+ { pts:3, title:{pl:"Stany skupienia",de:"Aggregatzustände"},
+   parts:[{type:"multi", q:{pl:"Które substancje są CIECZAMI w 20 °C?",de:"Welche Stoffe sind bei 20 °C FLÜSSIG?"}, options:[S1("woda","Wasser",1),S1("rtęć","Quecksilber",1),S1("azot","Stickstoff",0),S1("złoto","Gold",0),S1("wodór","Wasserstoff",0),S1("węgiel","Kohlenstoff",0)]},
+    {type:"multi", q:{pl:"Które są GAZAMI?",de:"Welche sind GASFÖRMIG?"}, options:[S1("woda","Wasser",0),S1("rtęć","Quecksilber",0),S1("azot","Stickstoff",1),S1("złoto","Gold",0),S1("wodór","Wasserstoff",1),S1("węgiel","Kohlenstoff",0)]},
+    {type:"multi", q:{pl:"Które są CIAŁAMI STAŁYMI?",de:"Welche sind FEST?"}, options:[S1("woda","Wasser",0),S1("rtęć","Quecksilber",0),S1("azot","Stickstoff",0),S1("złoto","Gold",1),S1("wodór","Wasserstoff",0),S1("węgiel","Kohlenstoff",1)]}],
+   explain:{pl:`<p>Ciecze: <b>woda, rtęć</b>. Gazy: <b>azot, wodór</b>. Ciała stałe: <b>złoto, węgiel</b>.</p>`,de:`<p>Flüssig: <b>Wasser, Quecksilber</b>. Gas: <b>Stickstoff, Wasserstoff</b>. Fest: <b>Gold, Kohlenstoff</b>.</p>`}},
+ { pts:5, title:{pl:"Zjawiska i ciśnienie",de:"Phänomene und Luftdruck"},
+   parts:[{type:"single", q:{pl:"Balonik zmniejszył się na mrozie. Jakie to zjawisko?",de:"Der Ballon wurde in der Kälte kleiner. Welches Phänomen?"}, options:[S1("rozszerzalność temperaturowa","Wärmeausdehnung",1),S1("parowanie","Verdampfen",0),S1("napięcie powierzchniowe","Oberflächenspannung",0)]},
+    {type:"single", q:{pl:"Przykład tego zjawiska w ciałach stałych:",de:"Beispiel bei festen Körpern:"}, options:[S1("przerwy dylatacyjne na moście","Dehnungsfugen an der Brücke",1),S1("nartnik na wodzie","Wasserläufer",0),S1("tęcza","Regenbogen",0)]},
+    {type:"single", q:{pl:"Jakie zjawisko wykorzystuje nartnik?",de:"Welches Phänomen nutzt der Wasserläufer?"}, options:[S1("napięcie powierzchniowe","Oberflächenspannung",1),S1("bezwładność","Trägheit",0),S1("rozszerzalność","Ausdehnung",0)]},
+    {type:"single", q:{pl:"Im wyżej nad poziomem morza, tym ciśnienie…",de:"Je höher über dem Meer, desto … der Luftdruck."}, options:[S1("niższe","niedriger",1),S1("wyższe","höher",0),S1("takie samo","gleich",0)]},
+    {type:"single", q:{pl:"Ciśnienie a pogoda:",de:"Luftdruck und Wetter:"}, options:[S1("wyż – ładna pogoda, niż – chmury i deszcz","Hoch – schönes Wetter, Tief – Wolken und Regen",1),S1("wyż – deszcz, niż – słońce","Hoch – Regen, Tief – Sonne",0),S1("pogoda nie zależy od ciśnienia","Wetter hängt nicht vom Druck ab",0)]}],
+   explain:{pl:`<p><b>Rozszerzalność temperaturowa</b> (w zimnie ciała się kurczą); w ciałach stałych: przerwy dylatacyjne, szyny, druty. Nartnik: <b>napięcie powierzchniowe</b>. Wyżej = <b>niższe ciśnienie</b>; wyż = ładna pogoda, niż = chmury, deszcz, burze.</p>`,de:`<p><b>Wärmeausdehnung</b> (bei Kälte ziehen sich Körper zusammen); bei festen Körpern: Dehnungsfugen, Schienen, Leitungen. Wasserläufer: <b>Oberflächenspannung</b>. Höher = <b>niedrigerer Druck</b>; Hoch = schönes Wetter, Tief = Wolken, Regen, Gewitter.</p>`}},
+ { pts:4, title:{pl:"Ślimak i Porsche",de:"Schnecke und Porsche"},
+   parts:[{type:"inputs", q:{pl:"Grządka 135 cm, ślimak 5 cm/min.",de:"Beet 135 cm, Schnecke 5 cm/min."}, rows:[N1({pl:"czas =",de:"Zeit ="},["27"],"min"),N1({pl:"prędkość =",de:"Geschwindigkeit ="},["0,003"],"km/h")]},
+    {type:"single", q:{pl:"Porsche: 0 → 100 km/h w 3 s. Przyspieszenie to około…",de:"Porsche: 0 → 100 km/h in 3 s. Die Beschleunigung ist etwa …"}, options:[S1("9,3 m/s²","9,3 m/s²",1),S1("33,3 m/s²","33,3 m/s²",0),S1("300 m/s²","300 m/s²",0)]}],
+   explain:{pl:`<p>t = 135 : 5 = <b>27 min</b>; 5 cm/min = 300 cm/h = <b>0,003 km/h</b>. Porsche: 100 km/h ≈ 27,8 m/s; a = 27,8 : 3 ≈ <b>9,3 m/s²</b> (33,3 wychodzi, gdy zapomnisz zamienić km/h na m/s).</p>`,de:`<p>t = 135 : 5 = <b>27 min</b>; 5 cm/min = 300 cm/h = <b>0,003 km/h</b>. Porsche: 100 km/h ≈ 27,8 m/s; a = 27,8 : 3 ≈ <b>9,3 m/s²</b> (33,3 kommt heraus, wenn man km/h nicht in m/s umrechnet).</p>`}},
+ { pts:4, title:{pl:"Zasady dynamiki",de:"Newtonsche Gesetze"},
+   parts:[{type:"multi", q:{pl:"I zasada: ciało pozostaje w spoczynku, gdy…",de:"1. Gesetz: Ein Körper bleibt in Ruhe, wenn …"}, options:[S1("nie działa na nie żadna siła","keine Kraft wirkt",1),S1("siły się równoważą","die Kräfte sich ausgleichen",1),S1("jest bardzo ciężkie","er sehr schwer ist",0)]},
+    {type:"single", q:{pl:"Przykład III zasady dynamiki:",de:"Beispiel für das 3. Gesetz:"}, options:[S1("wyskakuję z łódki, a łódka odpływa w drugą stronę","ich springe aus dem Boot, das Boot fährt in die andere Richtung",1),S1("woda wrze w 100 °C","Wasser kocht bei 100 °C",0),S1("lód pływa po wodzie","Eis schwimmt auf Wasser",0)]}],
+   explain:{pl:`<p>I zasada: spoczynek, gdy <b>nie działają siły</b> lub <b>siły się równoważą</b>. III zasada: akcja = reakcja – <b>łódka</b>, rakieta, odbicie od ściany w basenie.</p>`,de:`<p>1. Gesetz: Ruhe, wenn <b>keine Kräfte</b> wirken oder <b>sie sich ausgleichen</b>. 3. Gesetz: actio = reactio – <b>Boot</b>, Rakete, Abstoßen im Schwimmbad.</p>`}},
+ { pts:4, title:{pl:"Praca i energia",de:"Arbeit und Energie"},
+   parts:[{type:"inputs", q:{pl:"Teodor pchał skrzynię siłą 120 N, nie przesunął jej. Praca:",de:"Teodor drückte mit 120 N, die Kiste bewegte sich nicht. Arbeit:"}, rows:[N1({pl:"W =",de:"W ="},["0"],"J")]},
+    {type:"single", q:{pl:"Ciężarówka 20 t, 40 km/h; Porsche 1000 kg, 200 km/h. Większa Ek ma…",de:"Lkw 20 t, 40 km/h; Porsche 1000 kg, 200 km/h. Mehr Ek hat …"}, options:[S1("Porsche (ok. 1,54 mln J)","der Porsche (ca. 1,54 Mio. J)",1),S1("ciężarówka (ok. 1,23 mln J)","der Lkw (ca. 1,23 Mio. J)",0)]},
+    {type:"single", q:{pl:"Wzór na energię kinetyczną:",de:"Formel für die Bewegungsenergie:"}, options:[S1("Ek = m · v² : 2","Ek = m · v² : 2",1),S1("Ek = m · g · h","Ek = m · g · h",0),S1("Ek = F · s","Ek = F · s",0)]}],
+   explain:{pl:`<p>Brak przesunięcia → <b>W = 0 J</b>. Ek = m·v²:2 (v w m/s): ciężarówka 20 000·11,1²:2 ≈ 1,23 mln J; <b>Porsche</b> 1000·55,6²:2 ≈ 1,54 mln J.</p>`,de:`<p>Keine Bewegung → <b>W = 0 J</b>. Ek = m·v²:2 (v in m/s): Lkw 20 000·11,1²:2 ≈ 1,23 Mio. J; <b>Porsche</b> 1000·55,6²:2 ≈ 1,54 Mio. J.</p>`}},
+ { pts:2, title:{pl:"Maszyna prosta",de:"Einfache Maschine"},
+   parts:[{type:"match", q:{pl:"Maszyna prosta i jej zastosowanie.",de:"Einfache Maschine und Anwendung."}, terms:{pl:["dźwignia","blok","równia pochyła"],de:["Hebel","Rolle","schiefe Ebene"]}, descs:{pl:["podjazd dla wózka","łom, huśtawka","wciąganie wiadra ze studni"],de:["Rampe für Rollstühle","Brecheisen, Wippe","Eimer aus dem Brunnen ziehen"]}, answer:["B","C","A"]}],
+   explain:{pl:`<p>Np. <b>dźwignia</b> – łom, huśtawka, nożyczki; <b>blok</b> – studnia, flaga; <b>równia pochyła</b> – podjazd.</p>`,de:`<p>Z. B. <b>Hebel</b> – Brecheisen, Wippe, Schere; <b>Rolle</b> – Brunnen, Fahne; <b>schiefe Ebene</b> – Rampe.</p>`}}
+];
+
+
+const NT = TASKS.length, TOTAL = TASKS.reduce((s,t)=>s+t.pts,0);
+const KEY = "fiz07-state-v1";
+let S = null;
+function fresh(){ return { view:"home", card:0, unit:0, cur:0, ans:{}, perm:{}, qc:{}, solved:{}, submitted:false, score:{} }; }
+try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e) { S = null; }
+if (!S || typeof S !== "object" || !S.ans || !S.view) S = fresh();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const tk = (ti,pi) => "t"+ti+"_"+pi, uk = (ui,qi) => "u"+ui+"_"+qi;
+function perm(key, n){
+  if (!S.perm[key] || S.perm[key].length !== n){
+    const a = [...Array(n).keys()];
+    for (let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    S.perm[key] = a;
+  }
+  return S.perm[key];
+}
+const FOLD={"Ą":"A","Ć":"C","Ę":"E","Ł":"L","Ń":"N","Ó":"O","Ś":"S","Ź":"Z","Ż":"Z","Ä":"A","Ö":"O","Ü":"U","ß":"SS","Á":"A","É":"E","Í":"I","Ñ":"N","Ú":"U"};
+const norm = s => String(s||"").toUpperCase().replace(/[ĄĆĘŁŃÓŚŹŻÄÖÜßÁÉÍÑÚ]/g,c=>FOLD[c]||c).replace(/AE/g,"A").replace(/OE/g,"O").replace(/UE/g,"U").replace(/,/g,".").replace(/[−–]/g,"-").replace(/[\s'’_]/g,"").replace(/-(?!\d)/g,"").replace(/\.$/,"").replace(/^0+(?=\d)/,"");
+
+// ---------- scoring ----------
+function partResult(p, a){
+  if (p.type === "match"){ let g=0; p.answer.forEach((x,i)=>{ if(a && a[i]===x) g++; }); return [g,p.answer.length]; }
+  if (p.type === "inputs"){ let g=0; p.rows.forEach((r,i)=>{ const v=norm(a&&a[i]); if(L(r.ans).map(norm).includes(v)||L(r.alt||[]).map(norm).includes(v)) g++; }); return [g,p.rows.length]; }
+  if (p.type === "tf"){ let g=0; p.items.forEach((it,i)=>{ if(a && a[i]===it.ok) g++; }); return [g,p.items.length]; }
+  if (p.type === "single"){ return [a!=null && p.options[a] && p.options[a].ok ? 1:0, 1]; }
+  if (p.type === "multi"){ const sel=new Set(a||[]); const ok=p.options.every((o,i)=>!!o.ok===sel.has(i)); return [ok?1:0,1]; }
+  if (p.type === "order"){ const n=L(p.items).length; let g=0; (a||[]).forEach((x,i)=>{ if(x===i) g++; }); return [g,n]; }
+  return [0,1];
+}
+const isRight = (p,a) => { const [g,t]=partResult(p,a); return g===t; };
+function hasAnswer(p,a){
+  if (a==null) return false;
+  if (Array.isArray(a)) return a.some(x => x!=="" && x!=null);
+  return true;
+}
+function taskScore(ti){
+  const t=TASKS[ti]; let g=0,tot=0;
+  t.parts.forEach((p,pi)=>{ const [a,b]=partResult(p, S.ans[tk(ti,pi)]); g+=a/b; tot+=1; });
+  return Math.round(t.pts * g / tot * 2) / 2;
+}
+const taskAnswered = ti => TASKS[ti].parts.some((p,pi)=>hasAnswer(p, S.ans[tk(ti,pi)]));
+const totalScore = () => TASKS.reduce((s,t,i)=> s + (S.submitted ? (S.score[i]||0) : 0), 0);
+const unitSolved = ui => UNITS[ui].qs.filter((q,qi)=>S.solved[uk(ui,qi)]).length;
+const unitDone = ui => unitSolved(ui) === UNITS[ui].qs.length;
+const allUnitsDone = () => UNITS.every((u,i)=>unitDone(i));
+const exTotal = UNITS.reduce((s,u)=>s+u.qs.length,0);
+const exSolved = () => UNITS.reduce((s,u,i)=>s+unitSolved(i),0);
+const fmt = n => (Math.round(n*2)/2).toLocaleString(lang==="pl"?"pl-PL":"de-DE");
+
+// ---------- render helpers ----------
+const $ = id => document.getElementById(id);
+const go = (patch) => { Object.assign(S, patch); save(); render(); window.scrollTo({top:0}); };
+function btn(txt, cls, fn){ const b=document.createElement("button"); b.type="button"; b.className="btn "+(cls||""); b.textContent=txt; b.onclick=fn; return b; }
+function navBtn(nav, txt, cls, fn, label){ const b=document.createElement("button"); b.type="button"; b.textContent=txt; if(cls) b.className=cls; if(label) b.setAttribute("aria-label",label); b.onclick=fn; nav.appendChild(b); return b; }
+
+function renderHeader(){
+  document.documentElement.lang = lang;
+  $("title").innerHTML = `${esc(L(UI.title))}<small>${esc(L(UI.sub))}</small>`;
+  $("lang-pl").setAttribute("aria-pressed", lang==="pl"); $("lang-de").setAttribute("aria-pressed", lang==="de");
+  const sc=$("score");
+  if (S.view==="test" && S.submitted) sc.textContent = `${L(UI.testL)}: ${fmt(totalScore())} / ${TOTAL} ${L(UI.pts)}`;
+  else if (S.view==="test") sc.textContent = `${L(UI.testL)}`;
+  else sc.textContent = `${L(UI.exProg)}: ${exSolved()} / ${exTotal}`;
+  const nav=$("nav"); nav.innerHTML=""; nav.hidden = S.view==="home";
+  if (S.view==="home") return;
+  navBtn(nav, "☰ "+L(UI.menu), "res", ()=>go({view:"home"}));
+  if (S.view==="cards"){
+    CARDS.forEach((c,i)=>navBtn(nav, i+1, S.card===i?"cur":"", ()=>go({card:i}), `${L(UI.card)} ${i+1}`));
+  } else if (S.view==="unit"){
+    UNITS.forEach((u,i)=>{
+      let cls = S.unit===i ? "cur" : "";
+      if (unitDone(i)) cls+=" done-ok"; else if (unitSolved(i)>0) cls+=" done-part";
+      navBtn(nav, i+1, cls, ()=>go({unit:i}), `${L(UI.exercise)} ${i+1}`);
+    });
+  } else {
+    TASKS.forEach((t,i)=>{
+      let cls = S.cur===i ? "cur" : "";
+      if (S.submitted) cls += S.score[i]===t.pts ? " done-ok" : " done-part";
+      else if (taskAnswered(i)) cls += " answered";
+      navBtn(nav, i+1, cls, ()=>go({cur:i}), `${L(UI.task)} ${i+1}`);
+    });
+    navBtn(nav, S.submitted?L(UI.result):L(UI.submit), "res"+(S.cur===NT?" cur":""), ()=>go({cur:NT}));
+  }
+}
+
+function optBtn(html, cls, on, onClick, disabled){
+  const b=document.createElement("button"); b.type="button"; b.className="opt "+cls+(on?" on":""); b.disabled=!!disabled;
+  b.setAttribute("aria-pressed", on?"true":"false");
+  b.innerHTML = `<span class="mk">${on?"✓":""}</span><span style="min-width:0;flex:1">${html}</span>`;
+  b.onclick=onClick; return b;
+}
+
+function renderPart(key, p, box, checked){
+  let a=S.ans[key];
+  const wrap=document.createElement("div"); wrap.className="part";
+  if (p.q) wrap.insertAdjacentHTML("beforeend", `<div class="q">${esc(L(p.q))}</div>`);
+  const set = v => { S.ans[key]=v; save(); render(); };
+
+  if (p.type==="single" || p.type==="multi"){
+    const multi = p.type==="multi";
+    const holder=document.createElement("div"); holder.className="opts";
+    perm(key, p.options.length).forEach(i=>{
+      const o=p.options[i]; const on = multi ? (a||[]).includes(i) : a===i;
+      let cls = multi ? "" : "radio";
+      if (checked){ if (on && o.ok) cls+=" is-ok"; else if (on && !o.ok) cls+=" is-bad"; else if (!on && o.ok) cls+=" miss"; }
+      holder.appendChild(optBtn(esc(L(o.t)), cls, on, ()=>{
+        if (multi){ const s=new Set(a||[]); s.has(i)?s.delete(i):s.add(i); set([...s]); } else set(i);
+      }, checked));
+    });
+    wrap.appendChild(holder);
+  }
+  else if (p.type==="tf"){
+    const holder=document.createElement("div"); holder.className="tfl";
+    p.items.forEach((it,i)=>{
+      const row=document.createElement("div"); row.className="tfrow";
+      const cur = a ? a[i] : undefined;
+      if (checked) row.classList.add(cur===it.ok ? "is-ok" : "is-bad");
+      row.insertAdjacentHTML("beforeend", `<span class="tft">${esc(L(it.t))}</span>`);
+      const bs=document.createElement("div"); bs.className="tfb";
+      [true,false].forEach((v,j)=>{
+        const b=document.createElement("button"); b.type="button"; b.textContent=L(p.labels||PF)[j];
+        b.className = cur===v ? "on" : ""; b.disabled=checked; b.setAttribute("aria-pressed", cur===v?"true":"false");
+        b.onclick=()=>{ const nv=(a||Array(p.items.length).fill(null)).slice(); nv[i]=v; set(nv); };
+        bs.appendChild(b);
+      });
+      row.appendChild(bs);
+      if (checked && cur!==it.ok) row.insertAdjacentHTML("beforeend", `<span class="fix">→ ${esc(L(p.labels||PF)[it.ok?0:1])}</span>`);
+      holder.appendChild(row);
+    });
+    wrap.appendChild(holder);
+  }
+  else if (p.type==="match"){
+    const terms=L(p.terms), descs=L(p.descs), n=terms.length;
+    wrap.insertAdjacentHTML("beforeend", `<div class="match"><ol>${terms.map((t,i)=>`<li><b>${i+1})</b><span>${esc(t)}</span></li>`).join("")}</ol><ul>${descs.map((d,i)=>`<li><b>${LET[i]}.</b><span>${esc(d)}</span></li>`).join("")}</ul></div>`);
+    const g=document.createElement("div"); g.className="mgrid"; g.style.setProperty("--n", n);
+    for (let i=0;i<n;i++){
+      const c=document.createElement("div"); c.innerHTML=`<span>${i+1}</span>`;
+      const sel=document.createElement("select"); sel.id=`${key}_m${i}`; sel.setAttribute("aria-label", `${i+1}`); sel.disabled=checked;
+      sel.innerHTML = `<option value="">–</option>` + LET.slice(0,descs.length).split("").map(x=>`<option${a&&a[i]===x?" selected":""}>${x}</option>`).join("");
+      if (checked) sel.className = (a&&a[i]===p.answer[i]) ? "is-ok" : "is-bad";
+      sel.onchange=()=>{ const v=(a||Array(n).fill("")).slice(); v[i]=sel.value; S.ans[key]=v; a=v; save(); renderHeader(); };
+      c.appendChild(sel); g.appendChild(c);
+    }
+    wrap.appendChild(g);
+    if (checked && !isRight(p,a)) wrap.insertAdjacentHTML("beforeend", `<div class="fix">${L(UI.correctIs)} ${p.answer.map((x,i)=>`${i+1}–${x}`).join(", ")}</div>`);
+  }
+  else if (p.type==="inputs"){
+    const g=document.createElement("div"); g.className="opts";
+    p.rows.forEach((r,i)=>{
+      const row=document.createElement("div"); row.className="inrow";
+      if (r.pre) row.insertAdjacentHTML("beforeend", `<span>${esc(L(r.pre))}</span>`);
+      const inp=document.createElement("input"); inp.id=`${key}_i${i}`; inp.inputMode=r.text?"text":"decimal"; if(r.text) inp.autocapitalize="none"; inp.autocomplete="off"; inp.spellcheck=false;
+      inp.value=(a&&a[i])||""; inp.disabled=checked; inp.placeholder="…";
+      inp.oninput=()=>{ const v=(a||Array(p.rows.length).fill("")).slice(); v[i]=inp.value; S.ans[key]=v; a=v; save(); };
+      inp.onblur=()=>renderHeader();
+      row.appendChild(inp); if (r.post) row.insertAdjacentHTML("beforeend", `<span>${esc(L(r.post))}</span>`);
+      if (checked){
+        const v=norm(a&&a[i]); const main=L(r.ans).map(norm).includes(v); const alt=L(r.alt||[]).map(norm).includes(v);
+        inp.className = (main||alt) ? "is-ok" : "is-bad";
+        if (alt) row.insertAdjacentHTML("beforeend", `<span class="fix">✓ (${L(UI.also)} ${L(r.show)||L(r.ans)[0]})</span>`);
+        else if (!main) row.insertAdjacentHTML("beforeend", `<span class="fix">→ ${L(r.show)||L(r.ans)[0]}</span>`);
+      }
+      g.appendChild(row);
+    });
+    wrap.appendChild(g);
+  }
+  else if (p.type==="order"){
+    const items=L(p.items); const seq=a||[]; const pm=perm(key, items.length);
+    wrap.insertAdjacentHTML("beforeend", `<div class="section-label">${esc(L(UI.yourOrder))}</div>`);
+    const list=document.createElement("div"); list.className="order-list";
+    if (!seq.length) list.innerHTML=`<div class="empty">${esc(L(UI.none))}</div>`;
+    seq.forEach((x,pos)=>{
+      let cls=""; if (checked) cls = x===pos ? "is-ok" : "is-bad";
+      const b=optBtn(esc(items[x]), cls, false, ()=>{ set(seq.filter((_,j)=>j!==pos)); }, checked);
+      b.querySelector(".mk").textContent=pos+1; list.appendChild(b);
+    });
+    wrap.appendChild(list);
+    if (!checked){
+      const rest=pm.filter(x=>!seq.includes(x));
+      if (rest.length){
+        wrap.insertAdjacentHTML("beforeend", `<div class="section-label">${esc(L(UI.tapOrder))}</div>`);
+        const pool=document.createElement("div"); pool.className="order-pool";
+        rest.forEach(x=>{ const b=optBtn(esc(items[x]), "", false, ()=>set([...seq,x])); b.querySelector(".mk").textContent="+"; pool.appendChild(b); });
+        wrap.appendChild(pool);
+      }
+      if (seq.length){ const c=btn(L(UI.clear),"",()=>set([])); c.style.alignSelf="flex-start"; wrap.appendChild(c); }
+    } else if (!isRight(p,a)) {
+      wrap.insertAdjacentHTML("beforeend", `<div class="fix">${L(UI.correctIs)} ${items.map((t,i)=>`${i+1}. ${esc(t)}`).join(" · ")}</div>`);
+    }
+  }
+  box.appendChild(wrap);
+}
+
+// ---------- views ----------
+const cardHTML = i => `<div class="lcard">${L(CARDS[i].b)}</div>`;
+
+function renderHome(){
+  const box=document.createElement("div"); box.style.cssText="display:flex;flex-direction:column;gap:16px";
+  const c0=document.createElement("section"); c0.className="card";
+  c0.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.step0))}</h2><div class="pts">${CARDS.length}</div></div><p style="margin:0;color:var(--muted)">${esc(L(UI.step0t))}</p>`);
+  const cl=document.createElement("div"); cl.className="cardlist";
+  CARDS.forEach((c,i)=>{ const b=document.createElement("button"); b.type="button"; b.className="chipc"; b.innerHTML=`<b>${i+1}</b> ${esc(L(c.t))}`; b.onclick=()=>go({view:"cards",card:i}); cl.appendChild(b); });
+  c0.appendChild(cl);
+  const a0=document.createElement("div"); a0.className="actions"; a0.appendChild(btn(L(UI.readCards),"primary",()=>go({view:"cards",card:0}))); c0.appendChild(a0);
+  box.appendChild(c0);
+
+  const c1=document.createElement("section"); c1.className="card";
+  c1.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.step1))}</h2><div class="pts">${exSolved()} / ${exTotal}</div></div><p style="margin:0;color:var(--muted)">${esc(L(UI.step1t))}</p>`);
+  const grid=document.createElement("div"); grid.className="units";
+  UNITS.forEach((u,i)=>{
+    const s=unitSolved(i), n=u.qs.length;
+    const b=document.createElement("button"); b.type="button"; b.className="unit"+(s===n?" done":"");
+    b.innerHTML=`<span class="un">${s===n?"✓":i+1}</span><span class="ut">${esc(L(u.title))}</span><span class="up"><i style="width:${Math.round(s/n*100)}%"></i></span><span class="uc">${s} / ${n}</span>`;
+    b.onclick=()=>go({view:"unit", unit:i});
+    grid.appendChild(b);
+  });
+  c1.appendChild(grid); box.appendChild(c1);
+
+  const c2=document.createElement("section"); c2.className="card testcard";
+  const done=allUnitsDone();
+  c2.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.step2))}</h2><div class="pts">${S.submitted?`${fmt(totalScore())} / ${TOTAL} ${L(UI.pts)}`:`${TOTAL} ${L(UI.pts)}`}</div></div><p style="margin:0;color:var(--muted)">${esc(L(UI.step2t))}</p><p class="note" style="margin:0">${esc(done?L(UI.ready):L(UI.testHint))}</p>`);
+  const act=document.createElement("div"); act.className="actions";
+  const started = TASKS.some((t,i)=>taskAnswered(i));
+  act.appendChild(btn(S.submitted?L(UI.showRes):(started?L(UI.contTest):L(UI.startTest)), done||started||S.submitted?"primary":"", ()=>go({view:"test", cur:S.submitted?NT:(started?S.cur:0)})));
+  c2.appendChild(act); box.appendChild(c2);
+
+  const reset=btn(L(UI.resetAll),"",null); reset.style.alignSelf="flex-start";
+  let armed=false; reset.onclick=()=>{ if(!armed){ armed=true; reset.textContent=L(UI.sure); reset.classList.add("primary"); return; } S=fresh(); save(); render(); };
+  box.appendChild(reset);
+  return box;
+}
+
+function renderCard(ci){
+  const card=document.createElement("section"); card.className="card";
+  card.insertAdjacentHTML("beforeend", `<div class="thead"><h2><span>${L(UI.card)} ${ci+1}.</span>${esc(L(CARDS[ci].t))}</h2><div class="pts">${ci+1} / ${CARDS.length}</div></div>${cardHTML(ci)}`);
+  const act=document.createElement("div"); act.className="actions";
+  if (ci>0) act.appendChild(btn(L(UI.prev),"",()=>go({card:ci-1})));
+  if (ci<CARDS.length-1) act.appendChild(btn(L(UI.next),"primary",()=>go({card:ci+1})));
+  else act.appendChild(btn(L(UI.toExercises),"primary",()=>go({view:"unit",unit:0})));
+  card.appendChild(act);
+  return card;
+}
+
+function renderUnit(ui){
+  const u=UNITS[ui];
+  const card=document.createElement("section"); card.className="card";
+  card.insertAdjacentHTML("beforeend", `<div class="thead"><h2><span>${L(UI.exercise)} ${ui+1}.</span>${esc(L(u.title))}</h2><div class="pts">${unitSolved(ui)} / ${u.qs.length}</div></div>`);
+  if (u.cards && u.cards.length){
+    card.insertAdjacentHTML("beforeend", `<details class="cards"><summary>📖 ${esc(L(UI.cardsHere))}</summary>${u.cards.map(i=>`<h3>${esc(L(CARDS[i].t))}</h3>${cardHTML(i)}`).join("")}</details>`);
+  }
+  u.qs.forEach((q,qi)=>{
+    const key=uk(ui,qi), checked=!!S.qc[key];
+    const qb=document.createElement("div"); qb.className="qbox"+(checked?(isRight(q,S.ans[key])?" ok":" bad"):"");
+    qb.insertAdjacentHTML("beforeend", `<div class="qn">${qi+1}</div>`);
+    const inner=document.createElement("div"); inner.className="qin";
+    renderPart(key, q, inner, checked);
+    if (checked){
+      const right=isRight(q,S.ans[key]);
+      inner.insertAdjacentHTML("beforeend", `<div class="verdict ${right?"ok":"bad"}">${right?"✓ "+esc(L(UI.good)):"✗ "+esc(L(UI.notYet))}</div><p class="tip"><b>${esc(L(UI.tipL))}</b> ${esc(L(q.tip))}</p>`);
+      if (!right){ const r=btn(L(UI.tryAgain),"",()=>{ delete S.qc[key]; delete S.ans[key]; delete S.perm[key]; save(); render(); }); r.style.alignSelf="flex-start"; inner.appendChild(r); }
+    } else {
+      const c=btn(L(UI.check),"primary",()=>{ S.qc[key]=true; if (isRight(q,S.ans[key])) S.solved[key]=true; save(); render(); });
+      c.style.alignSelf="flex-start"; inner.appendChild(c);
+    }
+    qb.appendChild(inner); card.appendChild(qb);
+  });
+  if (unitDone(ui)) card.insertAdjacentHTML("beforeend", `<div class="verdict ok">✓ ${esc(L(UI.unitDone))}</div>`);
+  const act=document.createElement("div"); act.className="actions";
+  if (ui>0) act.appendChild(btn(L(UI.prev),"",()=>go({unit:ui-1})));
+  if (ui<UNITS.length-1) act.appendChild(btn(L(UI.nextUnit), unitDone(ui)?"primary":"", ()=>go({unit:ui+1})));
+  else act.appendChild(btn(L(UI.toTest), "primary", ()=>go({view:"home"})));
+  card.appendChild(act);
+  return card;
+}
+
+function renderTask(ti){
+  const t=TASKS[ti], checked=S.submitted;
+  const card=document.createElement("section"); card.className="card";
+  card.insertAdjacentHTML("beforeend", `<div class="thead"><h2><span>${ti+1}.</span>${esc(L(t.title))}</h2><div class="pts">${checked?fmt(S.score[ti]):"……"} / ${t.pts} ${L(UI.pts)}</div></div>`);
+  t.parts.forEach((p,pi)=>renderPart(tk(ti,pi),p,card,checked));
+  if (checked){
+    const sc=S.score[ti]; const cls = sc===t.pts ? "ok" : sc>0 ? "part" : "bad";
+    card.insertAdjacentHTML("beforeend", `<div class="verdict ${cls}">${cls==="ok"?"✓":cls==="part"?"◐":"✗"} ${esc(L(UI[cls]))} · ${fmt(sc)} / ${t.pts} ${L(UI.pts)}</div>`);
+    card.insertAdjacentHTML("beforeend", `<div class="explain"><h3>${esc(L(UI.explain))}</h3>${L(t.explain)}</div>`);
+  }
+  const act=document.createElement("div"); act.className="actions";
+  if (ti>0) act.appendChild(btn(L(UI.prev),"",()=>go({cur:ti-1})));
+  act.appendChild(btn(ti<NT-1?L(UI.next):(checked?L(UI.result):L(UI.finish)), "primary", ()=>go({cur:ti+1})));
+  card.appendChild(act);
+  return card;
+}
+
+function renderTestEnd(){
+  const card=document.createElement("section"); card.className="card";
+  if (!S.submitted){
+    card.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.submitTitle))}</h2></div><p style="margin:0">${esc(L(UI.submitText))}</p>`);
+    let rows=""; TASKS.forEach((t,i)=>{ const a=taskAnswered(i); rows+=`<tr><td>${i+1}. ${esc(L(t.title))}</td><td style="color:${a?"var(--ok)":"var(--bad)"};font-family:var(--f-body)">${a?"✓ "+esc(L(UI.answered)):"○ "+esc(L(UI.open))}</td></tr>`; });
+    card.insertAdjacentHTML("beforeend", `<table class="restable">${rows}</table>`);
+    const act=document.createElement("div"); act.className="actions";
+    act.appendChild(btn(L(UI.prev),"",()=>go({cur:NT-1})));
+    const sb=btn(L(UI.submit),"primary",null); let armed=false;
+    sb.onclick=()=>{ if(!armed){ armed=true; sb.textContent=L(UI.submitSure); return; } S.submitted=true; TASKS.forEach((t,i)=>{ S.score[i]=taskScore(i); }); go({cur:NT}); };
+    act.appendChild(sb); card.appendChild(act);
+    return card;
+  }
+  const tot=totalScore();
+  card.insertAdjacentHTML("beforeend", `<div class="section-label">${esc(L(UI.resIntro))}</div><div class="big">${fmt(tot)} <span style="font-size:1.4rem;color:var(--muted)">/ ${TOTAL} ${L(UI.pts)}</span></div><div class="bar2"><i style="width:${Math.round(tot/TOTAL*100)}%"></i></div>`);
+  let rows=""; TASKS.forEach((t,i)=>{ rows+=`<tr><td>${i+1}. ${esc(L(t.title))}</td><td>${fmt(S.score[i])} / ${t.pts}</td></tr>`; });
+  card.insertAdjacentHTML("beforeend", `<table class="restable">${rows}</table><p class="note" style="margin:0">${esc(L(UI.seeExpl))}</p>`);
+  const act=document.createElement("div"); act.className="actions";
+  const nb=btn(L(UI.newTest),"",null); let armed=false;
+  nb.onclick=()=>{ if(!armed){ armed=true; nb.textContent=L(UI.sure); nb.classList.add("primary"); return; }
+    Object.keys(S.ans).forEach(k2=>{ if(k2[0]==="t") delete S.ans[k2]; }); Object.keys(S.perm).forEach(k2=>{ if(k2[0]==="t") delete S.perm[k2]; });
+    S.submitted=false; S.score={}; go({cur:0}); };
+  act.appendChild(btn(L(UI.menu),"",()=>go({view:"home"}))); act.appendChild(nb); card.appendChild(act);
+  return card;
+}
+
+function render(){
+  renderHeader();
+  const m=$("main"); m.innerHTML="";
+  if (S.view==="home") m.appendChild(renderHome());
+  else if (S.view==="cards") m.appendChild(renderCard(Math.min(S.card||0, CARDS.length-1)));
+  else if (S.view==="unit") m.appendChild(renderUnit(Math.min(S.unit||0, UNITS.length-1)));
+  else m.appendChild(S.cur>=NT ? renderTestEnd() : renderTask(S.cur));
+}
+const setLang = l => { lang=l; try{localStorage.setItem("fiz07-lang",lang);}catch(e){} render(); };
+$("lang-pl").onclick=()=>setLang("pl");
+$("lang-de").onclick=()=>setLang("de");
+render();
+})();
+</script>
+</body></html>

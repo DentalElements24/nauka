@@ -1,0 +1,834 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Biologia · Trening</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one task per screen, like a worksheet on graph paper; tab strip of task numbers on top, big touch targets for a tablet */
+:root{
+  --bg:#EDF1F6; --grid:#DCE3EC; --panel:#FFFFFF; --ink:#17223A; --muted:#5A6781; --line:#C9D2DF;
+  --accent:#2C55D8; --accent-soft:#E3EAFD; --ok:#17845A; --ok-soft:#DDF3E8; --bad:#C2412A; --bad-soft:#FBE3DD;
+  --code-bg:#F4F6FA; --sel:#2C55D8; --sel-ink:#FFFFFF; --note:#FFF5D6; --note-ink:#5C4500;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1522; --grid:#18202F; --panel:#172033; --ink:#E6EBF5; --muted:#9AA7C0; --line:#2C3850;
+  --accent:#7D9BFF; --accent-soft:#1F2C50; --ok:#4CC58E; --ok-soft:#123528; --bad:#FF8A70; --bad-soft:#3D1D17;
+  --code-bg:#111A2A; --sel:#7D9BFF; --sel-ink:#0F1522; --note:#3A3115; --note-ink:#F3DE9C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1522; --grid:#18202F; --panel:#172033; --ink:#E6EBF5; --muted:#9AA7C0; --line:#2C3850;
+  --accent:#7D9BFF; --accent-soft:#1F2C50; --ok:#4CC58E; --ok-soft:#123528; --bad:#FF8A70; --bad-soft:#3D1D17;
+  --code-bg:#111A2A; --sel:#7D9BFF; --sel-ink:#0F1522; --note:#3A3115; --note-ink:#F3DE9C; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-size:1.6rem;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font-family:var(--f-body);font-size:.85rem;font-weight:500;color:var(--muted);letter-spacing:0}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.lang button{border:0;background:transparent;color:var(--ink);font:600 1rem var(--f-body);padding:10px 18px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--sel-ink)}
+.score{font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:9px 14px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+nav button{flex:0 0 auto;min-width:48px;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:700 1.05rem var(--f-display);cursor:pointer;position:relative}
+nav button.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+nav button.done-ok{background:var(--ok-soft);border-color:var(--ok)}
+nav button.done-part{background:var(--note);border-color:var(--note-ink)}
+nav button.res{padding:0 14px;font-size:.95rem}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:18px;min-width:0}
+.thead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.thead h2{font-family:var(--f-display);font-size:1.3rem;margin:0;text-wrap:balance}
+.thead h2 span{color:var(--accent);margin-right:6px}
+.pts{font-family:var(--f-mono);color:var(--muted);white-space:nowrap}
+.section-label{font:600 .78rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:10px;min-width:0}
+.q{font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;min-height:52px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.opt .mk{flex:0 0 22px;height:22px;border:2px solid var(--muted);border-radius:6px;margin-top:2px;display:grid;place-items:center;font-size:14px;font-weight:700}
+.opt.radio .mk{border-radius:50%}
+.opt.on{border-color:var(--sel);background:var(--accent-soft)}
+.opt.on .mk{background:var(--sel);border-color:var(--sel);color:var(--sel-ink)}
+.opt.is-ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.miss{border-style:dashed;border-color:var(--ok)}
+.opt:disabled{cursor:default}
+.opt pre{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .opt{width:auto;min-width:110px;justify-content:center}
+pre,.mono{font-family:var(--f-mono);font-size:.92rem}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:12px 14px;margin:0;overflow-x:auto;line-height:1.55}
+.opt pre.code{border-left-width:1px;background:transparent;border:0;padding:0}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px}
+.match ol,.match ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.match li{display:flex;gap:8px}
+.match li b{min-width:26px;color:var(--accent);font-family:var(--f-display)}
+.mgrid{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.mgrid div{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.mgrid div:last-child{border-right:0}
+.mgrid span{text-align:center;font:700 1rem var(--f-display);padding:6px 0;border-bottom:1px solid var(--line)}
+.mgrid select{appearance:none;-webkit-appearance:none;border:0;background:var(--panel);color:var(--ink);font:700 1.15rem var(--f-display);text-align:center;text-align-last:center;min-height:52px;width:100%;cursor:pointer}
+.mgrid select.is-ok{background:var(--ok-soft)} .mgrid select.is-bad{background:var(--bad-soft)}
+.inrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:1.05rem}
+.inrow input{font:600 1.05rem var(--f-mono);padding:10px 12px;min-height:48px;width:min(100%,220px);border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.inrow input.is-ok{border-color:var(--ok);background:var(--ok-soft)} .inrow input.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.inrow sub{font-size:.75em}
+.fix{font:600 .9rem var(--f-mono);color:var(--ok)}
+.order-pool,.order-list{display:grid;gap:8px}
+.order-list{counter-reset:s}
+.order-list .opt{counter-increment:s}
+.order-list .opt::before{content:counter(s) ".";font:700 1rem var(--f-display);color:var(--accent);min-width:22px}
+.empty{color:var(--muted);font-style:italic;padding:8px 0}
+.serp{display:grid;gap:10px;font-family:Arial,Helvetica,sans-serif}
+.serp .bar{border:2px solid var(--muted);border-radius:999px;padding:10px 18px;color:var(--muted)}
+.serp .ai{border:2px solid var(--ok);background:var(--ok-soft);border-radius:10px;padding:12px 16px}
+.serp .ai b{display:block;margin-bottom:4px}
+.serp .res{border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+.serp .res .t{color:var(--accent);font-size:1.05rem}
+.serp .res .u{color:var(--ok);font-size:.8rem}
+.serp .res .d{color:var(--muted);font-size:.9rem}
+.serp .num{font:700 .75rem var(--f-body);background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:1px 7px;margin-right:6px}
+.tablewrap{overflow-x:auto}
+table.sheet{border-collapse:collapse;font-size:.88rem;min-width:560px}
+table.sheet th,table.sheet td{border:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}
+table.sheet th{background:var(--code-bg);font-weight:600;color:var(--muted)}
+table.sheet td.hl{background:var(--accent-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:50px;padding:0 22px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 1rem var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--sel-ink)}
+.btn:focus-visible,.opt:focus-visible,nav button:focus-visible,select:focus-visible,input:focus-visible,.lang button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.verdict{display:flex;align-items:center;gap:10px;font:700 1.1rem var(--f-display);padding:12px 16px;border-radius:10px}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)} .verdict.part{background:var(--note);color:var(--note-ink)} .verdict.bad{background:var(--bad-soft);color:var(--bad)}
+.explain{border-top:2px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.explain h3{font-family:var(--f-display);margin:0;font-size:1.15rem}
+.explain p,.explain ul,.explain ol{margin:0}
+.explain li{margin:4px 0}
+.explain code{font-family:var(--f-mono);background:var(--code-bg);padding:1px 5px;border-radius:4px;font-size:.9em}
+.note{background:var(--note);color:var(--note-ink);border-radius:8px;padding:10px 14px}
+.pc{font:600 .8rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:3px 10px;align-self:flex-start}
+.restable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.restable td{padding:10px 6px;border-bottom:1px solid var(--line)}
+.restable td:last-child{text-align:right;font-family:var(--f-mono);font-weight:600}
+.big{font:700 3rem var(--f-display);letter-spacing:-.02em}
+.bar2{height:14px;border-radius:7px;background:var(--code-bg);border:1px solid var(--line);overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--accent)}
+@media (max-width:640px){.match{grid-template-columns:1fr}.mgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.mgrid div:nth-child(4){border-right:0}.mgrid div:nth-child(-n+4){border-bottom:1px solid var(--line)}}
+nav button.answered{border-color:var(--accent);color:var(--accent)}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.unit{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:6px 12px;align-items:center;text-align:left;padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;min-height:76px}
+.unit .un{grid-row:1/3;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font:700 1.15rem var(--f-display)}
+.unit.done{border-color:var(--ok)} .unit.done .un{background:var(--ok);color:var(--sel-ink)}
+.unit .ut{grid-column:2;grid-row:1;font-weight:600;line-height:1.3;min-width:0}
+.unit .uc{grid-column:3;grid-row:1;white-space:nowrap;font:600 .85rem var(--f-mono);color:var(--muted)}
+.unit .up{grid-column:2/4;grid-row:2;height:8px;border-radius:4px;background:var(--code-bg);border:1px solid var(--line);overflow:hidden}
+.unit .up i{display:block;height:100%;background:var(--ok)}
+.testcard{border-color:var(--accent);border-width:2px}
+.qbox{display:flex;gap:12px;padding:14px;border:1.5px solid var(--line);border-radius:12px;min-width:0}
+.qbox.ok{border-color:var(--ok)} .qbox.bad{border-color:var(--bad)}
+.qn{flex:0 0 30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 .95rem var(--f-display)}
+.qbox.ok .qn{background:var(--ok);color:var(--sel-ink)}
+.qin{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.tip{margin:0;background:var(--note);color:var(--note-ink);border-radius:8px;padding:10px 14px}
+@media (prefers-reduced-motion:no-preference){.opt,.btn,nav button{transition:background .15s,border-color .15s}}
+.lcard img.map{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+.lcard{display:flex;flex-direction:column;gap:10px;line-height:1.55}
+.lcard p,.lcard ul,.lcard ol{margin:0}.lcard li{margin:4px 0}
+ul.tl{list-style:none;padding:0;border-left:3px solid var(--accent);margin-left:6px}
+ul.tl li{padding:4px 0 4px 14px;position:relative}
+ul.tl li::before{content:"";position:absolute;left:-8px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+table.names{border-collapse:collapse;width:100%}table.names td{padding:8px 6px;border-bottom:1px solid var(--line)}table.names td:first-child{font-weight:600;width:45%}
+details.cards{border:1.5px solid var(--accent);border-radius:12px;padding:10px 14px;background:var(--accent-soft)}
+details.cards summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:32px;display:flex;align-items:center}
+details.cards h3{font-family:var(--f-display);margin:14px 0 6px}
+details.cards .lcard{background:var(--panel);border-radius:8px;padding:12px}
+.cardlist{display:flex;flex-wrap:wrap;gap:8px}
+.chipc{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer;min-height:40px}
+.chipc b{color:var(--accent);margin-right:4px}
+.tfl{display:flex;flex-direction:column;gap:8px}
+.tfrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px}
+.tfrow.is-ok{border-color:var(--ok);background:var(--ok-soft)}.tfrow.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.tft{flex:1 1 240px;min-width:0}
+.tfb{display:flex;gap:6px}
+.tfb button{min-height:44px;min-width:92px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 1rem var(--f-body);cursor:pointer}
+.tfb button.on{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+.facts li{margin:6px 0}table.t{border-collapse:collapse;width:100%}table.t td,table.t th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}table.t th{background:var(--accent-soft)}
+</style>
+
+</head><body>
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div class="score" id="score"></div>
+      <div class="lang" role="group" aria-label="Język / Sprache">
+        <button id="lang-pl" type="button">PL</button><button id="lang-de" type="button">DE</button>
+      </div>
+    </div>
+  </header>
+  <nav id="nav" aria-label="Nawigacja"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+(function(){
+"use strict";
+let lang = "pl";
+try { lang = localStorage.getItem("bio07-lang") || "pl"; } catch(e) {}
+const L = o => (o == null ? "" : typeof o === "string" || Array.isArray(o) ? o : (o.all ?? o[lang] ?? o.pl));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const LET = "ABCDEFGHIJ";
+
+const UI = {
+  title:{pl:"Biologia · trening",de:"Biologie · Training"},
+  sub:{pl:"Klasa 7: człowiek – budowa i zdrowie",de:"Klasse 7: der Mensch – Körperbau und Gesundheit"},
+  check:{pl:"Sprawdź",de:"Prüfen"},
+  next:{pl:"Dalej →",de:"Weiter →"}, prev:{pl:"← Wstecz",de:"← Zurück"},
+  result:{pl:"Wynik",de:"Ergebnis"}, explain:{pl:"Wyjaśnienie",de:"Erklärung"},
+  ok:{pl:"Świetnie, wszystko dobrze!",de:"Super, alles richtig!"},
+  part:{pl:"Częściowo dobrze",de:"Teilweise richtig"}, bad:{pl:"Jeszcze nie – zobacz wyjaśnienie",de:"Noch nicht – schau dir die Erklärung an"},
+  pts:{pl:"pkt",de:"Pkt"},
+  sure:{pl:"Na pewno? Dotknij jeszcze raz",de:"Sicher? Nochmal antippen"},
+  tapOrder:{pl:"Dotykaj w dobrej kolejności:",de:"Tippe in der richtigen Reihenfolge an:"},
+  yourOrder:{pl:"Twoja kolejność:",de:"Deine Reihenfolge:"}, none:{pl:"jeszcze nic",de:"noch nichts"},
+  clear:{pl:"Wyczyść",de:"Leeren"}, also:{pl:"też dobrze:",de:"auch richtig:"},
+  correctIs:{pl:"dobrze:",de:"richtig:"},
+  resIntro:{pl:"Twój wynik w teście",de:"Dein Ergebnis im Test"},
+  task:{pl:"Zadanie",de:"Aufgabe"},
+  step0:{pl:"Krok 1 · Karty do nauki",de:"Schritt 1 · Lernkarten"},
+  step0t:{pl:"Najpierw przeczytaj karty. Wszystko, co jest w ćwiczeniach i w teście, znajdziesz tutaj.",de:"Lies zuerst die Lernkarten. Alles, was in den Übungen und im Test vorkommt, steht hier."},
+  readCards:{pl:"Czytaj karty",de:"Karten lesen"}, card:{pl:"Karta",de:"Karte"},
+  step1:{pl:"Krok 2 · Ćwiczenia",de:"Schritt 2 · Übungen"},
+  step1t:{pl:"Łatwe zadania do każdego tematu. Każde od razu sprawdzisz i zobaczysz wskazówkę.",de:"Leichte Aufgaben zu jedem Thema. Jede prüfst du sofort und siehst einen Tipp."},
+  step2:{pl:"Krok 3 · Test",de:"Schritt 3 · Test"},
+  step2t:{pl:"Wynik i wyjaśnienia zobaczysz dopiero po oddaniu testu.",de:"Ergebnis und Erklärungen siehst du erst nach dem Abgeben des Tests."},
+  startTest:{pl:"Rozpocznij test",de:"Test starten"}, contTest:{pl:"Kontynuuj test",de:"Test fortsetzen"}, showRes:{pl:"Zobacz wynik testu",de:"Testergebnis ansehen"},
+  testHint:{pl:"Najpierw zrób wszystkie ćwiczenia – wtedy test pójdzie łatwiej.",de:"Mach zuerst alle Übungen – dann klappt der Test besser."},
+  ready:{pl:"Wszystkie ćwiczenia zrobione – możesz pisać test!",de:"Alle Übungen geschafft – du kannst den Test schreiben!"},
+  menu:{pl:"Menu",de:"Menü"},
+  nextUnit:{pl:"Następne ćwiczenie →",de:"Nächste Übung →"}, toTest:{pl:"Do testu →",de:"Zum Test →"},
+  good:{pl:"Dobrze!",de:"Richtig!"}, notYet:{pl:"Jeszcze nie.",de:"Noch nicht."},
+  tryAgain:{pl:"Spróbuj jeszcze raz",de:"Nochmal versuchen"},
+  unitDone:{pl:"Ćwiczenie zrobione – wszystko dobrze!",de:"Übung geschafft – alles richtig!"},
+  submit:{pl:"Oddaj test",de:"Test abgeben"}, submitSure:{pl:"Na pewno oddać? Dotknij jeszcze raz",de:"Wirklich abgeben? Nochmal antippen"},
+  answered:{pl:"odpowiedź jest",de:"beantwortet"}, open:{pl:"brak odpowiedzi",de:"noch offen"},
+  finish:{pl:"Zakończ →",de:"Fertig →"}, submitTitle:{pl:"Oddanie testu",de:"Test abgeben"},
+  submitText:{pl:"Sprawdź, czy odpowiedziałeś na wszystkie zadania. Po oddaniu zobaczysz punkty i wyjaśnienia.",de:"Schau, ob du alle Aufgaben beantwortet hast. Nach dem Abgeben siehst du die Punkte und die Erklärungen."},
+  newTest:{pl:"Napisz test jeszcze raz",de:"Test nochmal schreiben"},
+  resetAll:{pl:"Wszystko od nowa (ćwiczenia i test)",de:"Alles zurücksetzen (Übungen und Test)"},
+  exercise:{pl:"Ćwiczenie",de:"Übung"}, tipL:{pl:"Wskazówka:",de:"Tipp:"},
+  exProg:{pl:"Ćwiczenia",de:"Übungen"}, testL:{pl:"Test",de:"Test"},
+  cardsHere:{pl:"Karty do tego ćwiczenia (dotknij, żeby otworzyć)",de:"Lernkarten zu dieser Übung (antippen zum Öffnen)"},
+  seeExpl:{pl:"Dotknij numeru zadania na górze, żeby zobaczyć wyjaśnienia. Tematy z mniejszą liczbą punktów powtórz w kartach i ćwiczeniach.",de:"Tippe oben auf eine Aufgabennummer, um die Erklärungen zu sehen. Themen mit wenigen Punkten nochmal mit Karten und Übungen wiederholen."},
+  toExercises:{pl:"Do ćwiczeń →",de:"Zu den Übungen →"}
+};
+
+// ===== Biologia klasa 7 (PL/DE) =====
+const PF = {pl:["Prawda","Fałsz"], de:["Richtig","Falsch"]};
+const PN = {pl:["P – prawidłowy","N – nieprawidłowy"], de:["P – normal","N – nicht normal"]};
+const C = (tpl, tde, bpl, bde) => ({ t:{pl:tpl,de:tde}, b:{pl:bpl,de:bde} });
+const S1 = (pl,de,ok) => ({t:{pl,de},ok:ok?1:0});
+
+const CARDS = [
+C("Szkielet człowieka","Das Skelett",
+`<p>Szkielet dzielimy na dwie części:</p>
+<table class="t"><tr><th>Szkielet osiowy</th><th>Szkielet kończyn (z obręczami)</th></tr>
+<tr><td><b>czaszka</b><br><b>kręgosłup</b><br><b>mostek</b><br><b>żebra</b><br>(mostek + żebra + kręgosłup = klatka piersiowa)</td><td><b>łopatka</b>, obojczyk – obręcz barkowa<br><b>miednica</b> – obręcz miedniczna<br><b>kość ramieniowa</b>, kości przedramienia, ręki<br>kość udowa, kości podudzia, stopy</td></tr></table>
+<p class="note">🧠 Trik: osiowy = <b>środek ciała</b> (oś). Kończyny i to, co je przyczepia (łopatka, miednica), to <b>nie</b> szkielet osiowy.</p>
+<ul><li>Czaszka chroni mózg, żebra chronią serce i płuca.</li><li>Kość ramieniowa jest w ramieniu (między barkiem a łokciem).</li></ul>`,
+`<p>Das Skelett hat zwei Teile:</p>
+<table class="t"><tr><th>Achsenskelett (szkielet osiowy)</th><th>Gliedmaßen (mit Gürteln)</th></tr>
+<tr><td><b>Schädel</b> (czaszka)<br><b>Wirbelsäule</b> (kręgosłup)<br><b>Brustbein</b> (mostek)<br><b>Rippen</b> (żebra)<br>(Brustbein + Rippen + Wirbelsäule = Brustkorb)</td><td><b>Schulterblatt</b> (łopatka), Schlüsselbein – Schultergürtel<br><b>Becken</b> (miednica) – Beckengürtel<br><b>Oberarmknochen</b> (kość ramieniowa), Unterarm, Hand<br>Oberschenkel, Unterschenkel, Fuß</td></tr></table>
+<p class="note">🧠 Trick: Achse = <b>Mitte des Körpers</b>. Arme, Beine und was sie festhält (Schulterblatt, Becken) gehören <b>nicht</b> zum Achsenskelett.</p>
+<ul><li>Der Schädel schützt das Gehirn, die Rippen schützen Herz und Lunge.</li><li>Der Oberarmknochen liegt zwischen Schulter und Ellbogen.</li></ul>`),
+C("Skóra – budowa i funkcje","Die Haut – Aufbau und Aufgaben",
+`<p>Skóra ma <b>3 warstwy</b> (od góry):</p>
+<ol><li><b>A – naskórek</b> – cienka, zewnętrzna warstwa; ciągle się złuszcza i odnawia.</li><li><b>B – skóra właściwa</b> – są tu naczynia krwionośne, nerwy, gruczoły potowe i łojowe, cebulki włosów.</li><li><b>C – tkanka podskórna</b> – głównie tłuszcz: chroni przed zimnem i uderzeniami, jest zapasem energii.</li></ol>
+<p><b>Funkcje skóry:</b></p>
+<ul><li><b>ochrona</b> – przed urazami, bakteriami, wysychaniem i promieniami UV</li><li><b>termoregulacja</b> – pot chłodzi ciało</li><li><b>wydalanie</b> – z potem usuwamy wodę i sole</li><li><b>czucie</b> – odbiera dotyk, ból, ciepło i zimno</li><li>wytwarzanie <b>witaminy D</b> (dzięki słońcu)</li><li>magazynowanie tłuszczu</li></ul>`,
+`<p>Die Haut hat <b>3 Schichten</b> (von oben):</p>
+<ol><li><b>A – Oberhaut</b> (naskórek) – dünne äußere Schicht; schuppt sich ständig ab und erneuert sich.</li><li><b>B – Lederhaut</b> (skóra właściwa) – hier liegen Blutgefäße, Nerven, Schweiß- und Talgdrüsen, Haarwurzeln.</li><li><b>C – Unterhaut</b> (tkanka podskórna) – vor allem Fett: schützt vor Kälte und Stößen, Energievorrat.</li></ol>
+<p><b>Aufgaben der Haut:</b></p>
+<ul><li><b>Schutz</b> (ochrona) – vor Verletzungen, Bakterien, Austrocknen und UV-Strahlen</li><li><b>Temperaturregelung</b> (termoregulacja) – Schweiß kühlt</li><li><b>Ausscheidung</b> (wydalanie) – mit dem Schweiß Wasser und Salze</li><li><b>Fühlen</b> (czucie) – Berührung, Schmerz, Wärme, Kälte</li><li>Bildung von <b>Vitamin D</b> (durch Sonne)</li><li>Fett speichern</li></ul>`),
+C("Pierwiastki biogenne","Lebenswichtige Elemente",
+`<p><b>Pierwiastki biogenne</b> to pierwiastki, z których głównie zbudowane są organizmy.</p>
+<ul><li><b>C – węgiel</b></li><li><b>H – wodór</b></li><li><b>O – tlen</b></li><li><b>N – azot</b></li><li>(oraz P – fosfor, S – siarka)</li></ul>
+<p class="note">🧠 Zapamiętaj „<b>CHON</b>” – węgiel, wodór, tlen, azot. Z nich zbudowane są białka, cukry, tłuszcze i DNA. Najwięcej w ciele jest <b>wody</b> (H₂O) – około 60–70%.</p>`,
+`<p><b>Biogene Elemente</b> (pierwiastki biogenne) sind die Elemente, aus denen Lebewesen hauptsächlich bestehen.</p>
+<ul><li><b>C – Kohlenstoff</b> (węgiel)</li><li><b>H – Wasserstoff</b> (wodór)</li><li><b>O – Sauerstoff</b> (tlen)</li><li><b>N – Stickstoff</b> (azot)</li><li>(dazu P – Phosphor, S – Schwefel)</li></ul>
+<p class="note">🧠 Merke „<b>CHON</b>“ – Kohlenstoff, Wasserstoff, Sauerstoff, Stickstoff. Daraus bestehen Eiweiße, Zucker, Fette und DNA. Am meisten im Körper ist <b>Wasser</b> (H₂O) – etwa 60–70 %.</p>`),
+C("Układ pokarmowy","Das Verdauungssystem",
+`<p>Droga pokarmu: <b>jama ustna → gardło → przełyk → żołądek → jelito cienkie → jelito grube → odbyt</b>.</p>
+<table class="t"><tr><th>Narząd</th><th>Co robi?</th></tr>
+<tr><td><b>wątroba</b></td><td>największy gruczoł; wytwarza <b>żółć</b> (rozdrabnia tłuszcze), oczyszcza krew z trucizn</td></tr>
+<tr><td><b>żołądek</b></td><td>worek z kwasem solnym; trawi <b>białka</b></td></tr>
+<tr><td><b>trzustka</b></td><td>wytwarza sok trzustkowy z enzymami i hormon <b>insulinę</b></td></tr>
+<tr><td><b>jelito cienkie</b></td><td>najdłuższe (ok. 5–6 m); kończy się tu trawienie i <b>wchłaniają</b> się składniki do krwi</td></tr>
+<tr><td><b>jelito grube</b></td><td>wchłania <b>wodę</b>, formuje kał</td></tr></table>
+<p class="note">🧠 Na rysunku: brązowy, duży narząd = wątroba · różowy worek = żołądek · żółty, podłużny = trzustka · poskręcane rury = jelita.</p>`,
+`<p>Weg der Nahrung: <b>Mund → Rachen → Speiseröhre → Magen → Dünndarm → Dickdarm → After</b>.</p>
+<table class="t"><tr><th>Organ</th><th>Was macht es?</th></tr>
+<tr><td><b>Leber</b> (wątroba)</td><td>größte Drüse; bildet <b>Galle</b> (zerteilt Fette), entgiftet das Blut</td></tr>
+<tr><td><b>Magen</b> (żołądek)</td><td>Sack mit Salzsäure; verdaut <b>Eiweiße</b></td></tr>
+<tr><td><b>Bauchspeicheldrüse</b> (trzustka)</td><td>bildet Verdauungssaft mit Enzymen und das Hormon <b>Insulin</b></td></tr>
+<tr><td><b>Dünndarm</b> (jelito cienkie)</td><td>am längsten (ca. 5–6 m); hier endet die Verdauung, Nährstoffe gehen <b>ins Blut</b></td></tr>
+<tr><td><b>Dickdarm</b> (jelito grube)</td><td>nimmt <b>Wasser</b> auf, formt den Kot</td></tr></table>
+<p class="note">🧠 Auf dem Bild: großes braunes Organ = Leber · rosa Sack = Magen · gelbes, längliches = Bauchspeicheldrüse · gewundene Schläuche = Darm.</p>`),
+C("Trawienie i enzymy","Verdauung und Enzyme",
+`<p><b>Enzymy</b> to białka, które rozkładają pokarm na małe cząsteczki.</p>
+<table class="t"><tr><th>Co trawimy?</th><th>Gdzie zaczyna się trawienie?</th><th>Enzym</th></tr>
+<tr><td><b>węglowodany</b> (np. skrobia)</td><td><b>jama ustna</b> (ślina), potem jelito cienkie</td><td><b>amylaza</b> (ślinowa)</td></tr>
+<tr><td><b>białka</b></td><td><b>żołądek</b>, potem jelito cienkie</td><td><b>pepsyna</b> (potem trypsyna)</td></tr>
+<tr><td><b>tłuszcze</b></td><td><b>jelito cienkie</b> (żółć pomaga)</td><td><b>lipaza</b></td></tr></table>
+<p class="note">🧠 Trik: <b>A</b>mylaza – <b>A</b> jak „ama” – buzia (jama ustna). <b>P</b>epsyna – <b>P</b>rotein (białko) w żołądku. Pożuj długo chleb – zrobi się słodki, bo amylaza rozkłada skrobię na cukier!</p>`,
+`<p><b>Enzyme</b> sind Eiweiße, die die Nahrung in kleine Teilchen zerlegen.</p>
+<table class="t"><tr><th>Was wird verdaut?</th><th>Wo beginnt die Verdauung?</th><th>Enzym</th></tr>
+<tr><td><b>Kohlenhydrate</b> (węglowodany, z. B. Stärke)</td><td><b>Mund</b> (Speichel), dann Dünndarm</td><td><b>Amylase</b> (amylaza)</td></tr>
+<tr><td><b>Eiweiße</b> (białka)</td><td><b>Magen</b>, dann Dünndarm</td><td><b>Pepsin</b> (pepsyna)</td></tr>
+<tr><td><b>Fette</b> (tłuszcze)</td><td><b>Dünndarm</b> (Galle hilft)</td><td><b>Lipase</b> (lipaza)</td></tr></table>
+<p class="note">🧠 Kau Brot lange – es wird süß, weil die Amylase die Stärke in Zucker zerlegt! <b>P</b>epsin – <b>P</b>rotein (Eiweiß) im Magen.</p>`),
+C("Krew","Das Blut",
+`<p>Krew to <b>osocze</b> (płyn, ok. 55%) i <b>elementy morfotyczne</b>:</p>
+<table class="t"><tr><th>Element</th><th>Funkcja</th></tr>
+<tr><td><b>czerwone krwinki</b> (erytrocyty)</td><td>transportują <b>tlen</b> – mają czerwony barwnik <b>hemoglobinę</b>; nie mają jądra</td></tr>
+<tr><td><b>białe krwinki</b> (leukocyty)</td><td><b>bronią</b> organizm przed bakteriami i wirusami (odporność)</td></tr>
+<tr><td><b>płytki krwi</b> (trombocyty)</td><td>odpowiadają za <b>krzepnięcie</b> krwi – zatykają ranę</td></tr></table>
+<p class="note">🧠 Na egzaminie: wypisz 3 elementy i <b>opisz jeden</b>, np. „Czerwone krwinki zawierają hemoglobinę i przenoszą tlen z płuc do wszystkich komórek ciała.”</p>`,
+`<p>Blut besteht aus <b>Blutplasma</b> (osocze, Flüssigkeit, ca. 55 %) und <b>Blutzellen</b> (elementy morfotyczne):</p>
+<table class="t"><tr><th>Bestandteil</th><th>Aufgabe</th></tr>
+<tr><td><b>rote Blutkörperchen</b> (erytrocyty)</td><td>transportieren <b>Sauerstoff</b> – mit dem roten Farbstoff <b>Hämoglobin</b>; ohne Zellkern</td></tr>
+<tr><td><b>weiße Blutkörperchen</b> (leukocyty)</td><td><b>wehren</b> Bakterien und Viren ab (Immunabwehr)</td></tr>
+<tr><td><b>Blutplättchen</b> (trombocyty)</td><td>sorgen für die <b>Blutgerinnung</b> – verschließen Wunden</td></tr></table>
+<p class="note">🧠 In der Prüfung: 3 Bestandteile nennen und <b>einen beschreiben</b>, z. B. „Rote Blutkörperchen enthalten Hämoglobin und bringen Sauerstoff von der Lunge zu allen Zellen.“</p>`),
+C("Grupy krwi","Blutgruppen",
+`<p>Układ <b>AB0</b> – 4 grupy krwi: <b>A, B, AB, 0</b>.</p>
+<p>Dodatkowo czynnik <b>Rh</b>: <b>Rh+</b> lub <b>Rh−</b> (np. A Rh+, 0 Rh−).</p>
+<ul><li><b>0</b> – <b>uniwersalny dawca</b>: tę krew można (w nagłych wypadkach) podać każdemu.</li><li><b>AB</b> – <b>uniwersalny biorca</b>: może dostać krew każdej grupy.</li></ul>
+<p class="note">🧠 Trik: <b>0 = zero przeszkód</b> – pasuje wszystkim. AB „ma wszystko”, więc wszystko przyjmie. Najlepszy dawca dla wszystkich to 0 Rh−.</p>`,
+`<p><b>AB0-System</b> – 4 Blutgruppen: <b>A, B, AB, 0</b>.</p>
+<p>Dazu der <b>Rhesusfaktor</b>: <b>Rh+</b> oder <b>Rh−</b> (z. B. A Rh+, 0 Rh−).</p>
+<ul><li><b>0</b> – <b>Universalspender</b>: dieses Blut kann (im Notfall) jeder bekommen.</li><li><b>AB</b> – <b>Universalempfänger</b>: kann Blut jeder Gruppe bekommen.</li></ul>
+<p class="note">🧠 Trick: <b>0 = null Hindernisse</b> – passt zu allen. AB „hat alles“, nimmt also alles an. Der beste Spender für alle ist 0 Rh−.</p>`),
+C("Oddychanie – skład powietrza","Atmung – Zusammensetzung der Luft",
+`<table class="t"><tr><th>Gaz</th><th>Powietrze wdychane</th><th>Powietrze wydychane</th></tr>
+<tr><td><b>azot</b></td><td>78%</td><td>78% – <b>tyle samo</b></td></tr>
+<tr><td><b>tlen</b></td><td>21%</td><td>17% – <b>mniej</b></td></tr>
+<tr><td><b>dwutlenek węgla</b></td><td>0,03%</td><td>4% – <b>więcej</b></td></tr></table>
+<ul><li>Organizm <b>zużywa tlen</b>, dlatego w wydychanym powietrzu jest go mniej.</li><li>Organizm <b>wytwarza dwutlenek węgla</b> (CO₂), dlatego wydychamy go więcej.</li><li><b>Azotu</b> nie używamy – wychodzi tyle samo.</li></ul>
+<p>Droga powietrza: nos → gardło → krtań → tchawica → oskrzela → płuca (pęcherzyki płucne).</p>`,
+`<table class="t"><tr><th>Gas</th><th>eingeatmete Luft</th><th>ausgeatmete Luft</th></tr>
+<tr><td><b>Stickstoff</b> (azot)</td><td>78 %</td><td>78 % – <b>gleich viel</b></td></tr>
+<tr><td><b>Sauerstoff</b> (tlen)</td><td>21 %</td><td>17 % – <b>weniger</b></td></tr>
+<tr><td><b>Kohlenstoffdioxid</b> (dwutlenek węgla)</td><td>0,03 %</td><td>4 % – <b>mehr</b></td></tr></table>
+<ul><li>Der Körper <b>verbraucht Sauerstoff</b>, deshalb ist in der ausgeatmeten Luft weniger.</li><li>Der Körper <b>bildet CO₂</b>, deshalb atmen wir mehr davon aus.</li><li><b>Stickstoff</b> brauchen wir nicht – es kommt gleich viel heraus.</li></ul>
+<p>Weg der Luft: Nase → Rachen → Kehlkopf → Luftröhre → Bronchien → Lunge (Lungenbläschen).</p>`),
+C("Neuron – komórka nerwowa","Das Neuron – die Nervenzelle",
+`<p>Neuron przewodzi <b>impulsy nerwowe</b>. Jego części:</p>
+<ul><li><b>ciało komórki</b> – środek neuronu</li><li><b>jądro komórkowe</b> – kropka w ciele komórki</li><li><b>dendryty</b> – <b>krótkie, liczne</b> „gałązki” wokół ciała; <b>odbierają</b> sygnały</li><li><b>akson</b> – jedna <b>długa</b> wypustka; <b>przesyła</b> sygnał dalej</li><li><b>osłonka mielinowa</b> – „kiełbaski” na aksonie; izoluje go i przyspiesza impuls</li></ul>
+<p class="note">🧠 Trik: <b>D</b>endryty = <b>D</b>o środka (odbierają). <b>A</b>kson = <b>A</b>daleko (wysyła). Osłonka mielinowa wygląda jak koraliki na kablu.</p>`,
+`<p>Ein Neuron leitet <b>Nervenimpulse</b>. Seine Teile:</p>
+<ul><li><b>Zellkörper</b> (ciało komórki) – die Mitte</li><li><b>Zellkern</b> (jądro komórkowe) – Punkt im Zellkörper</li><li><b>Dendriten</b> (dendryty) – <b>viele kurze</b> „Ästchen“ um den Zellkörper; <b>empfangen</b> Signale</li><li><b>Axon</b> (akson) – ein <b>langer</b> Fortsatz; <b>leitet</b> das Signal weiter</li><li><b>Myelinscheide</b> (osłonka mielinowa) – „Würstchen“ auf dem Axon; isoliert und macht den Impuls schneller</li></ul>
+<p class="note">🧠 Trick: Dendriten = viele kurze Äste, die hören. Axon = ein langes Kabel, das sendet. Die Myelinscheide sieht aus wie Perlen auf dem Kabel.</p>`),
+C("Oko","Das Auge",
+`<table class="t"><tr><th>Część oka</th><th>Funkcja</th></tr>
+<tr><td><b>tęczówka</b></td><td>nadaje <b>kolor oka</b>; jej mięśnie zmieniają wielkość źrenicy</td></tr>
+<tr><td><b>źrenica</b></td><td>otwór w tęczówce; <b>rozszerza się i zwęża</b> – reguluje <b>ilość światła</b></td></tr>
+<tr><td><b>rogówka</b></td><td>przezroczysta „szybka” z przodu – <b>chroni oko</b> i załamuje światło</td></tr>
+<tr><td>twardówka</td><td>białko oka – też <b>chroni</b> oko i nadaje mu kształt</td></tr>
+<tr><td><b>soczewka</b></td><td>skupia światło (ostrość)</td></tr>
+<tr><td><b>siatkówka</b></td><td>odbiera światło – tu powstaje obraz</td></tr>
+<tr><td><b>nerw wzrokowy</b></td><td>przesyła obraz do mózgu</td></tr>
+<tr><td>ciało szkliste</td><td>galaretka wypełniająca oko</td></tr></table>
+<p class="note">🧠 W ciemności źrenica jest <b>duża</b> (wpuszcza więcej światła), w słońcu – <b>mała</b>. Sprawdź w lustrze!</p>`,
+`<table class="t"><tr><th>Teil</th><th>Aufgabe</th></tr>
+<tr><td><b>Regenbogenhaut / Iris</b> (tęczówka)</td><td>gibt die <b>Augenfarbe</b>; ihre Muskeln verändern die Pupille</td></tr>
+<tr><td><b>Pupille</b> (źrenica)</td><td>Loch in der Iris; wird <b>weit und eng</b> – regelt die <b>Lichtmenge</b></td></tr>
+<tr><td><b>Hornhaut</b> (rogówka)</td><td>durchsichtige „Scheibe“ vorn – <b>schützt das Auge</b> und bricht das Licht</td></tr>
+<tr><td>Lederhaut (twardówka)</td><td>das Weiße im Auge – <b>schützt</b> auch und gibt die Form</td></tr>
+<tr><td><b>Linse</b> (soczewka)</td><td>bündelt das Licht (Schärfe)</td></tr>
+<tr><td><b>Netzhaut</b> (siatkówka)</td><td>empfängt das Licht – hier entsteht das Bild</td></tr>
+<tr><td><b>Sehnerv</b> (nerw wzrokowy)</td><td>leitet das Bild zum Gehirn</td></tr>
+<tr><td>Glaskörper (ciało szkliste)</td><td>Gel, das das Auge füllt</td></tr></table>
+<p class="note">🧠 Im Dunkeln ist die Pupille <b>groß</b> (mehr Licht), in der Sonne <b>klein</b>. Probier es im Spiegel aus!</p>`),
+C("Hormony – układ dokrewny","Hormone – das Hormonsystem",
+`<p>Hormony to substancje wytwarzane przez <b>gruczoły dokrewne</b> i roznoszone przez krew.</p>
+<table class="t"><tr><th>Hormon</th><th>Gruczoł</th><th>Działanie</th></tr>
+<tr><td><b>insulina</b></td><td>trzustka</td><td><b>obniża poziom cukru (glukozy) we krwi</b></td></tr>
+<tr><td><b>adrenalina</b></td><td>nadnercza</td><td>przygotowuje organizm na <b>stres</b>: szybsze bicie serca, więcej energii („walcz albo uciekaj”)</td></tr>
+<tr><td><b>tyroksyna</b></td><td>tarczyca</td><td>reguluje <b>przemianę materii (metabolizm)</b>, wzrost i rozwój</td></tr>
+<tr><td>hormon wzrostu</td><td>przysadka</td><td>odpowiada za wzrost</td></tr></table>
+<p class="note">🧠 Brak insuliny = <b>cukrzyca</b>. Adrenalina = strach przed klasówką, serce wali!</p>`,
+`<p>Hormone werden von <b>Hormondrüsen</b> gebildet und mit dem Blut verteilt.</p>
+<table class="t"><tr><th>Hormon</th><th>Drüse</th><th>Wirkung</th></tr>
+<tr><td><b>Insulin</b> (insulina)</td><td>Bauchspeicheldrüse</td><td><b>senkt den Blutzucker</b></td></tr>
+<tr><td><b>Adrenalin</b> (adrenalina)</td><td>Nebennieren</td><td>macht den Körper bereit für <b>Stress</b>: schnelleres Herz, mehr Energie („kämpfen oder fliehen“)</td></tr>
+<tr><td><b>Thyroxin</b> (tyroksyna)</td><td>Schilddrüse</td><td>regelt den <b>Stoffwechsel</b>, Wachstum und Entwicklung</td></tr>
+<tr><td>Wachstumshormon</td><td>Hirnanhangdrüse</td><td>sorgt fürs Wachsen</td></tr></table>
+<p class="note">🧠 Kein Insulin = <b>Zuckerkrankheit</b> (cukrzyca). Adrenalin = Angst vor der Klassenarbeit, das Herz rast!</p>`),
+C("Substancje psychoaktywne","Psychoaktive Stoffe",
+`<p><b>Substancje psychoaktywne</b> działają na mózg – zmieniają nastrój, myślenie i zachowanie. Mogą <b>uzależniać</b>.</p>
+<ul><li><b>alkohol</b></li><li><b>nikotyna</b> (papierosy, e-papierosy)</li><li><b>kofeina</b> (kawa, energetyki)</li><li><b>narkotyki</b> (np. marihuana, amfetamina)</li><li><b>dopalacze</b></li><li>niektóre <b>leki</b> (np. nasenne, przeciwbólowe użyte bez potrzeby)</li></ul>
+<p class="note">🧠 Na egzaminie wystarczą 3, np.: <b>alkohol, nikotyna, kofeina</b>.</p>`,
+`<p><b>Psychoaktive Stoffe</b> wirken auf das Gehirn – sie verändern Stimmung, Denken und Verhalten. Sie können <b>süchtig machen</b>.</p>
+<ul><li><b>Alkohol</b> (alkohol)</li><li><b>Nikotin</b> (nikotyna – Zigaretten, E-Zigaretten)</li><li><b>Koffein</b> (kofeina – Kaffee, Energydrinks)</li><li><b>Drogen</b> (narkotyki, z. B. Marihuana, Amphetamin)</li><li><b>Legal Highs</b> (dopalacze)</li><li>manche <b>Medikamente</b> (leki, z. B. Schlafmittel ohne Grund)</li></ul>
+<p class="note">🧠 In der Prüfung reichen 3, z. B.: <b>Alkohol, Nikotin, Koffein</b>.</p>`),
+C("Żeński układ rozrodczy","Weibliche Geschlechtsorgane",
+`<p>Na rysunku (od góry i z boku do dołu):</p>
+<table class="t"><tr><th>Narząd</th><th>Gdzie / co robi?</th></tr>
+<tr><td><b>jajnik</b></td><td>po bokach (2 owalne „ziarenka”); wytwarza <b>komórki jajowe</b> i hormony (estrogeny, progesteron)</td></tr>
+<tr><td><b>jajowód</b></td><td>rurki od jajników do macicy; tu dochodzi do <b>zapłodnienia</b></td></tr>
+<tr><td><b>macica</b></td><td>duży narząd w środku; tu <b>rozwija się dziecko</b> (zarodek, płód)</td></tr>
+<tr><td><b>szyjka macicy</b></td><td>wąska dolna część macicy</td></tr>
+<tr><td><b>pochwa</b></td><td>na samym dole; łączy macicę ze światem zewnętrznym</td></tr></table>
+<p class="note">🧠 Kolejność od góry: <b>jajnik → jajowód → macica → szyjka macicy → pochwa</b>.</p>`,
+`<p>Auf dem Bild (von oben/seitlich nach unten):</p>
+<table class="t"><tr><th>Organ</th><th>Wo / Aufgabe</th></tr>
+<tr><td><b>Eierstock</b> (jajnik)</td><td>an den Seiten (2 ovale „Körnchen“); bildet <b>Eizellen</b> und Hormone</td></tr>
+<tr><td><b>Eileiter</b> (jajowód)</td><td>Röhren vom Eierstock zur Gebärmutter; hier findet die <b>Befruchtung</b> statt</td></tr>
+<tr><td><b>Gebärmutter</b> (macica)</td><td>großes Organ in der Mitte; hier <b>wächst das Baby</b></td></tr>
+<tr><td><b>Gebärmutterhals</b> (szyjka macicy)</td><td>schmaler unterer Teil der Gebärmutter</td></tr>
+<tr><td><b>Scheide</b> (pochwa)</td><td>ganz unten; Verbindung nach außen</td></tr></table>
+<p class="note">🧠 Reihenfolge von oben: <b>Eierstock → Eileiter → Gebärmutter → Gebärmutterhals → Scheide</b>.</p>`),
+C("Metabolizm","Stoffwechsel",
+`<p><b>Metabolizm</b> (przemiana materii) to <b>wszystkie reakcje chemiczne</b>, które zachodzą w organizmie.</p>
+<ul><li><b>anabolizm</b> – <b>budowanie</b>: z małych cząsteczek powstają duże; potrzebuje energii. Przykład: <b>synteza białek</b>, budowa mięśni, fotosynteza (u roślin).</li><li><b>katabolizm</b> – <b>rozkładanie</b>: duże cząsteczki rozpadają się na małe; uwalnia się energia. Przykład: <b>oddychanie komórkowe</b> (rozkład glukozy), trawienie.</li></ul>
+<p class="note">🧠 Gotowa odpowiedź: „Metabolizm to ogół przemian chemicznych w organizmie. Przykłady: oddychanie komórkowe i synteza białek.”</p>`,
+`<p><b>Stoffwechsel</b> (metabolizm) sind <b>alle chemischen Reaktionen</b> im Körper.</p>
+<ul><li><b>Aufbau</b> (anabolizm): aus kleinen Teilchen werden große; braucht Energie. Beispiel: <b>Eiweißaufbau</b> (synteza białek), Muskelaufbau, Fotosynthese (bei Pflanzen).</li><li><b>Abbau</b> (katabolizm): große Teilchen werden zerlegt; Energie wird frei. Beispiel: <b>Zellatmung</b> (oddychanie komórkowe), Verdauung.</li></ul>
+<p class="note">🧠 Fertige Antwort (PL): „Metabolizm to ogół przemian chemicznych w organizmie. Przykłady: oddychanie komórkowe i synteza białek.“</p>`),
+C("Zdrowie: badania i zdrowe śniadanie","Gesundheit: Werte und gesundes Frühstück",
+`<table class="t"><tr><th>Badanie</th><th>Norma (zdrowy człowiek)</th></tr>
+<tr><td>temperatura ciała</td><td>ok. <b>36,6 °C</b> (36–37 °C)</td></tr>
+<tr><td>ciśnienie krwi</td><td>ok. <b>120/80</b> mm Hg; <b>140/90 to za wysokie</b> (nadciśnienie)</td></tr>
+<tr><td>cukier we krwi (na czczo)</td><td><b>70–99 mg/dl</b> – więc 80 jest dobrze</td></tr>
+<tr><td>tętno</td><td>ok. 60–100 uderzeń na minutę</td></tr></table>
+<p><b>Zdrowe śniadanie</b> ma: pełnoziarniste pieczywo lub owsiankę, coś z białkiem (jajko, twaróg, jogurt, ser), <b>warzywa lub owoce</b> i wodę lub herbatę bez cukru.</p>
+<p class="note">🧠 Przykład: „Owsianka na mleku z bananem i orzechami, do tego woda.” albo „Kanapka z pełnoziarnistego chleba z serem, pomidorem i sałatą, herbata bez cukru.” Bez słodyczy i słodkich napojów!</p>`,
+`<table class="t"><tr><th>Messung</th><th>Normal (gesund)</th></tr>
+<tr><td>Körpertemperatur</td><td>ca. <b>36,6 °C</b> (36–37 °C)</td></tr>
+<tr><td>Blutdruck</td><td>ca. <b>120/80</b> mm Hg; <b>140/90 ist zu hoch</b> (Bluthochdruck)</td></tr>
+<tr><td>Blutzucker (nüchtern)</td><td><b>70–99 mg/dl</b> – 80 ist also gut</td></tr>
+<tr><td>Puls</td><td>ca. 60–100 Schläge pro Minute</td></tr></table>
+<p><b>Gesundes Frühstück</b>: Vollkornbrot oder Haferbrei, etwas mit Eiweiß (Ei, Quark, Joghurt, Käse), <b>Gemüse oder Obst</b> und Wasser oder Tee ohne Zucker.</p>
+<p class="note">🧠 Beispiel (PL): „Owsianka na mleku z bananem i orzechami, do tego woda.“ oder „Kanapka z pełnoziarnistego chleba z serem, pomidorem i sałatą, herbata bez cukru.“ Ohne Süßigkeiten und süße Getränke!</p>`)
+];
+
+const UNITS = [
+ { title:{pl:"Szkielet i skóra",de:"Skelett und Haut"}, cards:[0,1], qs:[
+  {type:"multi", q:{pl:"Które kości należą do szkieletu osiowego? Zaznacz wszystkie.",de:"Welche Knochen gehören zum Achsenskelett? Tippe alle an."}, options:[S1("czaszka","Schädel",1),S1("mostek","Brustbein",1),S1("żebra","Rippen",1),S1("kość ramieniowa","Oberarmknochen",0),S1("łopatka","Schulterblatt",0),S1("miednica","Becken",0)], tip:{pl:"Osiowy = środek ciała: czaszka, kręgosłup, mostek, żebra.",de:"Achse = Körpermitte: Schädel, Wirbelsäule, Brustbein, Rippen."}},
+  {type:"single", q:{pl:"Gdzie jest kość ramieniowa?",de:"Wo liegt der Oberarmknochen?"}, options:[S1("między barkiem a łokciem","zwischen Schulter und Ellbogen",1),S1("w udzie","im Oberschenkel",0),S1("w klatce piersiowej","im Brustkorb",0)], tip:{pl:"Ramię = od barku do łokcia.",de:"Oberarm = von der Schulter bis zum Ellbogen."}},
+  {type:"order", q:{pl:"Ułóż warstwy skóry od zewnątrz do środka.",de:"Ordne die Hautschichten von außen nach innen."}, items:{pl:["naskórek","skóra właściwa","tkanka podskórna"],de:["Oberhaut","Lederhaut","Unterhaut"]}, tip:{pl:"Naskórek → skóra właściwa → tkanka podskórna (tłuszcz).",de:"Oberhaut → Lederhaut → Unterhaut (Fett)."}},
+  {type:"single", q:{pl:"W której warstwie skóry są naczynia krwionośne, gruczoły potowe i cebulki włosów?",de:"In welcher Hautschicht liegen Blutgefäße, Schweißdrüsen und Haarwurzeln?"}, options:[S1("skóra właściwa","Lederhaut",1),S1("naskórek","Oberhaut",0),S1("tkanka podskórna","Unterhaut",0)], tip:{pl:"Skóra właściwa – środkowa, „najbogatsza” warstwa.",de:"Lederhaut – die mittlere, „vollgepackte“ Schicht."}},
+  {type:"multi", q:{pl:"Które są funkcjami skóry? Zaznacz wszystkie.",de:"Welche Aufgaben hat die Haut? Tippe alle an."}, options:[S1("ochrona przed bakteriami i UV","Schutz vor Bakterien und UV",1),S1("termoregulacja (pot)","Temperaturregelung (Schweiß)",1),S1("odbieranie dotyku i bólu","Berührung und Schmerz fühlen",1),S1("trawienie białek","Eiweiße verdauen",0),S1("transport tlenu","Sauerstoff transportieren",0)], tip:{pl:"Skóra: ochrona, termoregulacja, wydalanie, czucie, witamina D.",de:"Haut: Schutz, Temperatur, Ausscheidung, Fühlen, Vitamin D."}}]},
+ { title:{pl:"Pokarm i trawienie",de:"Nahrung und Verdauung"}, cards:[2,3,4], qs:[
+  {type:"inputs", q:{pl:"Wpisz symbole 4 najważniejszych pierwiastków biogennych (CHON).",de:"Trage die Zeichen der 4 wichtigsten biogenen Elemente ein (CHON)."}, rows:[{pre:{pl:"węgiel:",de:"Kohlenstoff:"},ans:["C"],text:1},{pre:{pl:"wodór:",de:"Wasserstoff:"},ans:["H"],text:1},{pre:{pl:"tlen:",de:"Sauerstoff:"},ans:["O"],text:1},{pre:{pl:"azot:",de:"Stickstoff:"},ans:["N"],text:1}], tip:{pl:"CHON: C – węgiel, H – wodór, O – tlen, N – azot.",de:"CHON: C – Kohlenstoff, H – Wasserstoff, O – Sauerstoff, N – Stickstoff."}},
+  {type:"match", q:{pl:"Dopasuj narząd do opisu.",de:"Ordne das Organ zu."}, terms:{pl:["wątroba","żołądek","trzustka","jelito grube"],de:["Leber","Magen","Bauchspeicheldrüse","Dickdarm"]}, descs:{pl:["wchłania wodę","wytwarza żółć, największy gruczoł","worek z kwasem, trawi białka","wytwarza insulinę i sok trawienny"],de:["nimmt Wasser auf","bildet Galle, größte Drüse","Sack mit Säure, verdaut Eiweiß","bildet Insulin und Verdauungssaft"]}, answer:["B","C","D","A"], tip:{pl:"Wątroba – żółć, żołądek – białka, trzustka – insulina, jelito grube – woda.",de:"Leber – Galle, Magen – Eiweiß, Bauchspeicheldrüse – Insulin, Dickdarm – Wasser."}},
+  {type:"order", q:{pl:"Ułóż drogę pokarmu.",de:"Ordne den Weg der Nahrung."}, items:{pl:["jama ustna","przełyk","żołądek","jelito cienkie","jelito grube"],de:["Mund","Speiseröhre","Magen","Dünndarm","Dickdarm"]}, tip:{pl:"Usta → przełyk → żołądek → jelito cienkie → jelito grube.",de:"Mund → Speiseröhre → Magen → Dünndarm → Dickdarm."}},
+  {type:"single", q:{pl:"Gdzie zaczyna się trawienie skrobi (węglowodanów)?",de:"Wo beginnt die Verdauung von Stärke (Kohlenhydraten)?"}, options:[S1("w jamie ustnej","im Mund",1),S1("w żołądku","im Magen",0),S1("w jelicie grubym","im Dickdarm",0)], tip:{pl:"Ślina zawiera amylazę – trawienie skrobi zaczyna się w buzi.",de:"Speichel enthält Amylase – die Stärkeverdauung beginnt im Mund."}},
+  {type:"match", q:{pl:"Dopasuj enzym do tego, co trawi.",de:"Ordne das Enzym zu."}, terms:{pl:["amylaza","pepsyna","lipaza"],de:["Amylase","Pepsin","Lipase"]}, descs:{pl:["tłuszcze","węglowodany (skrobia)","białka"],de:["Fette","Kohlenhydrate (Stärke)","Eiweiße"]}, answer:["B","C","A"], tip:{pl:"Amylaza – skrobia, pepsyna – białka, lipaza – tłuszcze.",de:"Amylase – Stärke, Pepsin – Eiweiß, Lipase – Fett."}}]},
+ { title:{pl:"Krew",de:"Blut"}, cards:[5,6], qs:[
+  {type:"match", q:{pl:"Dopasuj element krwi do funkcji.",de:"Ordne die Blutbestandteile zu."}, terms:{pl:["czerwone krwinki","białe krwinki","płytki krwi"],de:["rote Blutkörperchen","weiße Blutkörperchen","Blutplättchen"]}, descs:{pl:["krzepnięcie krwi","obrona przed bakteriami","transport tlenu"],de:["Blutgerinnung","Abwehr von Bakterien","Sauerstofftransport"]}, answer:["C","B","A"], tip:{pl:"Czerwone – tlen, białe – obrona, płytki – krzepnięcie.",de:"Rot – Sauerstoff, weiß – Abwehr, Plättchen – Gerinnung."}},
+  {type:"single", q:{pl:"Czerwony barwnik w krwinkach, który wiąże tlen, to…",de:"Der rote Farbstoff in den Blutkörperchen, der Sauerstoff bindet, heißt …"}, options:[S1("hemoglobina","Hämoglobin",1),S1("insulina","Insulin",0),S1("pepsyna","Pepsin",0)], tip:{pl:"Hemoglobina – dzięki niej krew jest czerwona.",de:"Hämoglobin – dadurch ist Blut rot."}},
+  {type:"multi", q:{pl:"Jakie są grupy krwi w układzie AB0? Zaznacz wszystkie.",de:"Welche Blutgruppen gibt es im AB0-System? Tippe alle an."}, options:[S1("A","A",1),S1("B","B",1),S1("AB","AB",1),S1("0","0",1),S1("C","C",0),S1("Rh","Rh",0)], tip:{pl:"A, B, AB, 0. Rh to osobny czynnik (+ lub −).",de:"A, B, AB, 0. Rh ist ein extra Faktor (+ oder −)."}},
+  {type:"single", q:{pl:"Uniwersalny dawca to grupa…",de:"Universalspender ist die Blutgruppe …"}, options:[S1("0","0",1),S1("AB","AB",0),S1("A","A",0),S1("B","B",0)], tip:{pl:"0 = zero przeszkód – pasuje wszystkim. AB = uniwersalny biorca.",de:"0 = null Hindernisse – passt zu allen. AB = Universalempfänger."}},
+  {type:"tf", q:{pl:"Prawda czy fałsz?",de:"Richtig oder falsch?"}, labels:PF, items:[{t:{pl:"Krwinki czerwone nie mają jądra komórkowego.",de:"Rote Blutkörperchen haben keinen Zellkern."},ok:true},{t:{pl:"Osocze to płynna część krwi.",de:"Blutplasma ist der flüssige Teil des Blutes."},ok:true},{t:{pl:"Grupa AB to uniwersalny dawca.",de:"Die Gruppe AB ist Universalspender."},ok:false}], tip:{pl:"AB to uniwersalny biorca, nie dawca.",de:"AB ist Universalempfänger, nicht Spender."}}]},
+ { title:{pl:"Oddychanie",de:"Atmung"}, cards:[7], qs:[
+  {type:"single", q:{pl:"Którego gazu jest MNIEJ w powietrzu wydychanym?",de:"Von welchem Gas ist in der ausgeatmeten Luft WENIGER?"}, options:[S1("tlenu","Sauerstoff",1),S1("dwutlenku węgla","Kohlenstoffdioxid",0),S1("azotu","Stickstoff",0)], tip:{pl:"Tlen: 21% → 17%. Organizm go zużywa.",de:"Sauerstoff: 21 % → 17 %. Der Körper verbraucht ihn."}},
+  {type:"single", q:{pl:"Którego gazu jest TYLE SAMO w powietrzu wdychanym i wydychanym?",de:"Von welchem Gas ist GLEICH VIEL in der ein- und ausgeatmeten Luft?"}, options:[S1("azotu","Stickstoff",1),S1("tlenu","Sauerstoff",0),S1("dwutlenku węgla","Kohlenstoffdioxid",0)], tip:{pl:"Azot: 78% i 78%.",de:"Stickstoff: 78 % und 78 %."}},
+  {type:"single", q:{pl:"Którego gazu jest WIĘCEJ w powietrzu wydychanym?",de:"Von welchem Gas ist in der ausgeatmeten Luft MEHR?"}, options:[S1("dwutlenku węgla","Kohlenstoffdioxid",1),S1("tlenu","Sauerstoff",0),S1("azotu","Stickstoff",0)], tip:{pl:"CO₂: 0,03% → 4%.",de:"CO₂: 0,03 % → 4 %."}},
+  {type:"order", q:{pl:"Ułóż drogę powietrza.",de:"Ordne den Weg der Luft."}, items:{pl:["nos","krtań","tchawica","oskrzela","płuca"],de:["Nase","Kehlkopf","Luftröhre","Bronchien","Lunge"]}, tip:{pl:"Nos → krtań → tchawica → oskrzela → płuca.",de:"Nase → Kehlkopf → Luftröhre → Bronchien → Lunge."}}]},
+ { title:{pl:"Układ nerwowy i oko",de:"Nerven und Auge"}, cards:[8,9], qs:[
+  {type:"match", q:{pl:"Dopasuj część neuronu do opisu.",de:"Ordne die Teile des Neurons zu."}, terms:{pl:["dendryty","akson","osłonka mielinowa","jądro komórkowe","ciało komórki"],de:["Dendriten","Axon","Myelinscheide","Zellkern","Zellkörper"]}, descs:{pl:["„kiełbaski” na aksonie, przyspieszają impuls","krótkie, liczne gałązki – odbierają sygnał","jedna długa wypustka – wysyła sygnał","środek neuronu","kropka w środku ciała komórki"],de:["„Würstchen“ auf dem Axon, machen den Impuls schneller","viele kurze Ästchen – empfangen Signale","ein langer Fortsatz – sendet das Signal","die Mitte des Neurons","Punkt in der Mitte des Zellkörpers"]}, answer:["B","C","A","E","D"], tip:{pl:"Dendryty – krótkie; akson – długi; mielina – koraliki; jądro – kropka; ciało – środek.",de:"Dendriten – kurz; Axon – lang; Myelin – Perlen; Kern – Punkt; Zellkörper – Mitte."}},
+  {type:"match", q:{pl:"Oko: dopasuj część do funkcji.",de:"Auge: Ordne die Teile zu."}, terms:{pl:["tęczówka","źrenica","rogówka","siatkówka"],de:["Iris (Regenbogenhaut)","Pupille","Hornhaut","Netzhaut"]}, descs:{pl:["odbiera światło – powstaje obraz","nadaje kolor oka","przezroczysta, chroni oko z przodu","rozszerza się i zwęża – reguluje ilość światła"],de:["empfängt Licht – das Bild entsteht","gibt die Augenfarbe","durchsichtig, schützt das Auge vorn","wird weit und eng – regelt die Lichtmenge"]}, answer:["B","D","C","A"], tip:{pl:"Tęczówka – kolor, źrenica – światło, rogówka – ochrona, siatkówka – obraz.",de:"Iris – Farbe, Pupille – Licht, Hornhaut – Schutz, Netzhaut – Bild."}},
+  {type:"single", q:{pl:"W ciemnym pokoju źrenica…",de:"In einem dunklen Zimmer wird die Pupille …"}, options:[S1("rozszerza się","weit",1),S1("zwęża się","eng",0),S1("znika","unsichtbar",0)], tip:{pl:"W ciemności potrzeba więcej światła – źrenica się rozszerza.",de:"Im Dunkeln braucht man mehr Licht – die Pupille wird weit."}},
+  {type:"single", q:{pl:"Która część oka przesyła obraz do mózgu?",de:"Welcher Teil leitet das Bild zum Gehirn?"}, options:[S1("nerw wzrokowy","Sehnerv",1),S1("soczewka","Linse",0),S1("tęczówka","Iris",0)], tip:{pl:"Nerw wzrokowy – „kabel” do mózgu.",de:"Sehnerv – das „Kabel“ zum Gehirn."}}]},
+ { title:{pl:"Hormony, używki, rozmnażanie",de:"Hormone, Suchtmittel, Fortpflanzung"}, cards:[10,11,12], qs:[
+  {type:"match", q:{pl:"Dopasuj hormon do działania.",de:"Ordne das Hormon der Wirkung zu."}, terms:{pl:["insulina","adrenalina","tyroksyna"],de:["Insulin","Adrenalin","Thyroxin"]}, descs:{pl:["reguluje przemianę materii (metabolizm)","obniża poziom cukru we krwi","przygotowuje organizm na stres"],de:["regelt den Stoffwechsel","senkt den Blutzucker","macht den Körper bereit für Stress"]}, answer:["B","C","A"], tip:{pl:"Insulina – cukier, adrenalina – stres, tyroksyna – metabolizm.",de:"Insulin – Zucker, Adrenalin – Stress, Thyroxin – Stoffwechsel."}},
+  {type:"single", q:{pl:"Który gruczoł wytwarza insulinę?",de:"Welche Drüse bildet Insulin?"}, options:[S1("trzustka","Bauchspeicheldrüse",1),S1("tarczyca","Schilddrüse",0),S1("wątroba","Leber",0)], tip:{pl:"Insulina – trzustka. Tyroksyna – tarczyca.",de:"Insulin – Bauchspeicheldrüse. Thyroxin – Schilddrüse."}},
+  {type:"multi", q:{pl:"Które to substancje psychoaktywne? Zaznacz wszystkie.",de:"Welche sind psychoaktive Stoffe? Tippe alle an."}, options:[S1("alkohol","Alkohol",1),S1("nikotyna","Nikotin",1),S1("kofeina","Koffein",1),S1("witamina C","Vitamin C",0),S1("woda","Wasser",0)], tip:{pl:"Alkohol, nikotyna, kofeina, narkotyki, dopalacze.",de:"Alkohol, Nikotin, Koffein, Drogen, Legal Highs."}},
+  {type:"order", q:{pl:"Żeński układ rozrodczy: ułóż narządy od jajnika w dół.",de:"Weibliche Organe: Ordne vom Eierstock nach unten."}, items:{pl:["jajnik","jajowód","macica","szyjka macicy","pochwa"],de:["Eierstock","Eileiter","Gebärmutter","Gebärmutterhals","Scheide"]}, tip:{pl:"Jajnik → jajowód → macica → szyjka macicy → pochwa.",de:"Eierstock → Eileiter → Gebärmutter → Gebärmutterhals → Scheide."}},
+  {type:"single", q:{pl:"Gdzie rozwija się dziecko w czasie ciąży?",de:"Wo wächst das Baby in der Schwangerschaft?"}, options:[S1("w macicy","in der Gebärmutter",1),S1("w jajniku","im Eierstock",0),S1("w jajowodzie","im Eileiter",0)], tip:{pl:"Macica – tu rozwija się zarodek i płód.",de:"Gebärmutter – hier wächst das Baby."}}]},
+ { title:{pl:"Metabolizm i zdrowie",de:"Stoffwechsel und Gesundheit"}, cards:[13,14], qs:[
+  {type:"single", q:{pl:"Metabolizm to…",de:"Stoffwechsel (metabolizm) ist …"}, options:[S1("ogół przemian chemicznych w organizmie","die Gesamtheit aller chemischen Vorgänge im Körper",1),S1("tylko trawienie w żołądku","nur die Verdauung im Magen",0),S1("ruch mięśni","die Bewegung der Muskeln",0)], tip:{pl:"Metabolizm = wszystkie reakcje chemiczne w organizmie.",de:"Stoffwechsel = alle chemischen Reaktionen im Körper."}},
+  {type:"multi", q:{pl:"Które to przykłady procesów metabolicznych? Zaznacz wszystkie.",de:"Welche sind Beispiele für Stoffwechselvorgänge? Tippe alle an."}, options:[S1("oddychanie komórkowe","Zellatmung",1),S1("synteza białek","Eiweißaufbau",1),S1("trawienie skrobi","Stärkeverdauung",1),S1("oglądanie telewizji","Fernsehen",0)], tip:{pl:"Rozkład (katabolizm) i budowa (anabolizm) – oba to metabolizm.",de:"Abbau und Aufbau – beides ist Stoffwechsel."}},
+  {type:"tf", q:{pl:"Wyniki Tomasza: P – prawidłowy, N – nieprawidłowy.",de:"Tomasz’ Werte: P – normal, N – nicht normal."}, labels:PN, items:[{t:{pl:"temperatura ciała 36,6 °C",de:"Körpertemperatur 36,6 °C"},ok:true},{t:{pl:"ciśnienie krwi 140/90 mm Hg",de:"Blutdruck 140/90 mm Hg"},ok:false},{t:{pl:"cukier we krwi 80 mg/dl",de:"Blutzucker 80 mg/dl"},ok:true}], tip:{pl:"36,6 °C – dobrze; 140/90 – za wysokie (norma ok. 120/80); 80 mg/dl – dobrze (70–99).",de:"36,6 °C – gut; 140/90 – zu hoch (normal ca. 120/80); 80 mg/dl – gut (70–99)."}},
+  {type:"single", q:{pl:"Które śniadanie jest najzdrowsze?",de:"Welches Frühstück ist am gesündesten?"}, options:[S1("owsianka z owocami i woda","Haferbrei mit Obst und Wasser",1),S1("pączek i cola","Krapfen und Cola",0),S1("chipsy i energetyk","Chips und Energydrink",0)], tip:{pl:"Pełne ziarno + owoce/warzywa + białko + napój bez cukru.",de:"Vollkorn + Obst/Gemüse + Eiweiß + Getränk ohne Zucker."}}]}
+];
+
+const TASKS = [
+ { pts:4, title:{pl:"Szkielet",de:"Skelett"},
+   parts:[{type:"multi", q:{pl:"Podkreśl (zaznacz) kości szkieletu osiowego.",de:"Markiere die Knochen des Achsenskeletts."}, options:[S1("czaszka","Schädel",1),S1("mostek","Brustbein",1),S1("kość ramieniowa","Oberarmknochen",0),S1("miednica","Becken",0),S1("łopatka","Schulterblatt",0),S1("żebra","Rippen",1)]},
+    {type:"match", q:{pl:"Gdzie leżą te kości?",de:"Wo liegen diese Knochen?"}, terms:{pl:["czaszka","mostek","kość ramieniowa","miednica"],de:["Schädel","Brustbein","Oberarmknochen","Becken"]}, descs:{pl:["w ramieniu","głowa","dół tułowia, łączy nogi z kręgosłupem","środek klatki piersiowej z przodu"],de:["im Oberarm","Kopf","unten am Rumpf, verbindet Beine und Wirbelsäule","Mitte des Brustkorbs vorn"]}, answer:["B","D","A","C"]}],
+   explain:{pl:`<p>Szkielet osiowy: <b>czaszka, mostek, żebra</b> (i kręgosłup). Kość ramieniowa, miednica i łopatka należą do szkieletu kończyn i obręczy.</p>`,de:`<p>Achsenskelett: <b>Schädel, Brustbein, Rippen</b> (und Wirbelsäule). Oberarmknochen, Becken und Schulterblatt gehören zu den Gliedmaßen und Gürteln.</p>`}},
+ { pts:5, title:{pl:"Skóra",de:"Haut"},
+   parts:[{type:"match", q:{pl:"Podaj nazwy warstw skóry A–C (A – na górze).",de:"Benenne die Hautschichten A–C (A – oben)."}, terms:{pl:["A","B","C"],de:["A","B","C"]}, descs:{pl:["skóra właściwa","tkanka podskórna","naskórek"],de:["Lederhaut","Unterhaut","Oberhaut"]}, answer:["C","A","B"]},
+    {type:"multi", q:{pl:"Zaznacz trzy funkcje skóry.",de:"Markiere drei Aufgaben der Haut."}, options:[S1("ochrona organizmu","Schutz des Körpers",1),S1("termoregulacja","Temperaturregelung",1),S1("wydalanie potu","Ausscheidung von Schweiß",1),S1("wytwarzanie żółci","Galle bilden",0),S1("krzepnięcie krwi","Blutgerinnung",0)]}],
+   explain:{pl:`<p>A – <b>naskórek</b>, B – <b>skóra właściwa</b>, C – <b>tkanka podskórna</b>. Funkcje: ochrona, termoregulacja, wydalanie (też czucie, witamina D).</p>`,de:`<p>A – <b>Oberhaut</b>, B – <b>Lederhaut</b>, C – <b>Unterhaut</b>. Aufgaben: Schutz, Temperaturregelung, Ausscheidung (auch Fühlen, Vitamin D).</p>`}},
+ { pts:4, title:{pl:"Układ pokarmowy",de:"Verdauungssystem"},
+   parts:[{type:"match", q:{pl:"Podpisz organy z rysunku.",de:"Benenne die Organe vom Bild."}, terms:{pl:["duży, brązowy narząd z prawej strony pod żebrami","różowy worek","żółty, podłużny gruczoł","długie, poskręcane rury"],de:["großes braunes Organ rechts unter den Rippen","rosa Sack","gelbe, längliche Drüse","lange, gewundene Schläuche"]}, descs:{pl:["trzustka","jelita","wątroba","żołądek"],de:["Bauchspeicheldrüse","Darm","Leber","Magen"]}, answer:["C","D","A","B"]}],
+   explain:{pl:`<p><b>Wątroba</b> (brązowa), <b>żołądek</b> (różowy worek), <b>trzustka</b> (żółta), <b>jelita</b> (cienkie i grube).</p>`,de:`<p><b>Leber</b> (braun), <b>Magen</b> (rosa Sack), <b>Bauchspeicheldrüse</b> (gelb), <b>Darm</b> (Dünn- und Dickdarm).</p>`}},
+ { pts:5, title:{pl:"Pierwiastki i trawienie",de:"Elemente und Verdauung"},
+   parts:[{type:"multi", q:{pl:"Zaznacz najważniejsze pierwiastki biogenne.",de:"Markiere die wichtigsten biogenen Elemente."}, options:[S1("węgiel (C)","Kohlenstoff (C)",1),S1("wodór (H)","Wasserstoff (H)",1),S1("tlen (O)","Sauerstoff (O)",1),S1("złoto (Au)","Gold (Au)",0),S1("żelazo (Fe)","Eisen (Fe)",0)]},
+    {type:"match", q:{pl:"Uzupełnij zdania o trawieniu.",de:"Ergänze die Sätze zur Verdauung."}, terms:{pl:["Skrobia jest trawiona w…","…za pomocą enzymu…","Białka są trawione w…","…za pomocą enzymu…"],de:["Stärke wird verdaut im …","… durch das Enzym …","Eiweiß wird verdaut im …","… durch das Enzym …"]}, descs:{pl:["żołądku","pepsyny","jamie ustnej","amylazy"],de:["Magen","Pepsin","Mund","Amylase"]}, answer:["C","D","A","B"]}],
+   explain:{pl:`<p>CHON: węgiel, wodór, tlen (i azot). Skrobia – <b>jama ustna</b>, <b>amylaza</b>. Białka – <b>żołądek</b>, <b>pepsyna</b>.</p>`,de:`<p>CHON: Kohlenstoff, Wasserstoff, Sauerstoff (und Stickstoff). Stärke – <b>Mund</b>, <b>Amylase</b>. Eiweiß – <b>Magen</b>, <b>Pepsin</b>.</p>`}},
+ { pts:5, title:{pl:"Krew",de:"Blut"},
+   parts:[{type:"match", q:{pl:"Elementy morfotyczne krwi i ich funkcje.",de:"Blutzellen und ihre Aufgaben."}, terms:{pl:["erytrocyty","leukocyty","trombocyty"],de:["Erythrozyten (rote)","Leukozyten (weiße)","Thrombozyten (Plättchen)"]}, descs:{pl:["obrona organizmu","krzepnięcie krwi","transport tlenu"],de:["Abwehr","Blutgerinnung","Sauerstofftransport"]}, answer:["C","A","B"]},
+    {type:"multi", q:{pl:"Zaznacz wszystkie grupy krwi układu AB0.",de:"Markiere alle Blutgruppen im AB0-System."}, options:[S1("A","A",1),S1("B","B",1),S1("AB","AB",1),S1("0","0",1),S1("BA","BA",0)]},
+    {type:"single", q:{pl:"Uniwersalny dawca – krew można przetoczyć każdemu:",de:"Universalspender – dieses Blut kann jeder bekommen:"}, options:[S1("A","A",0),S1("B","B",0),S1("AB","AB",0),S1("0","0",1)]}],
+   explain:{pl:`<p>Erytrocyty – tlen (hemoglobina), leukocyty – obrona, trombocyty – krzepnięcie. Grupy: <b>A, B, AB, 0</b> (+ Rh). Uniwersalny dawca: <b>0</b>.</p>`,de:`<p>Erythrozyten – Sauerstoff (Hämoglobin), Leukozyten – Abwehr, Thrombozyten – Gerinnung. Gruppen: <b>A, B, AB, 0</b> (+ Rh). Universalspender: <b>0</b>.</p>`}},
+ { pts:2, title:{pl:"Powietrze",de:"Luft"},
+   parts:[{type:"single", q:{pl:"Którego gazu jest mniej w powietrzu wydychanym?",de:"Welches Gas ist in der ausgeatmeten Luft weniger?"}, options:[S1("tlenu","Sauerstoff",1),S1("azotu","Stickstoff",0),S1("dwutlenku węgla","Kohlenstoffdioxid",0)]},
+    {type:"single", q:{pl:"Którego gazu jest tyle samo?",de:"Welches Gas ist gleich viel?"}, options:[S1("tlenu","Sauerstoff",0),S1("azotu","Stickstoff",1),S1("dwutlenku węgla","Kohlenstoffdioxid",0)]}],
+   explain:{pl:`<p>Tlen: 21% → 17% (<b>mniej</b>). Azot: 78% → 78% (<b>tyle samo</b>). CO₂: 0,03% → 4% (więcej).</p>`,de:`<p>Sauerstoff: 21 % → 17 % (<b>weniger</b>). Stickstoff: 78 % → 78 % (<b>gleich</b>). CO₂: 0,03 % → 4 % (mehr).</p>`}},
+ { pts:5, title:{pl:"Neuron",de:"Neuron"},
+   parts:[{type:"match", q:{pl:"Podpisz elementy neuronu.",de:"Benenne die Teile des Neurons."}, terms:{pl:["krótkie, rozgałęzione wypustki wokół ciała","kropka w środku","środkowa, gruba część","długa wypustka","„koraliki” na długiej wypustce"],de:["kurze, verzweigte Fortsätze rundherum","Punkt in der Mitte","dicker Mittelteil","langer Fortsatz","„Perlen“ auf dem langen Fortsatz"]}, descs:{pl:["akson","ciało komórki","osłonka mielinowa","dendryty","jądro komórkowe"],de:["Axon","Zellkörper","Myelinscheide","Dendriten","Zellkern"]}, answer:["D","E","B","A","C"]}],
+   explain:{pl:`<p>Dendryty – krótkie gałązki; jądro – kropka; ciało komórki – środek; akson – długa wypustka; osłonka mielinowa – na aksonie.</p>`,de:`<p>Dendriten – kurze Äste; Zellkern – Punkt; Zellkörper – Mitte; Axon – langer Fortsatz; Myelinscheide – auf dem Axon.</p>`}},
+ { pts:3, title:{pl:"Oko",de:"Auge"},
+   parts:[{type:"match", q:{pl:"Jak nazywa się część oka, która…",de:"Wie heißt der Teil des Auges, der …"}, terms:{pl:["odpowiada za kolor oka","chroni oko (z przodu)","rozszerza się i zwęża – ilość światła"],de:["die Augenfarbe gibt","das Auge vorn schützt","weit und eng wird – Lichtmenge"]}, descs:{pl:["źrenica","soczewka","tęczówka","rogówka"],de:["Pupille","Linse","Iris","Hornhaut"]}, answer:["C","D","A"]}],
+   explain:{pl:`<p>Kolor – <b>tęczówka</b>; chroni – <b>rogówka</b> (także twardówka); ilość światła – <b>źrenica</b>.</p>`,de:`<p>Farbe – <b>Iris</b> (tęczówka); Schutz – <b>Hornhaut</b> (rogówka, auch die Lederhaut); Lichtmenge – <b>Pupille</b> (źrenica).</p>`}},
+ { pts:4, title:{pl:"Hormony i używki",de:"Hormone und Suchtmittel"},
+   parts:[{type:"match", q:{pl:"Uzupełnij tabelę: hormon – działanie.",de:"Ergänze: Hormon – Wirkung."}, terms:{pl:["insulina","adrenalina","tyroksyna"],de:["Insulin","Adrenalin","Thyroxin"]}, descs:{pl:["zachowanie organizmu w stresie","reguluje metabolizm","obniża poziom cukru we krwi"],de:["Verhalten bei Stress","regelt den Stoffwechsel","senkt den Blutzucker"]}, answer:["C","A","B"]},
+    {type:"multi", q:{pl:"Zaznacz substancje psychoaktywne.",de:"Markiere die psychoaktiven Stoffe."}, options:[S1("nikotyna","Nikotin",1),S1("alkohol","Alkohol",1),S1("kofeina","Koffein",1),S1("wapń","Kalzium",0),S1("białko","Eiweiß",0)]}],
+   explain:{pl:`<p>Insulina – cukier ↓; <b>adrenalina</b> – stres; tyroksyna – metabolizm. Używki: alkohol, nikotyna, kofeina (też narkotyki, dopalacze).</p>`,de:`<p>Insulin – Zucker ↓; <b>Adrenalin</b> – Stress; Thyroxin – Stoffwechsel. Psychoaktiv: Alkohol, Nikotin, Koffein (auch Drogen, Legal Highs).</p>`}},
+ { pts:3, title:{pl:"Rozmnażanie, metabolizm, zdrowie",de:"Fortpflanzung, Stoffwechsel, Gesundheit"},
+   parts:[{type:"order", q:{pl:"Ułóż narządy żeńskie od jajnika w dół.",de:"Ordne die weiblichen Organe vom Eierstock nach unten."}, items:{pl:["jajnik","jajowód","macica","szyjka macicy","pochwa"],de:["Eierstock","Eileiter","Gebärmutter","Gebärmutterhals","Scheide"]}},
+    {type:"single", q:{pl:"Metabolizm to:",de:"Stoffwechsel ist:"}, options:[S1("ogół przemian chemicznych w organizmie","alle chemischen Vorgänge im Körper",1),S1("praca serca","die Arbeit des Herzens",0),S1("wzrost kości","das Knochenwachstum",0)]},
+    {type:"tf", q:{pl:"Wyniki Tomasza: P lub N.",de:"Tomasz’ Werte: P oder N."}, labels:PN, items:[{t:{pl:"temperatura 36,6 °C",de:"Temperatur 36,6 °C"},ok:true},{t:{pl:"ciśnienie 140/90 mm Hg",de:"Blutdruck 140/90 mm Hg"},ok:false},{t:{pl:"cukier 80 mg/dl",de:"Blutzucker 80 mg/dl"},ok:true}]}],
+   explain:{pl:`<p>Jajnik → jajowód → macica → szyjka macicy → pochwa. Metabolizm = <b>ogół przemian chemicznych</b> (np. oddychanie komórkowe, synteza białek). Tomasz: 36,6 °C – P, 140/90 – <b>N</b>, 80 mg/dl – P.</p><p class="note">Zdrowe śniadanie, np.: owsianka z owocami albo kanapka z pełnoziarnistego chleba z serem i warzywami, woda lub herbata bez cukru.</p>`,de:`<p>Eierstock → Eileiter → Gebärmutter → Gebärmutterhals → Scheide. Stoffwechsel = <b>alle chemischen Vorgänge</b> (z. B. Zellatmung, Eiweißaufbau). Tomasz: 36,6 °C – P, 140/90 – <b>N</b>, 80 mg/dl – P.</p><p class="note">Gesundes Frühstück, z. B.: Haferbrei mit Obst oder Vollkornbrot mit Käse und Gemüse, Wasser oder Tee ohne Zucker.</p>`}}
+];
+
+
+const NT = TASKS.length, TOTAL = TASKS.reduce((s,t)=>s+t.pts,0);
+const KEY = "bio07-state-v1";
+let S = null;
+function fresh(){ return { view:"home", card:0, unit:0, cur:0, ans:{}, perm:{}, qc:{}, solved:{}, submitted:false, score:{} }; }
+try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e) { S = null; }
+if (!S || typeof S !== "object" || !S.ans || !S.view) S = fresh();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const tk = (ti,pi) => "t"+ti+"_"+pi, uk = (ui,qi) => "u"+ui+"_"+qi;
+function perm(key, n){
+  if (!S.perm[key] || S.perm[key].length !== n){
+    const a = [...Array(n).keys()];
+    for (let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    S.perm[key] = a;
+  }
+  return S.perm[key];
+}
+const FOLD={"Ą":"A","Ć":"C","Ę":"E","Ł":"L","Ń":"N","Ó":"O","Ś":"S","Ź":"Z","Ż":"Z","Ä":"A","Ö":"O","Ü":"U","ß":"SS","Á":"A","É":"E","Í":"I","Ñ":"N","Ú":"U"};
+const norm = s => String(s||"").toUpperCase().replace(/[ĄĆĘŁŃÓŚŹŻÄÖÜßÁÉÍÑÚ]/g,c=>FOLD[c]||c).replace(/AE/g,"A").replace(/OE/g,"O").replace(/UE/g,"U").replace(/,/g,".").replace(/[−–]/g,"-").replace(/[\s'’_]/g,"").replace(/-(?!\d)/g,"").replace(/\.$/,"").replace(/^0+(?=\d)/,"");
+
+// ---------- scoring ----------
+function partResult(p, a){
+  if (p.type === "match"){ let g=0; p.answer.forEach((x,i)=>{ if(a && a[i]===x) g++; }); return [g,p.answer.length]; }
+  if (p.type === "inputs"){ let g=0; p.rows.forEach((r,i)=>{ const v=norm(a&&a[i]); if(L(r.ans).map(norm).includes(v)||L(r.alt||[]).map(norm).includes(v)) g++; }); return [g,p.rows.length]; }
+  if (p.type === "tf"){ let g=0; p.items.forEach((it,i)=>{ if(a && a[i]===it.ok) g++; }); return [g,p.items.length]; }
+  if (p.type === "single"){ return [a!=null && p.options[a] && p.options[a].ok ? 1:0, 1]; }
+  if (p.type === "multi"){ const sel=new Set(a||[]); const ok=p.options.every((o,i)=>!!o.ok===sel.has(i)); return [ok?1:0,1]; }
+  if (p.type === "order"){ const n=L(p.items).length; let g=0; (a||[]).forEach((x,i)=>{ if(x===i) g++; }); return [g,n]; }
+  return [0,1];
+}
+const isRight = (p,a) => { const [g,t]=partResult(p,a); return g===t; };
+function hasAnswer(p,a){
+  if (a==null) return false;
+  if (Array.isArray(a)) return a.some(x => x!=="" && x!=null);
+  return true;
+}
+function taskScore(ti){
+  const t=TASKS[ti]; let g=0,tot=0;
+  t.parts.forEach((p,pi)=>{ const [a,b]=partResult(p, S.ans[tk(ti,pi)]); g+=a/b; tot+=1; });
+  return Math.round(t.pts * g / tot * 2) / 2;
+}
+const taskAnswered = ti => TASKS[ti].parts.some((p,pi)=>hasAnswer(p, S.ans[tk(ti,pi)]));
+const totalScore = () => TASKS.reduce((s,t,i)=> s + (S.submitted ? (S.score[i]||0) : 0), 0);
+const unitSolved = ui => UNITS[ui].qs.filter((q,qi)=>S.solved[uk(ui,qi)]).length;
+const unitDone = ui => unitSolved(ui) === UNITS[ui].qs.length;
+const allUnitsDone = () => UNITS.every((u,i)=>unitDone(i));
+const exTotal = UNITS.reduce((s,u)=>s+u.qs.length,0);
+const exSolved = () => UNITS.reduce((s,u,i)=>s+unitSolved(i),0);
+const fmt = n => (Math.round(n*2)/2).toLocaleString(lang==="pl"?"pl-PL":"de-DE");
+
+// ---------- render helpers ----------
+const $ = id => document.getElementById(id);
+const go = (patch) => { Object.assign(S, patch); save(); render(); window.scrollTo({top:0}); };
+function btn(txt, cls, fn){ const b=document.createElement("button"); b.type="button"; b.className="btn "+(cls||""); b.textContent=txt; b.onclick=fn; return b; }
+function navBtn(nav, txt, cls, fn, label){ const b=document.createElement("button"); b.type="button"; b.textContent=txt; if(cls) b.className=cls; if(label) b.setAttribute("aria-label",label); b.onclick=fn; nav.appendChild(b); return b; }
+
+function renderHeader(){
+  document.documentElement.lang = lang;
+  $("title").innerHTML = `${esc(L(UI.title))}<small>${esc(L(UI.sub))}</small>`;
+  $("lang-pl").setAttribute("aria-pressed", lang==="pl"); $("lang-de").setAttribute("aria-pressed", lang==="de");
+  const sc=$("score");
+  if (S.view==="test" && S.submitted) sc.textContent = `${L(UI.testL)}: ${fmt(totalScore())} / ${TOTAL} ${L(UI.pts)}`;
+  else if (S.view==="test") sc.textContent = `${L(UI.testL)}`;
+  else sc.textContent = `${L(UI.exProg)}: ${exSolved()} / ${exTotal}`;
+  const nav=$("nav"); nav.innerHTML=""; nav.hidden = S.view==="home";
+  if (S.view==="home") return;
+  navBtn(nav, "☰ "+L(UI.menu), "res", ()=>go({view:"home"}));
+  if (S.view==="cards"){
+    CARDS.forEach((c,i)=>navBtn(nav, i+1, S.card===i?"cur":"", ()=>go({card:i}), `${L(UI.card)} ${i+1}`));
+  } else if (S.view==="unit"){
+    UNITS.forEach((u,i)=>{
+      let cls = S.unit===i ? "cur" : "";
+      if (unitDone(i)) cls+=" done-ok"; else if (unitSolved(i)>0) cls+=" done-part";
+      navBtn(nav, i+1, cls, ()=>go({unit:i}), `${L(UI.exercise)} ${i+1}`);
+    });
+  } else {
+    TASKS.forEach((t,i)=>{
+      let cls = S.cur===i ? "cur" : "";
+      if (S.submitted) cls += S.score[i]===t.pts ? " done-ok" : " done-part";
+      else if (taskAnswered(i)) cls += " answered";
+      navBtn(nav, i+1, cls, ()=>go({cur:i}), `${L(UI.task)} ${i+1}`);
+    });
+    navBtn(nav, S.submitted?L(UI.result):L(UI.submit), "res"+(S.cur===NT?" cur":""), ()=>go({cur:NT}));
+  }
+}
+
+function optBtn(html, cls, on, onClick, disabled){
+  const b=document.createElement("button"); b.type="button"; b.className="opt "+cls+(on?" on":""); b.disabled=!!disabled;
+  b.setAttribute("aria-pressed", on?"true":"false");
+  b.innerHTML = `<span class="mk">${on?"✓":""}</span><span style="min-width:0;flex:1">${html}</span>`;
+  b.onclick=onClick; return b;
+}
+
+function renderPart(key, p, box, checked){
+  let a=S.ans[key];
+  const wrap=document.createElement("div"); wrap.className="part";
+  if (p.q) wrap.insertAdjacentHTML("beforeend", `<div class="q">${esc(L(p.q))}</div>`);
+  const set = v => { S.ans[key]=v; save(); render(); };
+
+  if (p.type==="single" || p.type==="multi"){
+    const multi = p.type==="multi";
+    const holder=document.createElement("div"); holder.className="opts";
+    perm(key, p.options.length).forEach(i=>{
+      const o=p.options[i]; const on = multi ? (a||[]).includes(i) : a===i;
+      let cls = multi ? "" : "radio";
+      if (checked){ if (on && o.ok) cls+=" is-ok"; else if (on && !o.ok) cls+=" is-bad"; else if (!on && o.ok) cls+=" miss"; }
+      holder.appendChild(optBtn(esc(L(o.t)), cls, on, ()=>{
+        if (multi){ const s=new Set(a||[]); s.has(i)?s.delete(i):s.add(i); set([...s]); } else set(i);
+      }, checked));
+    });
+    wrap.appendChild(holder);
+  }
+  else if (p.type==="tf"){
+    const holder=document.createElement("div"); holder.className="tfl";
+    p.items.forEach((it,i)=>{
+      const row=document.createElement("div"); row.className="tfrow";
+      const cur = a ? a[i] : undefined;
+      if (checked) row.classList.add(cur===it.ok ? "is-ok" : "is-bad");
+      row.insertAdjacentHTML("beforeend", `<span class="tft">${esc(L(it.t))}</span>`);
+      const bs=document.createElement("div"); bs.className="tfb";
+      [true,false].forEach((v,j)=>{
+        const b=document.createElement("button"); b.type="button"; b.textContent=L(p.labels||PF)[j];
+        b.className = cur===v ? "on" : ""; b.disabled=checked; b.setAttribute("aria-pressed", cur===v?"true":"false");
+        b.onclick=()=>{ const nv=(a||Array(p.items.length).fill(null)).slice(); nv[i]=v; set(nv); };
+        bs.appendChild(b);
+      });
+      row.appendChild(bs);
+      if (checked && cur!==it.ok) row.insertAdjacentHTML("beforeend", `<span class="fix">→ ${esc(L(p.labels||PF)[it.ok?0:1])}</span>`);
+      holder.appendChild(row);
+    });
+    wrap.appendChild(holder);
+  }
+  else if (p.type==="match"){
+    const terms=L(p.terms), descs=L(p.descs), n=terms.length;
+    wrap.insertAdjacentHTML("beforeend", `<div class="match"><ol>${terms.map((t,i)=>`<li><b>${i+1})</b><span>${esc(t)}</span></li>`).join("")}</ol><ul>${descs.map((d,i)=>`<li><b>${LET[i]}.</b><span>${esc(d)}</span></li>`).join("")}</ul></div>`);
+    const g=document.createElement("div"); g.className="mgrid"; g.style.setProperty("--n", n);
+    for (let i=0;i<n;i++){
+      const c=document.createElement("div"); c.innerHTML=`<span>${i+1}</span>`;
+      const sel=document.createElement("select"); sel.id=`${key}_m${i}`; sel.setAttribute("aria-label", `${i+1}`); sel.disabled=checked;
+      sel.innerHTML = `<option value="">–</option>` + LET.slice(0,descs.length).split("").map(x=>`<option${a&&a[i]===x?" selected":""}>${x}</option>`).join("");
+      if (checked) sel.className = (a&&a[i]===p.answer[i]) ? "is-ok" : "is-bad";
+      sel.onchange=()=>{ const v=(a||Array(n).fill("")).slice(); v[i]=sel.value; S.ans[key]=v; a=v; save(); renderHeader(); };
+      c.appendChild(sel); g.appendChild(c);
+    }
+    wrap.appendChild(g);
+    if (checked && !isRight(p,a)) wrap.insertAdjacentHTML("beforeend", `<div class="fix">${L(UI.correctIs)} ${p.answer.map((x,i)=>`${i+1}–${x}`).join(", ")}</div>`);
+  }
+  else if (p.type==="inputs"){
+    const g=document.createElement("div"); g.className="opts";
+    p.rows.forEach((r,i)=>{
+      const row=document.createElement("div"); row.className="inrow";
+      if (r.pre) row.insertAdjacentHTML("beforeend", `<span>${esc(L(r.pre))}</span>`);
+      const inp=document.createElement("input"); inp.id=`${key}_i${i}`; inp.inputMode=r.text?"text":"decimal"; if(r.text) inp.autocapitalize="none"; inp.autocomplete="off"; inp.spellcheck=false;
+      inp.value=(a&&a[i])||""; inp.disabled=checked; inp.placeholder="…";
+      inp.oninput=()=>{ const v=(a||Array(p.rows.length).fill("")).slice(); v[i]=inp.value; S.ans[key]=v; a=v; save(); };
+      inp.onblur=()=>renderHeader();
+      row.appendChild(inp); if (r.post) row.insertAdjacentHTML("beforeend", `<span>${esc(L(r.post))}</span>`);
+      if (checked){
+        const v=norm(a&&a[i]); const main=L(r.ans).map(norm).includes(v); const alt=L(r.alt||[]).map(norm).includes(v);
+        inp.className = (main||alt) ? "is-ok" : "is-bad";
+        if (alt) row.insertAdjacentHTML("beforeend", `<span class="fix">✓ (${L(UI.also)} ${L(r.show)||L(r.ans)[0]})</span>`);
+        else if (!main) row.insertAdjacentHTML("beforeend", `<span class="fix">→ ${L(r.show)||L(r.ans)[0]}</span>`);
+      }
+      g.appendChild(row);
+    });
+    wrap.appendChild(g);
+  }
+  else if (p.type==="order"){
+    const items=L(p.items); const seq=a||[]; const pm=perm(key, items.length);
+    wrap.insertAdjacentHTML("beforeend", `<div class="section-label">${esc(L(UI.yourOrder))}</div>`);
+    const list=document.createElement("div"); list.className="order-list";
+    if (!seq.length) list.innerHTML=`<div class="empty">${esc(L(UI.none))}</div>`;
+    seq.forEach((x,pos)=>{
+      let cls=""; if (checked) cls = x===pos ? "is-ok" : "is-bad";
+      const b=optBtn(esc(items[x]), cls, false, ()=>{ set(seq.filter((_,j)=>j!==pos)); }, checked);
+      b.querySelector(".mk").textContent=pos+1; list.appendChild(b);
+    });
+    wrap.appendChild(list);
+    if (!checked){
+      const rest=pm.filter(x=>!seq.includes(x));
+      if (rest.length){
+        wrap.insertAdjacentHTML("beforeend", `<div class="section-label">${esc(L(UI.tapOrder))}</div>`);
+        const pool=document.createElement("div"); pool.className="order-pool";
+        rest.forEach(x=>{ const b=optBtn(esc(items[x]), "", false, ()=>set([...seq,x])); b.querySelector(".mk").textContent="+"; pool.appendChild(b); });
+        wrap.appendChild(pool);
+      }
+      if (seq.length){ const c=btn(L(UI.clear),"",()=>set([])); c.style.alignSelf="flex-start"; wrap.appendChild(c); }
+    } else if (!isRight(p,a)) {
+      wrap.insertAdjacentHTML("beforeend", `<div class="fix">${L(UI.correctIs)} ${items.map((t,i)=>`${i+1}. ${esc(t)}`).join(" · ")}</div>`);
+    }
+  }
+  box.appendChild(wrap);
+}
+
+// ---------- views ----------
+const cardHTML = i => `<div class="lcard">${L(CARDS[i].b)}</div>`;
+
+function renderHome(){
+  const box=document.createElement("div"); box.style.cssText="display:flex;flex-direction:column;gap:16px";
+  const c0=document.createElement("section"); c0.className="card";
+  c0.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.step0))}</h2><div class="pts">${CARDS.length}</div></div><p style="margin:0;color:var(--muted)">${esc(L(UI.step0t))}</p>`);
+  const cl=document.createElement("div"); cl.className="cardlist";
+  CARDS.forEach((c,i)=>{ const b=document.createElement("button"); b.type="button"; b.className="chipc"; b.innerHTML=`<b>${i+1}</b> ${esc(L(c.t))}`; b.onclick=()=>go({view:"cards",card:i}); cl.appendChild(b); });
+  c0.appendChild(cl);
+  const a0=document.createElement("div"); a0.className="actions"; a0.appendChild(btn(L(UI.readCards),"primary",()=>go({view:"cards",card:0}))); c0.appendChild(a0);
+  box.appendChild(c0);
+
+  const c1=document.createElement("section"); c1.className="card";
+  c1.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.step1))}</h2><div class="pts">${exSolved()} / ${exTotal}</div></div><p style="margin:0;color:var(--muted)">${esc(L(UI.step1t))}</p>`);
+  const grid=document.createElement("div"); grid.className="units";
+  UNITS.forEach((u,i)=>{
+    const s=unitSolved(i), n=u.qs.length;
+    const b=document.createElement("button"); b.type="button"; b.className="unit"+(s===n?" done":"");
+    b.innerHTML=`<span class="un">${s===n?"✓":i+1}</span><span class="ut">${esc(L(u.title))}</span><span class="up"><i style="width:${Math.round(s/n*100)}%"></i></span><span class="uc">${s} / ${n}</span>`;
+    b.onclick=()=>go({view:"unit", unit:i});
+    grid.appendChild(b);
+  });
+  c1.appendChild(grid); box.appendChild(c1);
+
+  const c2=document.createElement("section"); c2.className="card testcard";
+  const done=allUnitsDone();
+  c2.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.step2))}</h2><div class="pts">${S.submitted?`${fmt(totalScore())} / ${TOTAL} ${L(UI.pts)}`:`${TOTAL} ${L(UI.pts)}`}</div></div><p style="margin:0;color:var(--muted)">${esc(L(UI.step2t))}</p><p class="note" style="margin:0">${esc(done?L(UI.ready):L(UI.testHint))}</p>`);
+  const act=document.createElement("div"); act.className="actions";
+  const started = TASKS.some((t,i)=>taskAnswered(i));
+  act.appendChild(btn(S.submitted?L(UI.showRes):(started?L(UI.contTest):L(UI.startTest)), done||started||S.submitted?"primary":"", ()=>go({view:"test", cur:S.submitted?NT:(started?S.cur:0)})));
+  c2.appendChild(act); box.appendChild(c2);
+
+  const reset=btn(L(UI.resetAll),"",null); reset.style.alignSelf="flex-start";
+  let armed=false; reset.onclick=()=>{ if(!armed){ armed=true; reset.textContent=L(UI.sure); reset.classList.add("primary"); return; } S=fresh(); save(); render(); };
+  box.appendChild(reset);
+  return box;
+}
+
+function renderCard(ci){
+  const card=document.createElement("section"); card.className="card";
+  card.insertAdjacentHTML("beforeend", `<div class="thead"><h2><span>${L(UI.card)} ${ci+1}.</span>${esc(L(CARDS[ci].t))}</h2><div class="pts">${ci+1} / ${CARDS.length}</div></div>${cardHTML(ci)}`);
+  const act=document.createElement("div"); act.className="actions";
+  if (ci>0) act.appendChild(btn(L(UI.prev),"",()=>go({card:ci-1})));
+  if (ci<CARDS.length-1) act.appendChild(btn(L(UI.next),"primary",()=>go({card:ci+1})));
+  else act.appendChild(btn(L(UI.toExercises),"primary",()=>go({view:"unit",unit:0})));
+  card.appendChild(act);
+  return card;
+}
+
+function renderUnit(ui){
+  const u=UNITS[ui];
+  const card=document.createElement("section"); card.className="card";
+  card.insertAdjacentHTML("beforeend", `<div class="thead"><h2><span>${L(UI.exercise)} ${ui+1}.</span>${esc(L(u.title))}</h2><div class="pts">${unitSolved(ui)} / ${u.qs.length}</div></div>`);
+  if (u.cards && u.cards.length){
+    card.insertAdjacentHTML("beforeend", `<details class="cards"><summary>📖 ${esc(L(UI.cardsHere))}</summary>${u.cards.map(i=>`<h3>${esc(L(CARDS[i].t))}</h3>${cardHTML(i)}`).join("")}</details>`);
+  }
+  u.qs.forEach((q,qi)=>{
+    const key=uk(ui,qi), checked=!!S.qc[key];
+    const qb=document.createElement("div"); qb.className="qbox"+(checked?(isRight(q,S.ans[key])?" ok":" bad"):"");
+    qb.insertAdjacentHTML("beforeend", `<div class="qn">${qi+1}</div>`);
+    const inner=document.createElement("div"); inner.className="qin";
+    renderPart(key, q, inner, checked);
+    if (checked){
+      const right=isRight(q,S.ans[key]);
+      inner.insertAdjacentHTML("beforeend", `<div class="verdict ${right?"ok":"bad"}">${right?"✓ "+esc(L(UI.good)):"✗ "+esc(L(UI.notYet))}</div><p class="tip"><b>${esc(L(UI.tipL))}</b> ${esc(L(q.tip))}</p>`);
+      if (!right){ const r=btn(L(UI.tryAgain),"",()=>{ delete S.qc[key]; delete S.ans[key]; delete S.perm[key]; save(); render(); }); r.style.alignSelf="flex-start"; inner.appendChild(r); }
+    } else {
+      const c=btn(L(UI.check),"primary",()=>{ S.qc[key]=true; if (isRight(q,S.ans[key])) S.solved[key]=true; save(); render(); });
+      c.style.alignSelf="flex-start"; inner.appendChild(c);
+    }
+    qb.appendChild(inner); card.appendChild(qb);
+  });
+  if (unitDone(ui)) card.insertAdjacentHTML("beforeend", `<div class="verdict ok">✓ ${esc(L(UI.unitDone))}</div>`);
+  const act=document.createElement("div"); act.className="actions";
+  if (ui>0) act.appendChild(btn(L(UI.prev),"",()=>go({unit:ui-1})));
+  if (ui<UNITS.length-1) act.appendChild(btn(L(UI.nextUnit), unitDone(ui)?"primary":"", ()=>go({unit:ui+1})));
+  else act.appendChild(btn(L(UI.toTest), "primary", ()=>go({view:"home"})));
+  card.appendChild(act);
+  return card;
+}
+
+function renderTask(ti){
+  const t=TASKS[ti], checked=S.submitted;
+  const card=document.createElement("section"); card.className="card";
+  card.insertAdjacentHTML("beforeend", `<div class="thead"><h2><span>${ti+1}.</span>${esc(L(t.title))}</h2><div class="pts">${checked?fmt(S.score[ti]):"……"} / ${t.pts} ${L(UI.pts)}</div></div>`);
+  t.parts.forEach((p,pi)=>renderPart(tk(ti,pi),p,card,checked));
+  if (checked){
+    const sc=S.score[ti]; const cls = sc===t.pts ? "ok" : sc>0 ? "part" : "bad";
+    card.insertAdjacentHTML("beforeend", `<div class="verdict ${cls}">${cls==="ok"?"✓":cls==="part"?"◐":"✗"} ${esc(L(UI[cls]))} · ${fmt(sc)} / ${t.pts} ${L(UI.pts)}</div>`);
+    card.insertAdjacentHTML("beforeend", `<div class="explain"><h3>${esc(L(UI.explain))}</h3>${L(t.explain)}</div>`);
+  }
+  const act=document.createElement("div"); act.className="actions";
+  if (ti>0) act.appendChild(btn(L(UI.prev),"",()=>go({cur:ti-1})));
+  act.appendChild(btn(ti<NT-1?L(UI.next):(checked?L(UI.result):L(UI.finish)), "primary", ()=>go({cur:ti+1})));
+  card.appendChild(act);
+  return card;
+}
+
+function renderTestEnd(){
+  const card=document.createElement("section"); card.className="card";
+  if (!S.submitted){
+    card.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.submitTitle))}</h2></div><p style="margin:0">${esc(L(UI.submitText))}</p>`);
+    let rows=""; TASKS.forEach((t,i)=>{ const a=taskAnswered(i); rows+=`<tr><td>${i+1}. ${esc(L(t.title))}</td><td style="color:${a?"var(--ok)":"var(--bad)"};font-family:var(--f-body)">${a?"✓ "+esc(L(UI.answered)):"○ "+esc(L(UI.open))}</td></tr>`; });
+    card.insertAdjacentHTML("beforeend", `<table class="restable">${rows}</table>`);
+    const act=document.createElement("div"); act.className="actions";
+    act.appendChild(btn(L(UI.prev),"",()=>go({cur:NT-1})));
+    const sb=btn(L(UI.submit),"primary",null); let armed=false;
+    sb.onclick=()=>{ if(!armed){ armed=true; sb.textContent=L(UI.submitSure); return; } S.submitted=true; TASKS.forEach((t,i)=>{ S.score[i]=taskScore(i); }); go({cur:NT}); };
+    act.appendChild(sb); card.appendChild(act);
+    return card;
+  }
+  const tot=totalScore();
+  card.insertAdjacentHTML("beforeend", `<div class="section-label">${esc(L(UI.resIntro))}</div><div class="big">${fmt(tot)} <span style="font-size:1.4rem;color:var(--muted)">/ ${TOTAL} ${L(UI.pts)}</span></div><div class="bar2"><i style="width:${Math.round(tot/TOTAL*100)}%"></i></div>`);
+  let rows=""; TASKS.forEach((t,i)=>{ rows+=`<tr><td>${i+1}. ${esc(L(t.title))}</td><td>${fmt(S.score[i])} / ${t.pts}</td></tr>`; });
+  card.insertAdjacentHTML("beforeend", `<table class="restable">${rows}</table><p class="note" style="margin:0">${esc(L(UI.seeExpl))}</p>`);
+  const act=document.createElement("div"); act.className="actions";
+  const nb=btn(L(UI.newTest),"",null); let armed=false;
+  nb.onclick=()=>{ if(!armed){ armed=true; nb.textContent=L(UI.sure); nb.classList.add("primary"); return; }
+    Object.keys(S.ans).forEach(k2=>{ if(k2[0]==="t") delete S.ans[k2]; }); Object.keys(S.perm).forEach(k2=>{ if(k2[0]==="t") delete S.perm[k2]; });
+    S.submitted=false; S.score={}; go({cur:0}); };
+  act.appendChild(btn(L(UI.menu),"",()=>go({view:"home"}))); act.appendChild(nb); card.appendChild(act);
+  return card;
+}
+
+function render(){
+  renderHeader();
+  const m=$("main"); m.innerHTML="";
+  if (S.view==="home") m.appendChild(renderHome());
+  else if (S.view==="cards") m.appendChild(renderCard(Math.min(S.card||0, CARDS.length-1)));
+  else if (S.view==="unit") m.appendChild(renderUnit(Math.min(S.unit||0, UNITS.length-1)));
+  else m.appendChild(S.cur>=NT ? renderTestEnd() : renderTask(S.cur));
+}
+const setLang = l => { lang=l; try{localStorage.setItem("bio07-lang",lang);}catch(e){} render(); };
+$("lang-pl").onclick=()=>setLang("pl");
+$("lang-de").onclick=()=>setLang("de");
+render();
+})();
+</script>
+</body></html>

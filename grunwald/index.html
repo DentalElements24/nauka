@@ -1,0 +1,869 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Grunwald 1410 · Trening</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one task per screen, like a worksheet on graph paper; tab strip of task numbers on top, big touch targets for a tablet */
+:root{
+  --bg:#EDF1F6; --grid:#DCE3EC; --panel:#FFFFFF; --ink:#17223A; --muted:#5A6781; --line:#C9D2DF;
+  --accent:#2C55D8; --accent-soft:#E3EAFD; --ok:#17845A; --ok-soft:#DDF3E8; --bad:#C2412A; --bad-soft:#FBE3DD;
+  --code-bg:#F4F6FA; --sel:#2C55D8; --sel-ink:#FFFFFF; --note:#FFF5D6; --note-ink:#5C4500;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1522; --grid:#18202F; --panel:#172033; --ink:#E6EBF5; --muted:#9AA7C0; --line:#2C3850;
+  --accent:#7D9BFF; --accent-soft:#1F2C50; --ok:#4CC58E; --ok-soft:#123528; --bad:#FF8A70; --bad-soft:#3D1D17;
+  --code-bg:#111A2A; --sel:#7D9BFF; --sel-ink:#0F1522; --note:#3A3115; --note-ink:#F3DE9C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1522; --grid:#18202F; --panel:#172033; --ink:#E6EBF5; --muted:#9AA7C0; --line:#2C3850;
+  --accent:#7D9BFF; --accent-soft:#1F2C50; --ok:#4CC58E; --ok-soft:#123528; --bad:#FF8A70; --bad-soft:#3D1D17;
+  --code-bg:#111A2A; --sel:#7D9BFF; --sel-ink:#0F1522; --note:#3A3115; --note-ink:#F3DE9C; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-size:1.6rem;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font-family:var(--f-body);font-size:.85rem;font-weight:500;color:var(--muted);letter-spacing:0}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.lang button{border:0;background:transparent;color:var(--ink);font:600 1rem var(--f-body);padding:10px 18px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--sel-ink)}
+.score{font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:9px 14px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+nav button{flex:0 0 auto;min-width:48px;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:700 1.05rem var(--f-display);cursor:pointer;position:relative}
+nav button.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+nav button.done-ok{background:var(--ok-soft);border-color:var(--ok)}
+nav button.done-part{background:var(--note);border-color:var(--note-ink)}
+nav button.res{padding:0 14px;font-size:.95rem}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:18px;min-width:0}
+.thead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.thead h2{font-family:var(--f-display);font-size:1.3rem;margin:0;text-wrap:balance}
+.thead h2 span{color:var(--accent);margin-right:6px}
+.pts{font-family:var(--f-mono);color:var(--muted);white-space:nowrap}
+.section-label{font:600 .78rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:10px;min-width:0}
+.q{font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;min-height:52px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.opt .mk{flex:0 0 22px;height:22px;border:2px solid var(--muted);border-radius:6px;margin-top:2px;display:grid;place-items:center;font-size:14px;font-weight:700}
+.opt.radio .mk{border-radius:50%}
+.opt.on{border-color:var(--sel);background:var(--accent-soft)}
+.opt.on .mk{background:var(--sel);border-color:var(--sel);color:var(--sel-ink)}
+.opt.is-ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.miss{border-style:dashed;border-color:var(--ok)}
+.opt:disabled{cursor:default}
+.opt pre{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .opt{width:auto;min-width:110px;justify-content:center}
+pre,.mono{font-family:var(--f-mono);font-size:.92rem}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:12px 14px;margin:0;overflow-x:auto;line-height:1.55}
+.opt pre.code{border-left-width:1px;background:transparent;border:0;padding:0}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px}
+.match ol,.match ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.match li{display:flex;gap:8px}
+.match li b{min-width:26px;color:var(--accent);font-family:var(--f-display)}
+.mgrid{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.mgrid div{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.mgrid div:last-child{border-right:0}
+.mgrid span{text-align:center;font:700 1rem var(--f-display);padding:6px 0;border-bottom:1px solid var(--line)}
+.mgrid select{appearance:none;-webkit-appearance:none;border:0;background:var(--panel);color:var(--ink);font:700 1.15rem var(--f-display);text-align:center;text-align-last:center;min-height:52px;width:100%;cursor:pointer}
+.mgrid select.is-ok{background:var(--ok-soft)} .mgrid select.is-bad{background:var(--bad-soft)}
+.inrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:1.05rem}
+.inrow input{font:600 1.05rem var(--f-mono);padding:10px 12px;min-height:48px;width:min(100%,220px);border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.inrow input.is-ok{border-color:var(--ok);background:var(--ok-soft)} .inrow input.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.inrow sub{font-size:.75em}
+.fix{font:600 .9rem var(--f-mono);color:var(--ok)}
+.order-pool,.order-list{display:grid;gap:8px}
+.order-list{counter-reset:s}
+.order-list .opt{counter-increment:s}
+.order-list .opt::before{content:counter(s) ".";font:700 1rem var(--f-display);color:var(--accent);min-width:22px}
+.empty{color:var(--muted);font-style:italic;padding:8px 0}
+.serp{display:grid;gap:10px;font-family:Arial,Helvetica,sans-serif}
+.serp .bar{border:2px solid var(--muted);border-radius:999px;padding:10px 18px;color:var(--muted)}
+.serp .ai{border:2px solid var(--ok);background:var(--ok-soft);border-radius:10px;padding:12px 16px}
+.serp .ai b{display:block;margin-bottom:4px}
+.serp .res{border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+.serp .res .t{color:var(--accent);font-size:1.05rem}
+.serp .res .u{color:var(--ok);font-size:.8rem}
+.serp .res .d{color:var(--muted);font-size:.9rem}
+.serp .num{font:700 .75rem var(--f-body);background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:1px 7px;margin-right:6px}
+.tablewrap{overflow-x:auto}
+table.sheet{border-collapse:collapse;font-size:.88rem;min-width:560px}
+table.sheet th,table.sheet td{border:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}
+table.sheet th{background:var(--code-bg);font-weight:600;color:var(--muted)}
+table.sheet td.hl{background:var(--accent-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:50px;padding:0 22px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 1rem var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--sel-ink)}
+.btn:focus-visible,.opt:focus-visible,nav button:focus-visible,select:focus-visible,input:focus-visible,.lang button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.verdict{display:flex;align-items:center;gap:10px;font:700 1.1rem var(--f-display);padding:12px 16px;border-radius:10px}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)} .verdict.part{background:var(--note);color:var(--note-ink)} .verdict.bad{background:var(--bad-soft);color:var(--bad)}
+.explain{border-top:2px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.explain h3{font-family:var(--f-display);margin:0;font-size:1.15rem}
+.explain p,.explain ul,.explain ol{margin:0}
+.explain li{margin:4px 0}
+.explain code{font-family:var(--f-mono);background:var(--code-bg);padding:1px 5px;border-radius:4px;font-size:.9em}
+.note{background:var(--note);color:var(--note-ink);border-radius:8px;padding:10px 14px}
+.pc{font:600 .8rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:3px 10px;align-self:flex-start}
+.restable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.restable td{padding:10px 6px;border-bottom:1px solid var(--line)}
+.restable td:last-child{text-align:right;font-family:var(--f-mono);font-weight:600}
+.big{font:700 3rem var(--f-display);letter-spacing:-.02em}
+.bar2{height:14px;border-radius:7px;background:var(--code-bg);border:1px solid var(--line);overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--accent)}
+@media (max-width:640px){.match{grid-template-columns:1fr}.mgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.mgrid div:nth-child(4){border-right:0}.mgrid div:nth-child(-n+4){border-bottom:1px solid var(--line)}}
+nav button.answered{border-color:var(--accent);color:var(--accent)}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.unit{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:6px 12px;align-items:center;text-align:left;padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;min-height:76px}
+.unit .un{grid-row:1/3;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font:700 1.15rem var(--f-display)}
+.unit.done{border-color:var(--ok)} .unit.done .un{background:var(--ok);color:var(--sel-ink)}
+.unit .ut{grid-column:2;grid-row:1;font-weight:600;line-height:1.3;min-width:0}
+.unit .uc{grid-column:3;grid-row:1;white-space:nowrap;font:600 .85rem var(--f-mono);color:var(--muted)}
+.unit .up{grid-column:2/4;grid-row:2;height:8px;border-radius:4px;background:var(--code-bg);border:1px solid var(--line);overflow:hidden}
+.unit .up i{display:block;height:100%;background:var(--ok)}
+.testcard{border-color:var(--accent);border-width:2px}
+.qbox{display:flex;gap:12px;padding:14px;border:1.5px solid var(--line);border-radius:12px;min-width:0}
+.qbox.ok{border-color:var(--ok)} .qbox.bad{border-color:var(--bad)}
+.qn{flex:0 0 30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 .95rem var(--f-display)}
+.qbox.ok .qn{background:var(--ok);color:var(--sel-ink)}
+.qin{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.tip{margin:0;background:var(--note);color:var(--note-ink);border-radius:8px;padding:10px 14px}
+@media (prefers-reduced-motion:no-preference){.opt,.btn,nav button{transition:background .15s,border-color .15s}}
+.lcard img.map{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+.lcard{display:flex;flex-direction:column;gap:10px;line-height:1.55}
+.lcard p,.lcard ul,.lcard ol{margin:0}.lcard li{margin:4px 0}
+ul.tl{list-style:none;padding:0;border-left:3px solid var(--accent);margin-left:6px}
+ul.tl li{padding:4px 0 4px 14px;position:relative}
+ul.tl li::before{content:"";position:absolute;left:-8px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+table.names{border-collapse:collapse;width:100%}table.names td{padding:8px 6px;border-bottom:1px solid var(--line)}table.names td:first-child{font-weight:600;width:45%}
+details.cards{border:1.5px solid var(--accent);border-radius:12px;padding:10px 14px;background:var(--accent-soft)}
+details.cards summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:32px;display:flex;align-items:center}
+details.cards h3{font-family:var(--f-display);margin:14px 0 6px}
+details.cards .lcard{background:var(--panel);border-radius:8px;padding:12px}
+.cardlist{display:flex;flex-wrap:wrap;gap:8px}
+.chipc{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer;min-height:40px}
+.chipc b{color:var(--accent);margin-right:4px}
+.tfl{display:flex;flex-direction:column;gap:8px}
+.tfrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px}
+.tfrow.is-ok{border-color:var(--ok);background:var(--ok-soft)}.tfrow.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.tft{flex:1 1 240px;min-width:0}
+.tfb{display:flex;gap:6px}
+.tfb button{min-height:44px;min-width:92px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 1rem var(--f-body);cursor:pointer}
+.tfb button.on{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+</style>
+
+</head><body>
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div class="score" id="score"></div>
+      <div class="lang" role="group" aria-label="Język / Sprache">
+        <button id="lang-pl" type="button">PL</button><button id="lang-de" type="button">DE</button>
+      </div>
+    </div>
+  </header>
+  <nav id="nav" aria-label="Nawigacja"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+(function(){
+"use strict";
+let lang = "pl";
+try { lang = localStorage.getItem("grunwald-lang") || "pl"; } catch(e) {}
+const L = o => (o == null ? "" : typeof o === "string" || Array.isArray(o) ? o : (o.all ?? o[lang] ?? o.pl));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const LET = "ABCDEFGHIJ";
+
+const UI = {
+  title:{pl:"Bitwa pod Grunwaldem · trening",de:"Schlacht bei Grunwald · Training"},
+  sub:{pl:"Historia: zakon krzyżacki i wielka wojna 1409–1411",de:"Geschichte: Deutscher Orden und Großer Krieg 1409–1411"},
+  check:{pl:"Sprawdź",de:"Prüfen"},
+  next:{pl:"Dalej →",de:"Weiter →"}, prev:{pl:"← Wstecz",de:"← Zurück"},
+  result:{pl:"Wynik",de:"Ergebnis"}, explain:{pl:"Wyjaśnienie",de:"Erklärung"},
+  ok:{pl:"Świetnie, wszystko dobrze!",de:"Super, alles richtig!"},
+  part:{pl:"Częściowo dobrze",de:"Teilweise richtig"}, bad:{pl:"Jeszcze nie – zobacz wyjaśnienie",de:"Noch nicht – schau dir die Erklärung an"},
+  pts:{pl:"pkt",de:"Pkt"},
+  sure:{pl:"Na pewno? Dotknij jeszcze raz",de:"Sicher? Nochmal antippen"},
+  tapOrder:{pl:"Dotykaj w dobrej kolejności:",de:"Tippe in der richtigen Reihenfolge an:"},
+  yourOrder:{pl:"Twoja kolejność:",de:"Deine Reihenfolge:"}, none:{pl:"jeszcze nic",de:"noch nichts"},
+  clear:{pl:"Wyczyść",de:"Leeren"}, also:{pl:"też dobrze:",de:"auch richtig:"},
+  correctIs:{pl:"dobrze:",de:"richtig:"},
+  resIntro:{pl:"Twój wynik w teście",de:"Dein Ergebnis im Test"},
+  task:{pl:"Zadanie",de:"Aufgabe"},
+  step0:{pl:"Krok 1 · Karty do nauki",de:"Schritt 1 · Lernkarten"},
+  step0t:{pl:"Najpierw przeczytaj karty. Wszystko, co jest w ćwiczeniach i w teście, znajdziesz tutaj.",de:"Lies zuerst die Lernkarten. Alles, was in den Übungen und im Test vorkommt, steht hier."},
+  readCards:{pl:"Czytaj karty",de:"Karten lesen"}, card:{pl:"Karta",de:"Karte"},
+  step1:{pl:"Krok 2 · Ćwiczenia",de:"Schritt 2 · Übungen"},
+  step1t:{pl:"Łatwe zadania do każdego tematu. Każde od razu sprawdzisz i zobaczysz wskazówkę.",de:"Leichte Aufgaben zu jedem Thema. Jede prüfst du sofort und siehst einen Tipp."},
+  step2:{pl:"Krok 3 · Test",de:"Schritt 3 · Test"},
+  step2t:{pl:"Test: 10 zadań. Wynik i wyjaśnienia zobaczysz dopiero po oddaniu testu.",de:"Test: 10 Aufgaben. Ergebnis und Erklärungen siehst du erst nach dem Abgeben."},
+  startTest:{pl:"Rozpocznij test",de:"Test starten"}, contTest:{pl:"Kontynuuj test",de:"Test fortsetzen"}, showRes:{pl:"Zobacz wynik testu",de:"Testergebnis ansehen"},
+  testHint:{pl:"Najpierw zrób wszystkie ćwiczenia – wtedy test pójdzie łatwiej.",de:"Mach zuerst alle Übungen – dann klappt der Test besser."},
+  ready:{pl:"Wszystkie ćwiczenia zrobione – możesz pisać test!",de:"Alle Übungen geschafft – du kannst den Test schreiben!"},
+  menu:{pl:"Menu",de:"Menü"},
+  nextUnit:{pl:"Następne ćwiczenie →",de:"Nächste Übung →"}, toTest:{pl:"Do testu →",de:"Zum Test →"},
+  good:{pl:"Dobrze!",de:"Richtig!"}, notYet:{pl:"Jeszcze nie.",de:"Noch nicht."},
+  tryAgain:{pl:"Spróbuj jeszcze raz",de:"Nochmal versuchen"},
+  unitDone:{pl:"Ćwiczenie zrobione – wszystko dobrze!",de:"Übung geschafft – alles richtig!"},
+  submit:{pl:"Oddaj test",de:"Test abgeben"}, submitSure:{pl:"Na pewno oddać? Dotknij jeszcze raz",de:"Wirklich abgeben? Nochmal antippen"},
+  answered:{pl:"odpowiedź jest",de:"beantwortet"}, open:{pl:"brak odpowiedzi",de:"noch offen"},
+  finish:{pl:"Zakończ →",de:"Fertig →"}, submitTitle:{pl:"Oddanie testu",de:"Test abgeben"},
+  submitText:{pl:"Sprawdź, czy odpowiedziałeś na wszystkie zadania. Po oddaniu zobaczysz punkty i wyjaśnienia.",de:"Schau, ob du alle Aufgaben beantwortet hast. Nach dem Abgeben siehst du die Punkte und die Erklärungen."},
+  newTest:{pl:"Napisz test jeszcze raz",de:"Test nochmal schreiben"},
+  resetAll:{pl:"Wszystko od nowa (ćwiczenia i test)",de:"Alles zurücksetzen (Übungen und Test)"},
+  exercise:{pl:"Ćwiczenie",de:"Übung"}, tipL:{pl:"Wskazówka:",de:"Tipp:"},
+  exProg:{pl:"Ćwiczenia",de:"Übungen"}, testL:{pl:"Test",de:"Test"},
+  cardsHere:{pl:"Karty do tego ćwiczenia (dotknij, żeby otworzyć)",de:"Lernkarten zu dieser Übung (antippen zum Öffnen)"},
+  seeExpl:{pl:"Dotknij numeru zadania na górze, żeby zobaczyć wyjaśnienia. Tematy z mniejszą liczbą punktów powtórz w kartach i ćwiczeniach.",de:"Tippe oben auf eine Aufgabennummer, um die Erklärungen zu sehen. Themen mit wenigen Punkten nochmal mit Karten und Übungen wiederholen."},
+  toExercises:{pl:"Do ćwiczeń →",de:"Zu den Übungen →"}
+};
+
+// ===== Inhalte: Lernkarten, Übungen, Test (PL/DE) =====
+const CARDS = [
+{ t:{pl:"Mapa: zakon i jego sąsiedzi (ok. 1410)",de:"Karte: Der Orden und seine Nachbarn (um 1410)"},
+  b:{pl:`<a href="karte.png" target="_blank" rel="noopener"><img class="map" src="karte.png" alt="Mapa: państwo zakonne i sąsiedzi około 1410 roku"></a><p class="note">Dotknij mapy, żeby ją powiększyć. Mapa jest po niemiecku – polskie nazwy znajdziesz w karcie „Nazwy miejsc”.</p><ul><li><b>Żółty</b> – zakon krzyżacki: Prusy z Pomorzem Gdańskim i ziemią chełmińską, Nowa Marchia; jaśniej: Inflanty.</li><li><b>Kreskowany</b> – Żmudź: leżała między Prusami a Inflantami, dlatego zakon tak bardzo jej chciał.</li><li><b>Czerwony</b> – Polska, <b>jasnoczerwony</b> – Mazowsze, <b>zielony</b> – Litwa.</li><li><b>Czerwona linia</b> – droga wojska z Czerwińska pod Grunwald.</li></ul>`,
+     de:`<a href="karte.png" target="_blank" rel="noopener"><img class="map" src="karte.png" alt="Karte: Ordensstaat und Nachbarn um 1410"></a><p class="note">Tippe auf die Karte, um sie groß zu öffnen.</p><ul><li><b>Gelb</b> – Deutscher Orden: Preußen mit Pommerellen und Kulmerland, Neumark; heller: Livland.</li><li><b>Schraffiert</b> – Samogitien: lag zwischen Preußen und Livland, deshalb wollte der Orden es unbedingt.</li><li><b>Rot</b> – Polen, <b>hellrot</b> – Masowien, <b>grün</b> – Litauen.</li><li><b>Rote Linie</b> – Weg des Heeres von Czerwińsk nach Grunwald.</li></ul>`}},
+{ t:{pl:"Zakon krzyżacki",de:"Der Deutsche Orden"},
+  b:{pl:`<p>Zakon krzyżacki (Krzyżacy) był <b>chrześcijańskim zakonem rycerskim</b>. Powstał w czasie wypraw krzyżowych i łączył zadania religijne z wojskowymi.</p><p>Rycerze nosili <b>biały płaszcz z czarnym krzyżem</b>.</p><p>W zakonie byli nie tylko Niemcy – w jego wojskach walczyli też rycerze i żołnierze z innych krajów Europy.</p><p>Z czasem zakon stał się wielką siłą polityczną i wojskową.</p>`,
+     de:`<p>Der Deutsche Orden war ein <b>christlicher Ritterorden</b>. Er entstand in der Zeit der Kreuzzüge und verband religiöse mit militärischen Aufgaben.</p><p>Seine Ritter trugen einen <b>weißen Mantel mit schwarzem Kreuz</b>.</p><p>Der Orden hatte nicht nur deutsche Mitglieder – zu seinen Truppen gehörten auch Ritter und Soldaten aus anderen Teilen Europas.</p><p>Mit der Zeit wurde er zu einer großen politischen und militärischen Macht.</p>`}},
+{ t:{pl:"Jak zakon trafił do Prus?",de:"Wie kam der Orden nach Preußen?"},
+  b:{pl:`<p><b>1226</b> – książę <b>Konrad Mazowiecki</b> poprosił zakon o pomoc w walce z pogańskimi <b>Prusami</b>. Obiecał mu <b>ziemię chełmińską</b>.</p><p>Od <b>1230</b> do Prus przybywały większe oddziały zakonu. Krzyżacy podbijali ziemie Prusów, budowali zamki, umacniali miasta i zakładali nowe osady.</p><p>Do <b>1283</b> podbój ziem pruskich był w dużej mierze zakończony.</p><p class="note">Ważne: Krzyżaków nie sprowadziło Królestwo Polskie, tylko książę Konrad Mazowiecki.</p>`,
+     de:`<p><b>1226</b> – Herzog <b>Konrad von Masowien</b> bat den Orden um Hilfe im Kampf gegen die heidnischen <b>Prußen</b>. Er versprach ihm das <b>Kulmerland</b>.</p><p>Ab <b>1230</b> kamen größere Truppen des Ordens nach Preußen. Der Orden eroberte die prußischen Gebiete, baute Burgen, befestigte Städte und gründete Siedlungen.</p><p>Bis <b>1283</b> war die Eroberung weitgehend abgeschlossen.</p><p class="note">Wichtig: Nicht das Königreich Polen holte den Orden nach Preußen, sondern Herzog Konrad von Masowien.</p>`}},
+{ t:{pl:"Jak zakon stał się tak potężny?",de:"Wie wurde der Orden so mächtig?"},
+  b:{pl:`<p>Zakon powiększał swoją władzę przez: <b>podboje</b>, <b>budowę zamków</b>, <b>umowy i zakupy</b>, przejmowanie miast i ziem oraz <b>osadnictwo</b>.</p><p>Ważne ziemie zakonu: ziemia chełmińska, Pomezania, Pogezania, Natangia i inne ziemie pruskie.</p><p><b>1308/1309</b> – zakon zajął <b>Pomorze Gdańskie z Gdańskiem</b>.</p><p><b>1402</b> – zakon kupił <b>Nową Marchię</b>.</p>`,
+     de:`<p>Der Orden vergrößerte seine Macht durch <b>Eroberungen</b>, <b>Burgenbau</b>, <b>Verträge und Käufe</b>, die Übernahme von Städten und Gebieten und durch <b>Ansiedlung</b> neuer Bewohner.</p><p>Wichtige Gebiete: Kulmerland, Pomesanien, Pogesanien, Natangen und weitere prußische Gebiete.</p><p><b>1308/1309</b> – der Orden brachte <b>Pommerellen mit Danzig</b> unter seine Kontrolle.</p><p><b>1402</b> – er erwarb die <b>Neumark</b>.</p>`}},
+{ t:{pl:"Polska i Litwa łączą siły",de:"Polen und Litauen verbünden sich"},
+  b:{pl:`<p><b>1385</b> – <b>unia w Krewie</b> (Krewo leży dziś na Białorusi). Polska i Litwa zawarły ważny sojusz.</p><p><b>1386</b> – wielki książę litewski <b>Jogaila</b> przyjął chrzest, poślubił królową <b>Jadwigę</b> i został królem Polski jako <b>Władysław Jagiełło</b>.</p><p>Litwa pozostała osobnym Wielkim Księstwem. Jej wielkim księciem był <b>Witold</b> (lit. Vytautas), ważny sojusznik Jagiełły.</p><p>Sojusz polsko-litewski był dla zakonu dużym zagrożeniem.</p>`,
+     de:`<p><b>1385</b> – <b>Union von Krewo</b> (Krewo liegt heute in Belarus). Polen und Litauen schlossen ein wichtiges Bündnis.</p><p><b>1386</b> – der litauische Großfürst <b>Jogaila</b> wurde Christ, heiratete Königin <b>Jadwiga</b> und wurde als <b>Władysław Jagiełło</b> König von Polen.</p><p>Litauen blieb ein eigenes Großfürstentum. Großfürst war <b>Vytautas</b> (Witold), ein wichtiger Verbündeter Jagiełłos.</p><p>Das Bündnis war für den Orden eine große Herausforderung.</p>`}},
+{ t:{pl:"Dlaczego doszło do wojny?",de:"Warum kam es zum Krieg?"},
+  b:{pl:`<ol><li>Zakon chciał zwiększyć swoją władzę i swoje ziemie.</li><li>Polska i zakon spierały się o <b>ziemię dobrzyńską</b> i <b>Pomorze Gdańskie</b>.</li><li>Zakon chciał utrzymać władzę nad <b>Żmudzią</b>.</li><li>Polska i Litwa chciały ograniczyć wpływy zakonu.</li><li>Były napięcia polityczne, gospodarcze i terytorialne.</li></ol><p class="note">Chodziło więc nie tylko o religię, ale przede wszystkim o <b>władzę, ziemię i politykę</b>.</p>`,
+     de:`<ol><li>Der Orden wollte seine Macht und seine Gebiete erweitern.</li><li>Polen und der Orden stritten um das <b>Dobriner Land</b> und <b>Pommerellen</b>.</li><li>Der Orden wollte seine Herrschaft über <b>Samogitien</b> sichern.</li><li>Polen und Litauen wollten den Einfluss des Ordens zurückdrängen.</li><li>Es gab politische, wirtschaftliche und territoriale Spannungen.</li></ol><p class="note">Es ging also nicht nur um Religion, sondern vor allem um <b>Macht, Land und Politik</b>.</p>`}},
+{ t:{pl:"Żmudź",de:"Samogitien (Żmudź)"},
+  b:{pl:`<p><b>Żmudź</b> to kraina w dzisiejszej <b>północno-zachodniej Litwie</b>.</p><p>Leżała między ziemiami zakonu w <b>Prusach</b> a jego ziemiami w <b>Inflantach</b>. Zakon chciał ją mieć, żeby połączyć swoje posiadłości.</p><p>Mieszkańcy Żmudzi nie chcieli władzy zakonu. <b>Pod koniec maja 1409</b> wybuchło powstanie. Witold je wspierał, a Polska stanęła po stronie Litwy.</p><p class="note">To powstanie było <b>bezpośrednią przyczyną</b> wielkiej wojny.</p>`,
+     de:`<p><b>Samogitien</b> (polnisch Żmudź) ist eine Region im heutigen <b>Nordwesten Litauens</b>.</p><p>Sie lag zwischen den Ordensgebieten in <b>Preußen</b> und in <b>Livland</b>. Der Orden wollte sie haben, um seine Gebiete zu verbinden.</p><p>Die Bewohner wehrten sich gegen den Orden. <b>Ende Mai 1409</b> begann ein Aufstand. Vytautas unterstützte ihn, Polen stand auf der Seite Litauens.</p><p class="note">Dieser Aufstand war der <b>unmittelbare Auslöser</b> des Großen Krieges.</p>`}},
+{ t:{pl:"Początek wojny (1409)",de:"Beginn des Krieges (1409)"},
+  b:{pl:`<p><b>Sierpień 1409</b> – zakon wypowiedział wojnę Polsce.</p><p>Od <b>16 sierpnia</b> wojska zakonu atakowały polskie ziemie przygraniczne, zwłaszcza <b>ziemię dobrzyńską</b>.</p><p><b>Październik 1409</b> – zawarto <b>rozejm</b>, który trwał do <b>24 czerwca 1410</b>.</p><p>Polska i Litwa wykorzystały ten czas na przygotowania. W <b>grudniu 1409</b> Jagiełło i Witold ustalili wspólny plan.</p>`,
+     de:`<p><b>August 1409</b> – der Orden erklärte Polen den Krieg.</p><p>Ab dem <b>16. August</b> griffen Ordenstruppen polnische Grenzgebiete an, vor allem das <b>Dobriner Land</b>.</p><p><b>Oktober 1409</b> – <b>Waffenstillstand</b>, der bis zum <b>24. Juni 1410</b> galt.</p><p>Polen und Litauen nutzten die Zeit zur Vorbereitung. Im <b>Dezember 1409</b> planten Jagiełło und Vytautas gemeinsam.</p>`}},
+{ t:{pl:"Przygotowania do bitwy",de:"Die Vorbereitung"},
+  b:{pl:`<p><b>Władysław Jagiełło</b> prowadził wojska polskie, <b>Witold</b> – wojska litewskie.</p><p>Po ich stronie walczyli też sojusznicy, m.in. <b>Rusini</b> (np. chorągwie smoleńskie), <b>Tatarzy</b>, <b>Mołdawianie</b> oraz <b>najemnicy z Czech i Moraw</b>.</p><p>Armia miała razem wejść na ziemie zakonu. Ważnym elementem przygotowań był <b>most na Wiśle</b>.</p>`,
+     de:`<p><b>Władysław Jagiełło</b> führte das polnische Heer, <b>Vytautas</b> die litauischen Truppen.</p><p>Auf ihrer Seite kämpften auch Verbündete, u. a. <b>Ruthenen</b> (z. B. die Banner aus Smolensk), <b>Tataren</b>, <b>Moldauer</b> und <b>Söldner aus Böhmen und Mähren</b>.</p><p>Das Heer sollte gemeinsam in das Ordensgebiet ziehen. Wichtig dafür war eine <b>Brücke über die Weichsel</b>.</p>`}},
+{ t:{pl:"Most pływający",de:"Die schwimmende Brücke"},
+  b:{pl:`<p>Części mostu zbudowano zimą <b>1409/1410</b> w lasach koło <b>Kozienic</b> i spławiono Wisłą w dół rzeki.</p><p>Most składał się z połączonych <b>łodzi, drewna i desek</b>.</p><p>Pod koniec czerwca 1410 złożono go w <b>Czerwińsku nad Wisłą</b>. Dzięki niemu wojska przeprawiły się przez Wisłę.</p><p>Było to wielkie osiągnięcie techniczne i organizacyjne tamtych czasów.</p>`,
+     de:`<p>Die Teile der Brücke wurden im Winter <b>1409/1410</b> in den Wäldern bei <b>Kozienice</b> gebaut und auf der Weichsel flussabwärts gebracht.</p><p>Sie bestand aus verbundenen <b>Booten, Holz und Planken</b>.</p><p>Ende Juni 1410 wurde sie bei <b>Czerwińsk</b> zusammengesetzt. So konnten die Truppen die Weichsel überqueren.</p><p>Für die damalige Zeit eine beeindruckende technische und logistische Leistung.</p>`}},
+{ t:{pl:"Marsz na Grunwald",de:"Der Marsch zur Schlacht"},
+  b:{pl:`<ul class="tl"><li><b>koniec czerwca 1410</b> – początek wspólnej ofensywy, przeprawa przez Wisłę</li><li><b>początek lipca</b> – połączenie wojsk polskich i litewskich</li><li><b>9 lipca</b> – przekroczenie granicy państwa zakonnego</li><li><b>13 lipca</b> – zdobycie <b>Dąbrówna</b> (niem. Gilgenburg)</li><li><b>15 lipca 1410</b> – bitwa pod Grunwaldem</li></ul>`,
+     de:`<ul class="tl"><li><b>Ende Juni 1410</b> – Beginn der gemeinsamen Offensive, Weichselübergang</li><li><b>Anfang Juli</b> – polnische und litauische Truppen vereinigen sich</li><li><b>9. Juli</b> – Überschreiten der Grenze des Ordensstaates</li><li><b>13. Juli</b> – Einnahme von <b>Dąbrówno</b> (Gilgenburg)</li><li><b>15. Juli 1410</b> – Schlacht bei Grunwald</li></ul>`}},
+{ t:{pl:"Dwa miecze",de:"Die zwei Schwerter"},
+  b:{pl:`<p>Przed bitwą posłowie wielkiego mistrza <b>Ulricha von Jungingena</b> przynieśli Jagielle i Witoldowi <b>dwa nagie miecze</b>.</p><p>Miało to być <b>wyzwanie i prowokacja</b>: Krzyżacy drwili, że król zwleka z walką i chowa się w lasach.</p><p>Historię opisał kronikarz <b>Jan Długosz</b>. Potem polskie wojsko zaśpiewało pieśń <b>„Bogurodzica”</b> i ruszyło do walki.</p>`,
+     de:`<p>Vor der Schlacht brachten Gesandte des Hochmeisters <b>Ulrich von Jungingen</b> Jagiełło und Vytautas <b>zwei blanke Schwerter</b>.</p><p>Das war eine <b>Herausforderung und Provokation</b>: Der König zögere den Kampf hinaus und verstecke sich in den Wäldern.</p><p>Die Geschichte überliefert der Chronist <b>Jan Długosz</b>. Danach sang das polnische Heer das Lied <b>„Bogurodzica“</b> und zog in den Kampf.</p>`}},
+{ t:{pl:"Bitwa pod Grunwaldem",de:"Die Schlacht bei Grunwald"},
+  b:{pl:`<p><b>15 lipca 1410</b>, między Grunwaldem, Stębarkiem i Łodwigowem.</p><p>Walczyły: Królestwo Polskie i Wielkie Księstwo Litewskie z sojusznikami przeciw wojskom zakonu krzyżackiego z jego gośćmi i sojusznikami.</p><p>W czasie bitwy wojska litewskie na pewien czas <b>się wycofały</b>. Historycy spierają się, czy był to <b>zaplanowany manewr</b>. Polacy walczyli dalej; Krzyżacy na chwilę zdobyli nawet wielką chorągiew krakowską, ale rycerze ją odbili.</p><p>Wielki mistrz <b>Ulrich von Jungingen zginął</b>. Wielu dowódców zakonu zginęło lub trafiło do niewoli. Zdobyto <b>51 chorągwi krzyżackich</b> – opisał je Jan Długosz w dziele „Banderia Prutenorum”.</p><p class="note">Wygrał <b>sojusz polsko-litewski</b>.</p>`,
+     de:`<p><b>15. Juli 1410</b>, zwischen Grunwald (Grünfelde), Stębark (Tannenberg) und Łodwigowo (Ludwigsdorf).</p><p>Es kämpften das Königreich Polen und das Großfürstentum Litauen mit Verbündeten gegen das Heer des Deutschen Ordens mit seinen Gästen und Verbündeten.</p><p>Die litauischen Truppen <b>zogen sich zeitweise zurück</b>. Ob das ein <b>geplanter Rückzug</b> war, ist unter Historikern umstritten. Die Polen kämpften weiter; die Ordensritter eroberten kurz sogar das große Krakauer Banner, doch es wurde zurückerobert.</p><p>Hochmeister <b>Ulrich von Jungingen fiel</b>. Viele Ordensführer wurden getötet oder gefangen. Erbeutet wurden <b>51 Ordensbanner</b> – Jan Długosz beschrieb sie im Werk „Banderia Prutenorum“.</p><p class="note">Sieger war das <b>polnisch-litauische Bündnis</b>.</p>`}},
+{ t:{pl:"Znaczenie zwycięstwa",de:"Die Bedeutung des Sieges"},
+  b:{pl:`<p>Grunwald był jednym z największych zwycięstw wojskowych sojuszu polsko-litewskiego.</p><p>Zakon stracił wielu dowódców i dużą część swojej sławy. Jego siła wojskowa i polityczna osłabła.</p><p class="note">Ale: zwycięstwo <b>nie oznaczało</b> zdobycia całego państwa zakonnego.</p>`,
+     de:`<p>Grunwald war einer der größten militärischen Erfolge des polnisch-litauischen Bündnisses.</p><p>Der Orden verlor viele Anführer und einen großen Teil seines Ansehens. Seine militärische und politische Macht wurde geschwächt.</p><p class="note">Aber: Der Sieg bedeutete <b>nicht</b>, dass der ganze Ordensstaat erobert war.</p>`}},
+{ t:{pl:"Oblężenie Malborka",de:"Die Belagerung von Marienburg"},
+  b:{pl:`<p>Po bitwie wojska ruszyły na zamek <b>Malbork</b> (niem. Marienburg), stolicę zakonu.</p><p>Oblężenie trwało od <b>25 lipca</b> (niektóre źródła: 26 lipca) do <b>19 września 1410</b>.</p><p>Obroną kierował <b>Heinrich von Plauen</b> (pol. Henryk von Plauen).</p><p>Zamek był bardzo silnie umocniony. Oblegający mieli też problemy z <b>zaopatrzeniem</b> i <b>chorobami</b>.</p><p class="note">Malborka <b>nie zdobyto</b> – został przy zakonie.</p>`,
+     de:`<p>Nach der Schlacht zogen die Verbündeten zur Ordensburg <b>Marienburg</b> (Malbork), dem Hauptsitz des Ordens.</p><p>Die Belagerung dauerte vom <b>25. Juli</b> (manche Quellen: 26. Juli) bis zum <b>19. September 1410</b>.</p><p>Die Verteidigung leitete <b>Heinrich von Plauen</b>.</p><p>Die Burg war sehr stark befestigt. Die Belagerer hatten außerdem <b>Versorgungsprobleme</b> und <b>Krankheiten</b>.</p><p class="note">Marienburg wurde <b>nicht erobert</b> und blieb beim Orden.</p>`}},
+{ t:{pl:"Koronowo",de:"Koronowo"},
+  b:{pl:`<p><b>10 października 1410</b> – bitwa pod <b>Koronowem</b>. Wojska zakonu znów przegrały.</p><p>Wojna jeszcze się nie skończyła, ale obie strony były wyczerpane i chciały pokoju.</p>`,
+     de:`<p><b>10. Oktober 1410</b> – Schlacht bei <b>Koronowo</b> (Polnisch Krone). Der Orden wurde erneut besiegt.</p><p>Der Krieg war noch nicht vorbei, aber beide Seiten waren erschöpft und wollten Frieden.</p>`}},
+{ t:{pl:"I pokój toruński (1411)",de:"Erster Frieden von Thorn (1411)"},
+  b:{pl:`<p><b>1 lutego 1411</b>, <b>Toruń</b>. Pokój zakończył wielką wojnę.</p><ul><li>Polska odzyskała <b>ziemię dobrzyńską</b>.</li><li>Litwa dostała <b>Żmudź</b>, ale <b>tylko na czas życia</b> Jagiełły i Witolda.</li><li>Zakon zatrzymał <b>Pomorze Gdańskie z Gdańskiem</b>, <b>ziemię chełmińską</b> i <b>Malbork</b>.</li><li>Zakon musiał zapłacić <b>100 000 kop groszy praskich</b> – odszkodowanie za jeńców.</li></ul><p class="note">Żmudź Litwa dostała <b>po wojnie</b>, nie przed bitwą.</p>`,
+     de:`<p><b>1. Februar 1411</b>, <b>Thorn</b> (Toruń). Der Frieden beendete den Großen Krieg.</p><ul><li>Polen erhielt das <b>Dobriner Land</b> zurück.</li><li>Litauen erhielt <b>Samogitien</b>, aber <b>nur für die Lebenszeit</b> von Jagiełło und Vytautas.</li><li>Der Orden behielt <b>Pommerellen mit Danzig</b>, das <b>Kulmerland</b> und <b>Marienburg</b>.</li><li>Der Orden musste <b>100 000 Schock Prager Groschen</b> zahlen – Lösegeld für Gefangene.</li></ul><p class="note">Samogitien bekam Litauen <b>nach dem Krieg</b>, nicht vor der Schlacht.</p>`}},
+{ t:{pl:"Czy wojna się opłaciła?",de:"Hat sich der Krieg gelohnt?"},
+  b:{pl:`<p>Zwycięstwo było bardzo ważne wojskowo i politycznie. Zakon został osłabiony.</p><p>Ale Polska <b>nie odzyskała</b> wszystkich spornych ziem – <b>Gdańsk i Pomorze Gdańskie</b> zostały przy zakonie.</p><p>Wojna kosztowała wiele ludzkich istnień i bardzo dużo pieniędzy.</p><p class="note">Można powiedzieć: <b>wielki sukces wojskowy, ale nie pełne zwycięstwo terytorialne</b>.</p>`,
+     de:`<p>Der Sieg war militärisch und politisch sehr wichtig. Der Orden wurde geschwächt.</p><p>Aber Polen bekam <b>nicht</b> alle umstrittenen Gebiete zurück – <b>Danzig und Pommerellen</b> blieben beim Orden.</p><p>Der Krieg kostete viele Menschenleben und sehr viel Geld.</p><p class="note">Kurz: <b>großer militärischer Erfolg, aber kein vollständiger territorialer Sieg</b>.</p>`}},
+{ t:{pl:"Co było później?",de:"Was passierte später?"},
+  b:{pl:`<p><b>1454</b> – <b>Związek Pruski</b> wystąpił przeciw władzy zakonu i poprosił o pomoc króla Polski. Zaczęła się <b>wojna trzynastoletnia</b>.</p><p><b>1466</b> – <b>II pokój toruński</b>. Polska dostała m.in.: <b>Pomorze Gdańskie z Gdańskiem, ziemię chełmińską, Malbork, Elbląg i Warmię</b>.</p><p>Zakonowi została wschodnia część Prus z <b>Królewcem</b> (dziś Kaliningrad w Rosji) – pod zwierzchnictwem króla Polski.</p>`,
+     de:`<p><b>1454</b> – der <b>Preußische Bund</b> erhob sich gegen den Orden und bat den polnischen König um Hilfe. Es begann der <b>Dreizehnjährige Krieg</b>.</p><p><b>1466</b> – <b>Zweiter Frieden von Thorn</b>. Polen erhielt u. a. <b>Pommerellen mit Danzig, das Kulmerland, Marienburg, Elbing und das Ermland</b>.</p><p>Der Orden behielt den östlichen Teil Preußens mit <b>Königsberg</b> (heute Kaliningrad, Russland) – unter der Oberhoheit des polnischen Königs.</p>`}},
+{ t:{pl:"Ważne postacie",de:"Wichtige Personen"},
+  b:{pl:`<ul><li><b>Władysław II Jagiełło</b> – król Polski, wódz strony polskiej.</li><li><b>Witold</b> (Vytautas) – wielki książę litewski, sojusznik Jagiełły.</li><li><b>Ulrich von Jungingen</b> – wielki mistrz zakonu, zginął pod Grunwaldem.</li><li><b>Heinrich von Plauen</b> – obronił Malbork po bitwie.</li><li><b>Jadwiga</b> – królowa Polski, jej ślub z Jogailą połączył Polskę i Litwę.</li><li><b>Konrad Mazowiecki</b> – książę, który w 1226 r. sprowadził Krzyżaków.</li><li><b>Zyndram z Maszkowic</b> – ważny polski dowódca w bitwie.</li><li><b>Jan Długosz</b> – kronikarz; jego kronika to najważniejsze źródło o bitwie.</li></ul>`,
+     de:`<ul><li><b>Władysław II. Jagiełło</b> – König von Polen, Anführer der polnischen Seite.</li><li><b>Vytautas</b> (Witold) – Großfürst von Litauen, Verbündeter Jagiełłos.</li><li><b>Ulrich von Jungingen</b> – Hochmeister des Ordens, fiel bei Grunwald.</li><li><b>Heinrich von Plauen</b> – verteidigte Marienburg nach der Schlacht.</li><li><b>Jadwiga</b> – Königin von Polen; ihre Ehe mit Jogaila verband Polen und Litauen.</li><li><b>Konrad von Masowien</b> – Herzog, der den Orden 1226 nach Preußen holte.</li><li><b>Zyndram von Maszkowice</b> – wichtiger polnischer Heerführer in der Schlacht.</li><li><b>Jan Długosz</b> – Chronist; seine Chronik ist die wichtigste Quelle zur Schlacht.</li></ul>`}},
+{ t:{pl:"Czego nie wiemy na pewno?",de:"Was ist unsicher?"},
+  b:{pl:`<ul><li>Dokładna <b>liczba żołnierzy</b> jest sporna – szacunki bardzo się różnią.</li><li>Dokładne <b>straty</b> też nie są pewne.</li><li><b>Odwrót Litwinów</b> jest różnie tłumaczony.</li><li>Historia <b>dwóch mieczy</b> jest przekazana w kronice, ale szczegóły mogły być później upiększone.</li><li>Dokładny <b>przebieg i czas trwania</b> bitwy źródła opisują różnie.</li></ul><p class="note">Dobry historyk odróżnia <b>pewne fakty</b> od <b>niepewnych przekazów</b>.</p>`,
+     de:`<ul><li>Die genauen <b>Truppenzahlen</b> sind umstritten – die Schätzungen gehen weit auseinander.</li><li>Auch die genauen <b>Verluste</b> sind nicht sicher.</li><li>Der <b>Rückzug der Litauer</b> wird unterschiedlich gedeutet.</li><li>Die Geschichte der <b>zwei Schwerter</b> ist überliefert, Details können aber später ausgeschmückt worden sein.</li><li>Genauer <b>Ablauf und Dauer</b> werden in den Quellen unterschiedlich beschrieben.</li></ul><p class="note">Ein guter Historiker unterscheidet <b>gesicherte Tatsachen</b> von <b>unsicheren Überlieferungen</b>.</p>`}},
+{ t:{pl:"Dlaczego pamiętamy Grunwald?",de:"Warum ist Grunwald heute bekannt?"},
+  b:{pl:`<p>Grunwald stał się ważnym <b>symbolem</b> historii Polski i Litwy.</p><ul><li><b>1878</b> – <b>Jan Matejko</b> namalował obraz „Bitwa pod Grunwaldem”.</li><li><b>1900</b> – <b>Henryk Sienkiewicz</b> wydał powieść „<b>Krzyżacy</b>”.</li><li><b>1910</b> – w 500. rocznicę bitwy odsłonięto <b>Pomnik Grunwaldzki w Krakowie</b>.</li><li>Co roku w lipcu na polach Grunwaldu odbywa się <b>inscenizacja bitwy</b>.</li></ul>`,
+     de:`<p>Grunwald wurde zu einem wichtigen <b>Symbol</b> der polnischen und litauischen Geschichte.</p><ul><li><b>1878</b> – <b>Jan Matejko</b> malte das Bild „Bitwa pod Grunwaldem“.</li><li><b>1900</b> – <b>Henryk Sienkiewicz</b> veröffentlichte den Roman „<b>Krzyżacy</b>“ („Die Kreuzritter“).</li><li><b>1910</b> – zum 500. Jahrestag wurde in Krakau das <b>Grunwald-Denkmal</b> enthüllt.</li><li>Jedes Jahr im Juli wird die Schlacht auf dem Schlachtfeld <b>nachgestellt</b>.</li></ul>`}},
+{ t:{pl:"Oś czasu",de:"Zeitleiste"},
+  b:{pl:`<ul class="tl"><li><b>1226</b> – Konrad Mazowiecki sprowadza Krzyżaków</li><li><b>od 1230</b> – podbój Prus</li><li><b>1283</b> – podbój Prus w dużej mierze zakończony</li><li><b>1308/1309</b> – zakon zajmuje Pomorze Gdańskie z Gdańskiem</li><li><b>1385</b> – unia w Krewie</li><li><b>1386</b> – Jagiełło królem Polski</li><li><b>1402</b> – zakon kupuje Nową Marchię</li><li><b>maj 1409</b> – powstanie na Żmudzi</li><li><b>sierpień 1409</b> – początek wielkiej wojny</li><li><b>październik 1409</b> – rozejm (do 24 czerwca 1410)</li><li><b>koniec czerwca 1410</b> – most w Czerwińsku</li><li><b>9 lipca 1410</b> – wejście na ziemie zakonu</li><li><b>13 lipca 1410</b> – zdobycie Dąbrówna</li><li><b>15 lipca 1410</b> – bitwa pod Grunwaldem</li><li><b>25 lipca – 19 września 1410</b> – oblężenie Malborka</li><li><b>10 października 1410</b> – bitwa pod Koronowem</li><li><b>1 lutego 1411</b> – I pokój toruński</li><li><b>1454</b> – początek wojny trzynastoletniej</li><li><b>1466</b> – II pokój toruński</li></ul>`,
+     de:`<ul class="tl"><li><b>1226</b> – Konrad von Masowien holt den Orden</li><li><b>ab 1230</b> – Eroberung Preußens</li><li><b>1283</b> – Eroberung weitgehend abgeschlossen</li><li><b>1308/1309</b> – Orden nimmt Pommerellen mit Danzig</li><li><b>1385</b> – Union von Krewo</li><li><b>1386</b> – Jagiełło wird König von Polen</li><li><b>1402</b> – Orden erwirbt die Neumark</li><li><b>Mai 1409</b> – Aufstand in Samogitien</li><li><b>August 1409</b> – Beginn des Großen Krieges</li><li><b>Oktober 1409</b> – Waffenstillstand (bis 24. Juni 1410)</li><li><b>Ende Juni 1410</b> – Brücke bei Czerwińsk</li><li><b>9. Juli 1410</b> – Einmarsch ins Ordensgebiet</li><li><b>13. Juli 1410</b> – Einnahme von Dąbrówno</li><li><b>15. Juli 1410</b> – Schlacht bei Grunwald</li><li><b>25. Juli – 19. Sept. 1410</b> – Belagerung von Marienburg</li><li><b>10. Okt. 1410</b> – Schlacht bei Koronowo</li><li><b>1. Feb. 1411</b> – Erster Frieden von Thorn</li><li><b>1454</b> – Beginn des Dreizehnjährigen Krieges</li><li><b>1466</b> – Zweiter Frieden von Thorn</li></ul>`}},
+{ t:{pl:"Nazwy miejsc: niemiecki – polski",de:"Ortsnamen: Deutsch – Polnisch"},
+  b:{all:`<table class="names"><tr><td>Grünfelde</td><td>Grunwald</td></tr><tr><td>Tannenberg</td><td>Stębark</td></tr><tr><td>Ludwigsdorf</td><td>Łodwigowo</td></tr><tr><td>Gilgenburg</td><td>Dąbrówno</td></tr><tr><td>Marienburg</td><td>Malbork</td></tr><tr><td>Thorn</td><td>Toruń</td></tr><tr><td>Danzig</td><td>Gdańsk</td></tr><tr><td>Elbing</td><td>Elbląg</td></tr><tr><td>Königsberg</td><td>Królewiec (Kaliningrad)</td></tr><tr><td>Polnisch Krone</td><td>Koronowo</td></tr><tr><td>Weichsel</td><td>Wisła</td></tr><tr><td>Preußen</td><td>Prusy</td></tr><tr><td>Masowien</td><td>Mazowsze</td></tr><tr><td>Kulmerland</td><td>ziemia chełmińska</td></tr><tr><td>Dobriner Land</td><td>ziemia dobrzyńska</td></tr><tr><td>Pommerellen</td><td>Pomorze Gdańskie</td></tr><tr><td>Ermland</td><td>Warmia</td></tr><tr><td>Neumark</td><td>Nowa Marchia</td></tr><tr><td>Samogitien</td><td>Żmudź</td></tr><tr><td>Livland</td><td>Inflanty</td></tr><tr><td>Litauen</td><td>Litwa</td></tr></table>`}}
+];
+
+const PF = {pl:["Prawda","Fałsz"],de:["Richtig","Falsch"]};
+const UNITS = [
+ { title:{pl:"Zakon krzyżacki w Prusach",de:"Der Orden in Preußen"}, cards:[0,1,2,3], qs:[
+  {type:"single", q:{pl:"Jaki strój nosili rycerze zakonu krzyżackiego?",de:"Was trugen die Ritter des Deutschen Ordens?"},
+   options:[{t:{pl:"biały płaszcz z czarnym krzyżem",de:"weißen Mantel mit schwarzem Kreuz"},ok:1},{t:{pl:"czerwony płaszcz z białym krzyżem",de:"roten Mantel mit weißem Kreuz"},ok:0},{t:{pl:"czarny płaszcz ze złotym krzyżem",de:"schwarzen Mantel mit goldenem Kreuz"},ok:0}],
+   tip:{pl:"Biały płaszcz, czarny krzyż – tak wyglądają Krzyżacy na obrazie Matejki.",de:"Weißer Mantel, schwarzes Kreuz – so sieht man die Ordensritter auch auf Matejkos Bild."}},
+  {type:"single", q:{pl:"Kto w 1226 roku sprowadził Krzyżaków?",de:"Wer holte 1226 den Orden nach Preußen?"},
+   options:[{t:{pl:"król Władysław Jagiełło",de:"König Władysław Jagiełło"},ok:0},{t:{pl:"książę Konrad Mazowiecki",de:"Herzog Konrad von Masowien"},ok:1},{t:{pl:"cesarz niemiecki",de:"der deutsche Kaiser"},ok:0}],
+   tip:{pl:"Konrad Mazowiecki – książę, a nie król Polski!",de:"Konrad von Masowien – ein Herzog, nicht der polnische König!"}},
+  {type:"single", q:{pl:"Z kim mieli walczyć Krzyżacy?",de:"Gegen wen sollte der Orden kämpfen?"},
+   options:[{t:{pl:"z Tatarami",de:"gegen die Tataren"},ok:0},{t:{pl:"z Litwinami",de:"gegen die Litauer"},ok:0},{t:{pl:"z pogańskimi Prusami",de:"gegen die heidnischen Prußen"},ok:1}],
+   tip:{pl:"Prusowie byli poganami – od nich pochodzi nazwa „Prusy”.",de:"Die Prußen waren Heiden – von ihnen kommt der Name „Preußen“."}},
+  {type:"single", q:{pl:"Jaką ziemię obiecał Krzyżakom Konrad Mazowiecki?",de:"Welches Gebiet versprach Konrad dem Orden?"},
+   options:[{t:{pl:"ziemię chełmińską",de:"das Kulmerland"},ok:1},{t:{pl:"Pomorze Gdańskie",de:"Pommerellen"},ok:0},{t:{pl:"Żmudź",de:"Samogitien"},ok:0}],
+   tip:{pl:"Ziemia chełmińska = Kulmerland (od miasta Chełmno).",de:"Kulmerland = ziemia chełmińska (nach der Stadt Chełmno/Kulm)."}},
+  {type:"inputs", q:{pl:"Wpisz lata.",de:"Trage die Jahre ein."},
+   rows:[{pre:{pl:"Krzyżacy przychodzą do Prus:",de:"Der Orden kommt nach Preußen:"},ans:["1226"]},{pre:{pl:"Zakon zajmuje Pomorze Gdańskie z Gdańskiem:",de:"Orden nimmt Pommerellen mit Danzig:"},ans:["1308"],alt:["1309"],show:"1308/1309"},{pre:{pl:"Zakon kupuje Nową Marchię:",de:"Orden erwirbt die Neumark:"},ans:["1402"]}],
+   tip:{pl:"1226 – zaproszenie, 1308/1309 – Gdańsk, 1402 – Nowa Marchia.",de:"1226 – Einladung, 1308/1309 – Danzig, 1402 – Neumark."}},
+  {type:"multi", q:{pl:"Jak zakon zwiększał swoją władzę? Zaznacz wszystkie.",de:"Wie vergrößerte der Orden seine Macht? Tippe alle an."},
+   options:[{t:{pl:"podbojami",de:"durch Eroberungen"},ok:1},{t:{pl:"budową zamków",de:"durch Burgenbau"},ok:1},{t:{pl:"wygraną bitwą pod Grunwaldem",de:"durch den Sieg bei Grunwald"},ok:0},{t:{pl:"umowami i zakupami ziem",de:"durch Verträge und Käufe"},ok:1},{t:{pl:"osadnictwem nowych mieszkańców",de:"durch Ansiedlung neuer Bewohner"},ok:1}],
+   tip:{pl:"Pod Grunwaldem zakon przegrał – to go osłabiło, nie wzmocniło.",de:"Bei Grunwald verlor der Orden – das schwächte ihn."}}]},
+
+ { title:{pl:"Polska, Litwa i przyczyny wojny",de:"Polen, Litauen und die Kriegsursachen"}, cards:[4,5,6,0], qs:[
+  {type:"single", q:{pl:"Co zawarto w 1385 roku?",de:"Was wurde 1385 geschlossen?"},
+   options:[{t:{pl:"pokój toruński",de:"der Frieden von Thorn"},ok:0},{t:{pl:"unię w Krewie",de:"die Union von Krewo"},ok:1},{t:{pl:"rozejm z zakonem",de:"ein Waffenstillstand mit dem Orden"},ok:0}],
+   tip:{pl:"1385 Krewo – początek związku Polski i Litwy.",de:"1385 Krewo – Beginn der Verbindung von Polen und Litauen."}},
+  {type:"single", q:{pl:"Kogo poślubił litewski książę Jogaila w 1386 roku?",de:"Wen heiratete der litauische Fürst Jogaila 1386?"},
+   options:[{t:{pl:"królową Jadwigę",de:"Königin Jadwiga"},ok:1},{t:{pl:"księżniczkę z Mazowsza",de:"eine Prinzessin aus Masowien"},ok:0},{t:{pl:"siostrę Witolda",de:"die Schwester von Vytautas"},ok:0}],
+   tip:{pl:"Jogaila przyjął chrzest, poślubił Jadwigę i został królem Polski.",de:"Jogaila wurde Christ, heiratete Jadwiga und wurde König von Polen."}},
+  {type:"single", q:{pl:"Jakie imię przyjął Jogaila jako król Polski?",de:"Welchen Namen trug Jogaila als König von Polen?"},
+   options:[{t:"Kazimierz Wielki",ok:0},{t:"Bolesław Chrobry",ok:0},{t:"Władysław Jagiełło",ok:1}],
+   tip:{pl:"Władysław Jagiełło – od niego pochodzi nazwa dynastii Jagiellonów.",de:"Władysław Jagiełło – nach ihm heißt die Dynastie der Jagiellonen."}},
+  {type:"single", q:{pl:"Kto był wielkim księciem Litwy?",de:"Wer war Großfürst von Litauen?"},
+   options:[{t:{pl:"Witold (Vytautas)",de:"Vytautas (Witold)"},ok:1},{t:"Ulrich von Jungingen",ok:0},{t:{pl:"Konrad Mazowiecki",de:"Konrad von Masowien"},ok:0}],
+   tip:{pl:"Witold to po litewsku Vytautas – kuzyn i sojusznik Jagiełły.",de:"Vytautas heißt auf Polnisch Witold – Cousin und Verbündeter Jagiełłos."}},
+  {type:"multi", q:{pl:"Jakie były przyczyny wojny? Zaznacz wszystkie dobre.",de:"Was waren Ursachen des Krieges? Tippe alle richtigen an."},
+   options:[{t:{pl:"spór o ziemię dobrzyńską i Pomorze Gdańskie",de:"Streit um das Dobriner Land und Pommerellen"},ok:1},{t:{pl:"zakon chciał utrzymać Żmudź",de:"der Orden wollte Samogitien behalten"},ok:1},{t:{pl:"Polska chciała zdobyć Inflanty",de:"Polen wollte Livland erobern"},ok:0},{t:{pl:"Polska i Litwa chciały ograniczyć wpływy zakonu",de:"Polen und Litauen wollten den Einfluss des Ordens zurückdrängen"},ok:1}],
+   tip:{pl:"Chodziło o władzę, ziemię i politykę – nie tylko o religię.",de:"Es ging um Macht, Land und Politik – nicht nur um Religion."}},
+  {type:"single", q:{pl:"Gdzie leży Żmudź?",de:"Wo liegt Samogitien?"},
+   options:[{t:{pl:"na Pomorzu",de:"in Pommern"},ok:0},{t:{pl:"w północno-zachodniej Litwie",de:"im Nordwesten Litauens"},ok:1},{t:{pl:"na Mazowszu",de:"in Masowien"},ok:0}],
+   tip:{pl:"Żmudź = Samogitien, dziś północno-zachodnia Litwa.",de:"Samogitien = Żmudź, heute Nordwest-Litauen."}},
+  {type:"single", q:{pl:"Spójrz na mapę: która kraina leżała między Prusami a Inflantami?",de:"Schau auf die Karte: Welches Gebiet lag zwischen Preußen und Livland?"},
+   options:[{t:{pl:"Żmudź",de:"Samogitien"},ok:1},{t:{pl:"Mazowsze",de:"Masowien"},ok:0},{t:{pl:"Nowa Marchia",de:"die Neumark"},ok:0}],
+   tip:{pl:"Żmudź rozdzielała ziemie zakonu – dlatego zakon chciał ją mieć.",de:"Samogitien trennte die Ordensgebiete – deshalb wollte der Orden es haben."}},
+  {type:"single", q:{pl:"Dlaczego zakon tak bardzo chciał Żmudzi?",de:"Warum wollte der Orden Samogitien unbedingt haben?"},
+   options:[{t:{pl:"bo łączyła jego ziemie w Prusach i w Inflantach",de:"weil es seine Gebiete in Preußen und Livland verband"},ok:1},{t:{pl:"bo była tam stolica Polski",de:"weil dort Polens Hauptstadt lag"},ok:0},{t:{pl:"bo leżała nad Morzem Czarnym",de:"weil es am Schwarzen Meer lag"},ok:0}],
+   tip:{pl:"Żmudź była „dziurą” między Prusami a Inflantami.",de:"Samogitien war die „Lücke“ zwischen Preußen und Livland."}},
+  {type:"single", q:{pl:"Co było bezpośrednią przyczyną (iskrą) wielkiej wojny?",de:"Was war der unmittelbare Auslöser des Großen Krieges?"},
+   options:[{t:{pl:"bitwa pod Koronowem",de:"die Schlacht bei Koronowo"},ok:0},{t:{pl:"powstanie na Żmudzi w maju 1409",de:"der Aufstand in Samogitien im Mai 1409"},ok:1},{t:{pl:"unia w Krewie",de:"die Union von Krewo"},ok:0}],
+   tip:{pl:"Witold wsparł powstanie, Polska stanęła po stronie Litwy – i zakon wypowiedział wojnę.",de:"Vytautas unterstützte den Aufstand, Polen stand zu Litauen – und der Orden erklärte den Krieg."}}]},
+
+ { title:{pl:"Początek wojny i marsz",de:"Kriegsbeginn und Marsch"}, cards:[7,8,9,10], qs:[
+  {type:"single", q:{pl:"Kiedy zaczęła się wielka wojna?",de:"Wann begann der Große Krieg?"},
+   options:[{t:{pl:"w sierpniu 1409",de:"im August 1409"},ok:1},{t:{pl:"w lipcu 1410",de:"im Juli 1410"},ok:0},{t:{pl:"w lutym 1411",de:"im Februar 1411"},ok:0}],
+   tip:{pl:"Wojna: 1409–1411. Bitwa była dopiero w 1410.",de:"Krieg: 1409–1411. Die Schlacht war erst 1410."}},
+  {type:"single", q:{pl:"Co się stało w październiku 1409?",de:"Was geschah im Oktober 1409?"},
+   options:[{t:{pl:"bitwa pod Grunwaldem",de:"die Schlacht bei Grunwald"},ok:0},{t:{pl:"zawarto rozejm",de:"ein Waffenstillstand"},ok:1},{t:{pl:"zawarto pokój toruński",de:"der Frieden von Thorn"},ok:0}],
+   tip:{pl:"Rozejm trwał do 24 czerwca 1410 – obie strony przygotowywały się do wojny.",de:"Der Waffenstillstand galt bis 24. Juni 1410 – beide Seiten bereiteten sich vor."}},
+  {type:"multi", q:{pl:"Kto walczył po stronie Polski i Litwy? Zaznacz wszystkie.",de:"Wer kämpfte auf der Seite Polens und Litauens? Tippe alle an."},
+   options:[{t:{pl:"Tatarzy",de:"Tataren"},ok:1},{t:{pl:"Rusini (np. chorągwie smoleńskie)",de:"Ruthenen (z. B. Banner aus Smolensk)"},ok:1},{t:{pl:"najemnicy z Czech i Moraw",de:"Söldner aus Böhmen und Mähren"},ok:1},{t:{pl:"rycerze z białym płaszczem i czarnym krzyżem",de:"Ritter mit weißem Mantel und schwarzem Kreuz"},ok:0}],
+   tip:{pl:"Biały płaszcz z czarnym krzyżem nosili Krzyżacy – przeciwnicy.",de:"Weißer Mantel mit schwarzem Kreuz – das waren die Ordensritter, also die Gegner."}},
+  {type:"single", q:{pl:"Gdzie zbudowano części mostu?",de:"Wo wurden die Teile der Brücke gebaut?"},
+   options:[{t:{pl:"w lasach koło Kozienic",de:"in den Wäldern bei Kozienice"},ok:1},{t:{pl:"w Malborku",de:"in Marienburg"},ok:0},{t:{pl:"w Krakowie",de:"in Krakau"},ok:0}],
+   tip:{pl:"Kozienice – las, drewno, potem spław Wisłą.",de:"Kozienice – Wald, Holz, dann auf der Weichsel flussabwärts."}},
+  {type:"single", q:{pl:"Gdzie złożono most na Wiśle?",de:"Wo wurde die Brücke über die Weichsel zusammengesetzt?"},
+   options:[{t:{pl:"w Toruniu",de:"in Thorn"},ok:0},{t:{pl:"w Gdańsku",de:"in Danzig"},ok:0},{t:{pl:"w Czerwińsku nad Wisłą",de:"in Czerwińsk an der Weichsel"},ok:1}],
+   tip:{pl:"Czerwińsk – tu wojsko przeszło przez Wisłę i połączyło się z Litwinami.",de:"Czerwińsk – hier überquerte das Heer die Weichsel und traf die Litauer."}},
+  {type:"single", q:{pl:"Z czego był zbudowany most?",de:"Woraus bestand die Brücke?"},
+   options:[{t:{pl:"z kamienia",de:"aus Stein"},ok:0},{t:{pl:"z połączonych łodzi, drewna i desek",de:"aus verbundenen Booten, Holz und Planken"},ok:1},{t:{pl:"z żelaza",de:"aus Eisen"},ok:0}],
+   tip:{pl:"Most pływający = most na łodziach.",de:"Schwimmende Brücke = Brücke auf Booten."}},
+  {type:"order", q:{pl:"Ułóż wydarzenia marszu w dobrej kolejności.",de:"Ordne die Ereignisse des Marsches."},
+   items:{pl:["przeprawa przez Wisłę w Czerwińsku","połączenie wojsk polskich i litewskich","przekroczenie granicy państwa zakonnego (9 lipca)","zdobycie Dąbrówna (13 lipca)","bitwa pod Grunwaldem (15 lipca)"],
+          de:["Weichselübergang bei Czerwińsk","Vereinigung der polnischen und litauischen Truppen","Grenzübertritt ins Ordensgebiet (9. Juli)","Einnahme von Dąbrówno (13. Juli)","Schlacht bei Grunwald (15. Juli)"]},
+   tip:{pl:"Most → połączenie → granica (9.07) → Dąbrówno (13.07) → Grunwald (15.07).",de:"Brücke → Vereinigung → Grenze (9.7.) → Dąbrówno (13.7.) → Grunwald (15.7.)."}}]},
+
+ { title:{pl:"Bitwa pod Grunwaldem",de:"Die Schlacht bei Grunwald"}, cards:[11,12,19,20], qs:[
+  {type:"inputs", q:{pl:"Kiedy była bitwa pod Grunwaldem?",de:"Wann war die Schlacht bei Grunwald?"},
+   rows:[{pre:{pl:"dzień:",de:"Tag:"},ans:["15"]},{pre:{pl:"miesiąc (liczba):",de:"Monat (Zahl):"},ans:["7"]},{pre:{pl:"rok:",de:"Jahr:"},ans:["1410"]}],
+   tip:{pl:"15.07.1410 – 15 lipca 1410. Tę datę trzeba znać na pamięć!",de:"15.07.1410 – 15. Juli 1410. Dieses Datum musst du auswendig können!"}},
+  {type:"single", q:{pl:"Co przynieśli posłowie zakonu przed bitwą?",de:"Was brachten die Gesandten des Ordens vor der Schlacht?"},
+   options:[{t:{pl:"propozycję pokoju",de:"ein Friedensangebot"},ok:0},{t:{pl:"dwa nagie miecze",de:"zwei blanke Schwerter"},ok:1},{t:{pl:"klucze do Malborka",de:"die Schlüssel von Marienburg"},ok:0}],
+   tip:{pl:"Dwa miecze = wyzwanie i prowokacja.",de:"Zwei Schwerter = Herausforderung und Provokation."}},
+  {type:"single", q:{pl:"Jaką pieśń zaśpiewało polskie wojsko przed bitwą?",de:"Welches Lied sang das polnische Heer vor der Schlacht?"},
+   options:[{t:"Mazurek Dąbrowskiego",ok:0},{t:"Bogurodzica",ok:1},{t:"Rota",ok:0}],
+   tip:{pl:"„Bogurodzica” to najstarsza polska pieśń religijna. „Rota” i „Mazurek” powstały dużo później.",de:"„Bogurodzica“ ist das älteste polnische Kirchenlied. „Rota“ und „Mazurek“ entstanden viel später."}},
+  {type:"single", q:{pl:"Kto był wielkim mistrzem zakonu i zginął w bitwie?",de:"Wer war Hochmeister des Ordens und fiel in der Schlacht?"},
+   options:[{t:"Heinrich von Plauen",ok:0},{t:"Ulrich von Jungingen",ok:1},{t:{pl:"Konrad Mazowiecki",de:"Konrad von Masowien"},ok:0}],
+   tip:{pl:"Ulrich zginął pod Grunwaldem, Heinrich von Plauen potem bronił Malborka.",de:"Ulrich fiel bei Grunwald, Heinrich von Plauen verteidigte danach Marienburg."}},
+  {type:"single", q:{pl:"Co zrobiły wojska litewskie w czasie bitwy?",de:"Was taten die litauischen Truppen während der Schlacht?"},
+   options:[{t:{pl:"na pewien czas się wycofały – historycy spierają się, czy to był plan",de:"sie zogen sich zeitweise zurück – ob geplant, ist umstritten"},ok:1},{t:{pl:"w ogóle nie przyszły na bitwę",de:"sie kamen gar nicht zur Schlacht"},ok:0},{t:{pl:"przeszły na stronę Krzyżaków",de:"sie wechselten auf die Seite des Ordens"},ok:0}],
+   tip:{pl:"Odwrót Litwinów to jedna z największych zagadek bitwy.",de:"Der Rückzug der Litauer ist eines der großen Rätsel der Schlacht."}},
+  {type:"single", q:{pl:"Ile chorągwi krzyżackich zdobyto?",de:"Wie viele Ordensbanner wurden erbeutet?"},
+   options:[{t:"5",ok:0},{t:"51",ok:1},{t:"500",ok:0}],
+   tip:{pl:"51 chorągwi – Jan Długosz opisał je w dziele „Banderia Prutenorum”.",de:"51 Banner – Jan Długosz beschrieb sie im Werk „Banderia Prutenorum“."}},
+  {type:"single", q:{pl:"Który kronikarz opisał bitwę najdokładniej?",de:"Welcher Chronist beschrieb die Schlacht am genauesten?"},
+   options:[{t:"Jan Długosz",ok:1},{t:"Jan Matejko",ok:0},{t:"Henryk Sienkiewicz",ok:0}],
+   tip:{pl:"Długosz – kronikarz (XV w.), Matejko – malarz, Sienkiewicz – pisarz.",de:"Długosz – Chronist (15. Jh.), Matejko – Maler, Sienkiewicz – Schriftsteller."}}]},
+
+ { title:{pl:"Po bitwie i I pokój toruński",de:"Nach der Schlacht und Frieden von Thorn"}, cards:[13,14,15,16,17], qs:[
+  {type:"single", q:{pl:"Dlaczego nie zdobyto Malborka?",de:"Warum wurde Marienburg nicht erobert?"},
+   options:[{t:{pl:"zamek był silnie umocniony, a oblegający mieli problemy z zaopatrzeniem i chorobami",de:"die Burg war stark befestigt, und die Belagerer hatten Versorgungsprobleme und Krankheiten"},ok:1},{t:{pl:"Krzyżacy od razu się poddali",de:"der Orden gab sofort auf"},ok:0},{t:{pl:"Jagiełło w ogóle nie poszedł pod Malbork",de:"Jagiełło zog gar nicht nach Marienburg"},ok:0}],
+   tip:{pl:"Oblężenie trwało od 25 lipca do 19 września 1410 – bez skutku.",de:"Die Belagerung dauerte vom 25. Juli bis 19. September 1410 – ohne Erfolg."}},
+  {type:"single", q:{pl:"Kto bronił Malborka?",de:"Wer verteidigte Marienburg?"},
+   options:[{t:"Ulrich von Jungingen",ok:0},{t:"Heinrich von Plauen",ok:1},{t:{pl:"Zyndram z Maszkowic",de:"Zyndram von Maszkowice"},ok:0}],
+   tip:{pl:"Heinrich (Henryk) von Plauen – potem został wielkim mistrzem.",de:"Heinrich von Plauen – er wurde danach selbst Hochmeister."}},
+  {type:"single", q:{pl:"Kiedy była bitwa pod Koronowem?",de:"Wann war die Schlacht bei Koronowo?"},
+   options:[{t:{pl:"15 lipca 1410",de:"15. Juli 1410"},ok:0},{t:{pl:"10 października 1410",de:"10. Oktober 1410"},ok:1},{t:{pl:"1 lutego 1411",de:"1. Februar 1411"},ok:0}],
+   tip:{pl:"Koronowo – jesień 1410, zakon znów przegrał.",de:"Koronowo – Herbst 1410, der Orden verlor erneut."}},
+  {type:"tf", q:{pl:"I pokój toruński (1411) – prawda czy fałsz?",de:"Erster Frieden von Thorn (1411) – richtig oder falsch?"},
+   items:[{t:{pl:"Polska odzyskała ziemię dobrzyńską.",de:"Polen bekam das Dobriner Land zurück."},ok:true},
+          {t:{pl:"Litwa dostała Żmudź na zawsze.",de:"Litauen bekam Samogitien für immer."},ok:false},
+          {t:{pl:"Gdańsk przeszedł do Polski.",de:"Danzig kam zu Polen."},ok:false},
+          {t:{pl:"Malbork został przy zakonie.",de:"Marienburg blieb beim Orden."},ok:true},
+          {t:{pl:"Zakon musiał zapłacić odszkodowanie za jeńców.",de:"Der Orden musste Lösegeld für Gefangene zahlen."},ok:true}],
+   tip:{pl:"Żmudź tylko na czas życia Jagiełły i Witolda. Gdańsk – dopiero w 1466.",de:"Samogitien nur für die Lebenszeit von Jagiełło und Vytautas. Danzig – erst 1466."}},
+  {type:"single", q:{pl:"Ile zakon zapłacił za jeńców?",de:"Wie viel zahlte der Orden für die Gefangenen?"},
+   options:[{t:{pl:"100 000 kop groszy praskich",de:"100 000 Schock Prager Groschen"},ok:1},{t:{pl:"nic",de:"nichts"},ok:0},{t:{pl:"1 milion złotych",de:"1 Million Złoty"},ok:0}],
+   tip:{pl:"Kopa = 60 sztuk. To była ogromna suma.",de:"Ein Schock = 60 Stück. Das war eine riesige Summe."}},
+  {type:"single", q:{pl:"Jak najlepiej ocenić wojnę?",de:"Wie bewertet man den Krieg am besten?"},
+   options:[{t:{pl:"Polska odzyskała wszystkie sporne ziemie.",de:"Polen bekam alle umstrittenen Gebiete zurück."},ok:0},{t:{pl:"Wielki sukces wojskowy, ale nie pełne zwycięstwo terytorialne.",de:"Großer militärischer Erfolg, aber kein vollständiger territorialer Sieg."},ok:1},{t:{pl:"Polska przegrała wojnę.",de:"Polen verlor den Krieg."},ok:0}],
+   tip:{pl:"Gdańsk i Pomorze Gdańskie zostały przy zakonie.",de:"Danzig und Pommerellen blieben beim Orden."}}]},
+
+ { title:{pl:"Co było później i pamięć",de:"Was später kam und Erinnerung"}, cards:[18,21,20], qs:[
+  {type:"single", q:{pl:"Co zaczęło się w 1454 roku?",de:"Was begann 1454?"},
+   options:[{t:{pl:"wojna trzynastoletnia",de:"der Dreizehnjährige Krieg"},ok:1},{t:{pl:"bitwa pod Grunwaldem",de:"die Schlacht bei Grunwald"},ok:0},{t:{pl:"unia w Krewie",de:"die Union von Krewo"},ok:0}],
+   tip:{pl:"1454–1466 = 13 lat wojny. Związek Pruski poprosił króla Polski o pomoc.",de:"1454–1466 = 13 Jahre Krieg. Der Preußische Bund bat den polnischen König um Hilfe."}},
+  {type:"multi", q:{pl:"Co dostała Polska w 1466 roku (II pokój toruński)? Zaznacz wszystkie.",de:"Was bekam Polen 1466 (Zweiter Frieden von Thorn)? Tippe alle an."},
+   options:[{t:{pl:"Pomorze Gdańskie z Gdańskiem",de:"Pommerellen mit Danzig"},ok:1},{t:{pl:"Malbork",de:"Marienburg"},ok:1},{t:{pl:"Królewiec",de:"Königsberg"},ok:0},{t:{pl:"Warmię",de:"das Ermland"},ok:1},{t:{pl:"Elbląg",de:"Elbing"},ok:1}],
+   tip:{pl:"Królewiec został przy zakonie – ale pod zwierzchnictwem króla Polski.",de:"Königsberg blieb beim Orden – aber unter der Oberhoheit des polnischen Königs."}},
+  {type:"single", q:{pl:"Kto namalował obraz „Bitwa pod Grunwaldem” (1878)?",de:"Wer malte das Bild „Bitwa pod Grunwaldem“ (1878)?"},
+   options:[{t:"Jan Matejko",ok:1},{t:"Henryk Sienkiewicz",ok:0},{t:"Jan Długosz",ok:0}],
+   tip:{pl:"Matejko malował wielkie obrazy z historii Polski.",de:"Matejko malte große Bilder zur polnischen Geschichte."}},
+  {type:"single", q:{pl:"Kto napisał powieść „Krzyżacy” (1900)?",de:"Wer schrieb den Roman „Krzyżacy“ (1900)?"},
+   options:[{t:"Jan Matejko",ok:0},{t:"Henryk Sienkiewicz",ok:1},{t:"Adam Mickiewicz",ok:0}],
+   tip:{pl:"Sienkiewicz napisał też „W pustyni i w puszczy”.",de:"Sienkiewicz schrieb auch „W pustyni i w puszczy“ („Durch Wüste und Wildnis“)."}},
+  {type:"single", q:{pl:"Co odbywa się co roku w lipcu na polach Grunwaldu?",de:"Was findet jedes Jahr im Juli auf dem Schlachtfeld statt?"},
+   options:[{t:{pl:"inscenizacja bitwy",de:"eine Nachstellung der Schlacht"},ok:1},{t:{pl:"wybory króla",de:"eine Königswahl"},ok:0},{t:{pl:"nic",de:"nichts"},ok:0}],
+   tip:{pl:"Rycerze z całej Europy odtwarzają bitwę w strojach z epoki.",de:"Ritter aus ganz Europa stellen die Schlacht in historischen Kostümen nach."}},
+  {type:"multi", q:{pl:"Które informacje o bitwie są NIEPEWNE? Zaznacz wszystkie.",de:"Welche Angaben zur Schlacht sind UNSICHER? Tippe alle an."},
+   options:[{t:{pl:"dokładna liczba żołnierzy",de:"die genaue Zahl der Soldaten"},ok:1},{t:{pl:"data bitwy",de:"das Datum der Schlacht"},ok:0},{t:{pl:"dlaczego Litwini się wycofali",de:"warum sich die Litauer zurückzogen"},ok:1},{t:{pl:"kto wygrał bitwę",de:"wer die Schlacht gewann"},ok:0},{t:{pl:"dokładne straty",de:"die genauen Verluste"},ok:1}],
+   tip:{pl:"Pewne: data, miejsce, zwycięzca, śmierć Ulricha. Niepewne: liczby, straty, odwrót Litwinów.",de:"Sicher: Datum, Ort, Sieger, Tod Ulrichs. Unsicher: Zahlen, Verluste, Rückzug der Litauer."}}]},
+
+ { title:{pl:"Nazwy miejsc",de:"Ortsnamen"}, cards:[23], qs:[
+  {type:"match", q:{pl:"Dopasuj nazwy niemieckie do polskich.",de:"Ordne die deutschen den polnischen Namen zu."},
+   terms:{all:["Marienburg","Thorn","Danzig","Tannenberg","Gilgenburg","Elbing","Königsberg","Weichsel"]},
+   descs:{all:["Gdańsk","Wisła","Malbork","Dąbrówno","Toruń","Królewiec","Elbląg","Stębark"]},
+   answer:["C","E","A","H","D","G","F","B"],
+   tip:{pl:"Marienburg = Malbork, Thorn = Toruń, Danzig = Gdańsk, Tannenberg = Stębark.",de:"Marienburg = Malbork, Thorn = Toruń, Danzig = Gdańsk, Tannenberg = Stębark."}},
+  {type:"match", q:{pl:"Dopasuj krainy.",de:"Ordne die Gebiete zu."},
+   terms:{all:["Samogitien","Pommerellen","Kulmerland","Dobriner Land","Ermland","Livland"]},
+   descs:{all:["Warmia","ziemia chełmińska","Inflanty","Żmudź","ziemia dobrzyńska","Pomorze Gdańskie"]},
+   answer:["D","F","B","E","A","C"],
+   tip:{pl:"Żmudź = Samogitien, Pomorze Gdańskie = Pommerellen, Warmia = Ermland, Inflanty = Livland.",de:"Samogitien = Żmudź, Pommerellen = Pomorze Gdańskie, Ermland = Warmia, Livland = Inflanty."}}]},
+
+ { title:{pl:"Oś czasu",de:"Zeitleiste"}, cards:[22], qs:[
+  {type:"order", q:{pl:"Ułóż wydarzenia od najstarszego.",de:"Ordne die Ereignisse vom ältesten an."},
+   items:{pl:["Konrad Mazowiecki sprowadza Krzyżaków","unia w Krewie","powstanie na Żmudzi","bitwa pod Grunwaldem","I pokój toruński","II pokój toruński"],
+          de:["Konrad von Masowien holt den Orden","Union von Krewo","Aufstand in Samogitien","Schlacht bei Grunwald","Erster Frieden von Thorn","Zweiter Frieden von Thorn"]},
+   tip:{pl:"1226 → 1385 → 1409 → 1410 → 1411 → 1466.",de:"1226 → 1385 → 1409 → 1410 → 1411 → 1466."}},
+  {type:"inputs", q:{pl:"Wpisz lata.",de:"Trage die Jahre ein."},
+   rows:[{pre:{pl:"unia w Krewie:",de:"Union von Krewo:"},ans:["1385"]},{pre:{pl:"Jagiełło królem Polski:",de:"Jagiełło wird König:"},ans:["1386"]},{pre:{pl:"I pokój toruński:",de:"Erster Frieden von Thorn:"},ans:["1411"]},{pre:{pl:"II pokój toruński:",de:"Zweiter Frieden von Thorn:"},ans:["1466"]}],
+   tip:{pl:"Krewo 1385, ślub 1386, Toruń 1411 i 1466.",de:"Krewo 1385, Hochzeit 1386, Thorn 1411 und 1466."}},
+  {type:"single", q:{pl:"Ile lat trwała wielka wojna z zakonem?",de:"Wie lange dauerte der Große Krieg?"},
+   options:[{t:{pl:"ok. 2 lata (1409–1411)",de:"ca. 2 Jahre (1409–1411)"},ok:1},{t:{pl:"13 lat",de:"13 Jahre"},ok:0},{t:{pl:"jeden dzień",de:"einen Tag"},ok:0}],
+   tip:{pl:"13 lat trwała późniejsza wojna trzynastoletnia (1454–1466).",de:"13 Jahre dauerte der spätere Dreizehnjährige Krieg (1454–1466)."}}]}
+];
+
+const TASKS = [
+ { pts:5, title:{pl:"Postacie",de:"Personen"},
+   parts:[{type:"match", q:{pl:"Dopasuj postacie do opisów.",de:"Ordne die Personen den Beschreibungen zu."},
+     terms:{pl:["Władysław Jagiełło","Witold","Ulrich von Jungingen","Heinrich von Plauen","Konrad Mazowiecki"],de:["Władysław Jagiełło","Vytautas","Ulrich von Jungingen","Heinrich von Plauen","Konrad von Masowien"]},
+     descs:{pl:["obronił Malbork po bitwie","książę, który w 1226 r. sprowadził Krzyżaków","wielki mistrz zakonu, zginął pod Grunwaldem","król Polski","wielki książę litewski"],de:["verteidigte Marienburg nach der Schlacht","Herzog, der 1226 den Orden holte","Hochmeister des Ordens, fiel bei Grunwald","König von Polen","Großfürst von Litauen"]},
+     answer:["D","E","C","A","B"]}],
+   explain:{pl:`<p><b>Rozwiązanie:</b> 1–D, 2–E, 3–C, 4–A, 5–B</p><ul><li><b>Jagiełło</b> – król Polski, <b>Witold</b> – wielki książę Litwy: razem prowadzili wojska.</li><li><b>Ulrich von Jungingen</b> – wielki mistrz, zginął w bitwie.</li><li><b>Heinrich von Plauen</b> – obronił Malbork.</li><li><b>Konrad Mazowiecki</b> – sprowadził zakon w 1226 r.</li></ul>`,
+     de:`<p><b>Lösung:</b> 1–D, 2–E, 3–C, 4–A, 5–B</p><ul><li><b>Jagiełło</b> – König von Polen, <b>Vytautas</b> – Großfürst von Litauen: Sie führten gemeinsam die Heere.</li><li><b>Ulrich von Jungingen</b> – Hochmeister, fiel in der Schlacht.</li><li><b>Heinrich von Plauen</b> – verteidigte Marienburg.</li><li><b>Konrad von Masowien</b> – holte den Orden 1226.</li></ul>`}},
+ { pts:4, title:{pl:"Kolejność wydarzeń",de:"Reihenfolge der Ereignisse"},
+   parts:[{type:"order", q:{pl:"Ułóż wydarzenia w kolejności chronologicznej.",de:"Ordne die Ereignisse zeitlich."},
+     items:{pl:["sprowadzenie Krzyżaków do Prus","unia w Krewie","powstanie na Żmudzi","bitwa pod Grunwaldem","oblężenie Malborka","I pokój toruński"],de:["Der Orden kommt nach Preußen","Union von Krewo","Aufstand in Samogitien","Schlacht bei Grunwald","Belagerung von Marienburg","Erster Frieden von Thorn"]}}],
+   explain:{pl:`<ol><li>1226 – sprowadzenie Krzyżaków</li><li>1385 – unia w Krewie</li><li>maj 1409 – powstanie na Żmudzi</li><li>15 lipca 1410 – Grunwald</li><li>25 lipca – 19 września 1410 – oblężenie Malborka</li><li>1 lutego 1411 – I pokój toruński</li></ol>`,
+     de:`<ol><li>1226 – Der Orden kommt nach Preußen</li><li>1385 – Union von Krewo</li><li>Mai 1409 – Aufstand in Samogitien</li><li>15. Juli 1410 – Grunwald</li><li>25. Juli – 19. Sept. 1410 – Belagerung von Marienburg</li><li>1. Feb. 1411 – Erster Frieden von Thorn</li></ol>`}},
+ { pts:5, title:{pl:"Daty",de:"Jahreszahlen"},
+   parts:[{type:"inputs", q:{pl:"Wpisz rok.",de:"Trage das Jahr ein."},
+     rows:[{pre:{pl:"Konrad Mazowiecki sprowadza Krzyżaków:",de:"Konrad von Masowien holt den Orden:"},ans:["1226"]},{pre:{pl:"unia w Krewie:",de:"Union von Krewo:"},ans:["1385"]},{pre:{pl:"bitwa pod Grunwaldem:",de:"Schlacht bei Grunwald:"},ans:["1410"]},{pre:{pl:"I pokój toruński:",de:"Erster Frieden von Thorn:"},ans:["1411"]},{pre:{pl:"II pokój toruński:",de:"Zweiter Frieden von Thorn:"},ans:["1466"]}]}],
+   explain:{pl:`<p>1226 · 1385 · 1410 · 1411 · 1466</p><p class="note">Sposób na zapamiętanie: Grunwald 1410, a pokój „rok później” – 1411. Drugi pokój toruński po wojnie trzynastoletniej: 1454 + 12 = 1466.</p>`,
+     de:`<p>1226 · 1385 · 1410 · 1411 · 1466</p><p class="note">Merkhilfe: Grunwald 1410, der Frieden „ein Jahr später“ – 1411. Zweiter Frieden nach dem Dreizehnjährigen Krieg: 1454 + 12 = 1466.</p>`}},
+ { pts:5, title:{pl:"Prawda czy fałsz?",de:"Richtig oder falsch?"},
+   parts:[{type:"tf", q:{pl:"Oceń zdania.",de:"Beurteile die Aussagen."},
+     items:[{t:{pl:"Krzyżaków do Prus sprowadził król Polski.",de:"Der polnische König holte den Orden nach Preußen."},ok:false},
+            {t:{pl:"Litwa dostała Żmudź jeszcze przed bitwą.",de:"Litauen bekam Samogitien schon vor der Schlacht."},ok:false},
+            {t:{pl:"Ulrich von Jungingen zginął w bitwie pod Grunwaldem.",de:"Ulrich von Jungingen fiel in der Schlacht bei Grunwald."},ok:true},
+            {t:{pl:"Po bitwie Polacy zdobyli Malbork.",de:"Nach der Schlacht eroberten die Polen Marienburg."},ok:false},
+            {t:{pl:"Jagiełło był królem Polski, a Witold wielkim księciem Litwy.",de:"Jagiełło war König von Polen, Vytautas Großfürst von Litauen."},ok:true}]}],
+   explain:{pl:`<ul><li>Fałsz – sprowadził ich <b>książę Konrad Mazowiecki</b>, nie król.</li><li>Fałsz – Żmudź Litwa dostała <b>po wojnie</b> (1411), i to tylko dożywotnio.</li><li>Prawda.</li><li>Fałsz – Malbork obronił <b>Heinrich von Plauen</b>.</li><li>Prawda.</li></ul>`,
+     de:`<ul><li>Falsch – es war <b>Herzog Konrad von Masowien</b>, nicht der König.</li><li>Falsch – Samogitien bekam Litauen <b>nach dem Krieg</b> (1411), und nur auf Lebenszeit.</li><li>Richtig.</li><li>Falsch – <b>Heinrich von Plauen</b> verteidigte Marienburg erfolgreich.</li><li>Richtig.</li></ul>`}},
+ { pts:3, title:{pl:"Przyczyny wojny",de:"Ursachen des Krieges"},
+   parts:[{type:"multi", q:{pl:"Zaznacz wszystkie przyczyny wielkiej wojny.",de:"Tippe alle Ursachen des Großen Krieges an."},
+     options:[{t:{pl:"spór o ziemię dobrzyńską i Pomorze Gdańskie",de:"Streit um das Dobriner Land und Pommerellen"},ok:1},{t:{pl:"chęć zakonu, by utrzymać Żmudź",de:"der Orden wollte Samogitien behalten"},ok:1},{t:{pl:"śmierć Ulricha von Jungingena",de:"der Tod Ulrichs von Jungingen"},ok:0},{t:{pl:"powstanie na Żmudzi w 1409 r.",de:"der Aufstand in Samogitien 1409"},ok:1},{t:{pl:"budowa mostu w Czerwińsku",de:"der Brückenbau bei Czerwińsk"},ok:0}]}],
+   explain:{pl:`<p><b>Przyczyny:</b> spór o ziemię dobrzyńską i Pomorze, Żmudź, powstanie na Żmudzi (iskra wojny), chęć ograniczenia wpływów zakonu.</p><p>Śmierć Ulricha i most to <b>skutek/część wojny</b>, a nie jej przyczyna.</p>`,
+     de:`<p><b>Ursachen:</b> Streit um das Dobriner Land und Pommerellen, Samogitien, der Aufstand dort (Auslöser), der Wunsch, den Orden zurückzudrängen.</p><p>Ulrichs Tod und die Brücke sind <b>Teil/Folge</b> des Krieges, keine Ursache.</p>`}},
+ { pts:3, title:{pl:"Żmudź",de:"Samogitien"},
+   parts:[
+    {type:"single", q:{pl:"Gdzie leży Żmudź?",de:"Wo liegt Samogitien?"}, options:[{t:{pl:"w północno-zachodniej Litwie",de:"im Nordwesten Litauens"},ok:1},{t:{pl:"na Pomorzu",de:"in Pommern"},ok:0},{t:{pl:"w Czechach",de:"in Böhmen"},ok:0}]},
+    {type:"single", q:{pl:"Dlaczego była ważna dla zakonu?",de:"Warum war es für den Orden wichtig?"}, options:[{t:{pl:"łączyła ziemie zakonu w Prusach i Inflantach",de:"es verband die Ordensgebiete in Preußen und Livland"},ok:1},{t:{pl:"było tam dużo złota",de:"es gab dort viel Gold"},ok:0},{t:{pl:"leżała tam stolica zakonu",de:"dort lag der Hauptsitz des Ordens"},ok:0}]},
+    {type:"single", q:{pl:"Jaką rolę odegrało powstanie na Żmudzi w 1409 roku?",de:"Welche Rolle spielte der Aufstand in Samogitien 1409?"}, options:[{t:{pl:"zakończyło wojnę",de:"er beendete den Krieg"},ok:0},{t:{pl:"było bezpośrednią przyczyną wielkiej wojny",de:"er war der unmittelbare Auslöser des Großen Krieges"},ok:1},{t:{pl:"nie miało znaczenia",de:"er war unwichtig"},ok:0}]}],
+   explain:{pl:`<p>Żmudź – kraina w <b>północno-zachodniej Litwie</b>, „łącznik” między Prusami a Inflantami. W <b>maju 1409</b> wybuchło tam powstanie, Witold je wsparł, Polska stanęła po stronie Litwy – to była <b>iskra wojny</b>.</p>`,
+     de:`<p>Samogitien – Region im <b>Nordwesten Litauens</b>, „Brücke“ zwischen Preußen und Livland. Im <b>Mai 1409</b> brach dort ein Aufstand aus, Vytautas unterstützte ihn, Polen stand zu Litauen – das war der <b>Auslöser des Krieges</b>.</p>`}},
+ { pts:4, title:{pl:"Przebieg bitwy",de:"Der Verlauf der Schlacht"},
+   parts:[
+    {type:"single", q:{pl:"Co oznaczały dwa miecze?",de:"Was bedeuteten die zwei Schwerter?"}, options:[{t:{pl:"prezent na zgodę",de:"ein Versöhnungsgeschenk"},ok:0},{t:{pl:"wyzwanie i prowokację do walki",de:"eine Herausforderung und Provokation zum Kampf"},ok:1},{t:{pl:"kapitulację zakonu",de:"die Kapitulation des Ordens"},ok:0}]},
+    {type:"single", q:{pl:"Jaką pieśń śpiewali Polacy przed bitwą?",de:"Welches Lied sangen die Polen vor der Schlacht?"}, options:[{t:"Rota",ok:0},{t:"Bogurodzica",ok:1},{t:"Mazurek Dąbrowskiego",ok:0}]},
+    {type:"single", q:{pl:"Jak historycy opisują odwrót wojsk litewskich?",de:"Wie beschreiben Historiker den Rückzug der Litauer?"}, options:[{t:{pl:"to na pewno była zdrada",de:"es war sicher Verrat"},ok:0},{t:{pl:"spierają się, czy był to zaplanowany manewr",de:"sie streiten, ob es ein geplantes Manöver war"},ok:1},{t:{pl:"Litwini w ogóle się nie cofali",de:"die Litauer zogen sich gar nicht zurück"},ok:0}]},
+    {type:"single", q:{pl:"Jak skończyła się bitwa?",de:"Wie endete die Schlacht?"}, options:[{t:{pl:"zwycięstwem zakonu",de:"mit einem Sieg des Ordens"},ok:0},{t:{pl:"remisem",de:"unentschieden"},ok:0},{t:{pl:"zwycięstwem sojuszu polsko-litewskiego; wielki mistrz zginął",de:"mit dem Sieg des polnisch-litauischen Bündnisses; der Hochmeister fiel"},ok:1}]}],
+   explain:{pl:`<ul><li><b>Dwa nagie miecze</b> – wyzwanie: „nie chowaj się w lesie, walcz”. Opisał to Jan Długosz.</li><li>Polacy zaśpiewali <b>„Bogurodzicę”</b>.</li><li><b>Odwrót Litwinów</b> – historycy spierają się, czy był planowany.</li><li>Wygrał <b>sojusz polsko-litewski</b>, <b>Ulrich von Jungingen zginął</b>, zdobyto 51 chorągwi.</li></ul>`,
+     de:`<ul><li><b>Zwei blanke Schwerter</b> – Herausforderung: „Versteck dich nicht im Wald, kämpfe“. Überliefert von Jan Długosz.</li><li>Die Polen sangen die <b>„Bogurodzica“</b>.</li><li><b>Rückzug der Litauer</b> – umstritten, ob geplant.</li><li>Sieger: <b>polnisch-litauisches Bündnis</b>, <b>Ulrich von Jungingen fiel</b>, 51 Banner wurden erbeutet.</li></ul>`}},
+ { pts:4, title:{pl:"I pokój toruński",de:"Erster Frieden von Thorn"},
+   parts:[
+    {type:"multi", q:{pl:"Co ustalono w I pokoju toruńskim? Zaznacz wszystkie.",de:"Was wurde im Ersten Frieden von Thorn vereinbart? Tippe alle an."}, options:[{t:{pl:"Polska odzyskała ziemię dobrzyńską",de:"Polen bekam das Dobriner Land zurück"},ok:1},{t:{pl:"Litwa dostała Żmudź dożywotnio (na czas życia Jagiełły i Witolda)",de:"Litauen bekam Samogitien auf Lebenszeit (von Jagiełło und Vytautas)"},ok:1},{t:{pl:"Gdańsk przeszedł do Polski",de:"Danzig kam zu Polen"},ok:0},{t:{pl:"zakon zapłacił odszkodowanie za jeńców",de:"der Orden zahlte Lösegeld für Gefangene"},ok:1},{t:{pl:"Malbork przeszedł do Polski",de:"Marienburg kam zu Polen"},ok:0}]},
+    {type:"single", q:{pl:"Kiedy podpisano I pokój toruński?",de:"Wann wurde der Erste Frieden von Thorn geschlossen?"}, options:[{t:{pl:"15 lipca 1410",de:"15. Juli 1410"},ok:0},{t:{pl:"1 lutego 1411",de:"1. Februar 1411"},ok:1},{t:"1466",ok:0}]},
+    {type:"single", q:{pl:"Dlaczego mówimy, że to nie było pełne zwycięstwo?",de:"Warum war es kein vollständiger Sieg?"}, options:[{t:{pl:"bo Pomorze Gdańskie z Gdańskiem zostało przy zakonie",de:"weil Pommerellen mit Danzig beim Orden blieb"},ok:1},{t:{pl:"bo Polska przegrała bitwę",de:"weil Polen die Schlacht verlor"},ok:0},{t:{pl:"bo Litwa przeszła na stronę zakonu",de:"weil Litauen zum Orden wechselte"},ok:0}]}],
+   explain:{pl:`<p><b>1 lutego 1411, Toruń.</b> Polska: ziemia dobrzyńska. Litwa: Żmudź dożywotnio. Zakon: zatrzymał Pomorze Gdańskie z Gdańskiem, ziemię chełmińską i Malbork, zapłacił <b>100 000 kop groszy praskich</b> za jeńców.</p><p class="note">Wielki sukces wojskowy, ale nie pełne zwycięstwo terytorialne – Gdańsk Polska dostała dopiero w 1466 r.</p>`,
+     de:`<p><b>1. Februar 1411, Thorn.</b> Polen: Dobriner Land. Litauen: Samogitien auf Lebenszeit. Orden: behielt Pommerellen mit Danzig, Kulmerland und Marienburg, zahlte <b>100 000 Schock Prager Groschen</b> für die Gefangenen.</p><p class="note">Großer militärischer Erfolg, aber kein vollständiger territorialer Sieg – Danzig kam erst 1466 zu Polen.</p>`}},
+ { pts:4, title:{pl:"Nazwy miejsc",de:"Ortsnamen"},
+   parts:[{type:"match", q:{pl:"Dopasuj nazwy niemieckie do polskich.",de:"Ordne die deutschen den polnischen Namen zu."},
+     terms:{all:["Marienburg","Thorn","Danzig","Tannenberg","Gilgenburg","Elbing","Königsberg","Weichsel"]},
+     descs:{all:["Stębark","Królewiec","Toruń","Wisła","Gdańsk","Dąbrówno","Malbork","Elbląg"]},
+     answer:["G","C","E","A","F","H","B","D"]}],
+   explain:{all:`<p>Marienburg = Malbork · Thorn = Toruń · Danzig = Gdańsk · Tannenberg = Stębark · Gilgenburg = Dąbrówno · Elbing = Elbląg · Königsberg = Królewiec (Kaliningrad) · Weichsel = Wisła</p>`}},
+ { pts:3, title:{pl:"Pamięć i historyk",de:"Erinnerung und Historiker"},
+   parts:[
+    {type:"single", q:{pl:"Kto namalował „Bitwę pod Grunwaldem”?",de:"Wer malte „Bitwa pod Grunwaldem“?"}, options:[{t:"Henryk Sienkiewicz",ok:0},{t:"Jan Matejko",ok:1},{t:"Jan Długosz",ok:0}]},
+    {type:"single", q:{pl:"Kto napisał „Krzyżaków”?",de:"Wer schrieb „Krzyżacy“?"}, options:[{t:"Henryk Sienkiewicz",ok:1},{t:"Jan Matejko",ok:0},{t:"Władysław Jagiełło",ok:0}]},
+    {type:"multi", q:{pl:"Które informacje są niepewne? Zaznacz wszystkie.",de:"Welche Angaben sind unsicher? Tippe alle an."}, options:[{t:{pl:"dokładna liczba żołnierzy",de:"die genaue Zahl der Soldaten"},ok:1},{t:{pl:"data bitwy",de:"das Datum der Schlacht"},ok:0},{t:{pl:"szczegóły historii dwóch mieczy",de:"Details der Geschichte von den zwei Schwertern"},ok:1},{t:{pl:"kto wygrał",de:"wer gewann"},ok:0}]}],
+   explain:{pl:`<ul><li><b>Jan Matejko</b> – obraz (1878). <b>Henryk Sienkiewicz</b> – „Krzyżacy” (1900).</li><li>Niepewne: liczba żołnierzy, straty, odwrót Litwinów, szczegóły historii mieczy. Pewne: data (15.07.1410), miejsce, zwycięzca.</li></ul>`,
+     de:`<ul><li><b>Jan Matejko</b> – Gemälde (1878). <b>Henryk Sienkiewicz</b> – „Krzyżacy“ (1900).</li><li>Unsicher: Truppenzahl, Verluste, Rückzug der Litauer, Details zu den Schwertern. Sicher: Datum (15.07.1410), Ort, Sieger.</li></ul>`}}
+];
+
+
+const NT = TASKS.length, TOTAL = TASKS.reduce((s,t)=>s+t.pts,0);
+const KEY = "grunwald-state-v1";
+let S = null;
+function fresh(){ return { view:"home", card:0, unit:0, cur:0, ans:{}, perm:{}, qc:{}, solved:{}, submitted:false, score:{} }; }
+try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e) { S = null; }
+if (!S || typeof S !== "object" || !S.ans || !S.view) S = fresh();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const tk = (ti,pi) => "t"+ti+"_"+pi, uk = (ui,qi) => "u"+ui+"_"+qi;
+function perm(key, n){
+  if (!S.perm[key] || S.perm[key].length !== n){
+    const a = [...Array(n).keys()];
+    for (let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    S.perm[key] = a;
+  }
+  return S.perm[key];
+}
+const norm = s => String(s||"").toUpperCase().replace(/[\s.,'’_]/g,"").replace(/^0+(?=.)/,"");
+
+// ---------- scoring ----------
+function partResult(p, a){
+  if (p.type === "match"){ let g=0; p.answer.forEach((x,i)=>{ if(a && a[i]===x) g++; }); return [g,p.answer.length]; }
+  if (p.type === "inputs"){ let g=0; p.rows.forEach((r,i)=>{ const v=norm(a&&a[i]); if(r.ans.map(norm).includes(v)||(r.alt||[]).map(norm).includes(v)) g++; }); return [g,p.rows.length]; }
+  if (p.type === "tf"){ let g=0; p.items.forEach((it,i)=>{ if(a && a[i]===it.ok) g++; }); return [g,p.items.length]; }
+  if (p.type === "single"){ return [a!=null && p.options[a] && p.options[a].ok ? 1:0, 1]; }
+  if (p.type === "multi"){ const sel=new Set(a||[]); const ok=p.options.every((o,i)=>!!o.ok===sel.has(i)); return [ok?1:0,1]; }
+  if (p.type === "order"){ const n=L(p.items).length; let g=0; (a||[]).forEach((x,i)=>{ if(x===i) g++; }); return [g,n]; }
+  return [0,1];
+}
+const isRight = (p,a) => { const [g,t]=partResult(p,a); return g===t; };
+function hasAnswer(p,a){
+  if (a==null) return false;
+  if (Array.isArray(a)) return a.some(x => x!=="" && x!=null);
+  return true;
+}
+function taskScore(ti){
+  const t=TASKS[ti]; let g=0,tot=0;
+  t.parts.forEach((p,pi)=>{ const [a,b]=partResult(p, S.ans[tk(ti,pi)]); g+=a/b; tot+=1; });
+  return Math.round(t.pts * g / tot * 2) / 2;
+}
+const taskAnswered = ti => TASKS[ti].parts.some((p,pi)=>hasAnswer(p, S.ans[tk(ti,pi)]));
+const totalScore = () => TASKS.reduce((s,t,i)=> s + (S.submitted ? (S.score[i]||0) : 0), 0);
+const unitSolved = ui => UNITS[ui].qs.filter((q,qi)=>S.solved[uk(ui,qi)]).length;
+const unitDone = ui => unitSolved(ui) === UNITS[ui].qs.length;
+const allUnitsDone = () => UNITS.every((u,i)=>unitDone(i));
+const exTotal = UNITS.reduce((s,u)=>s+u.qs.length,0);
+const exSolved = () => UNITS.reduce((s,u,i)=>s+unitSolved(i),0);
+const fmt = n => (Math.round(n*2)/2).toLocaleString(lang==="pl"?"pl-PL":"de-DE");
+
+// ---------- render helpers ----------
+const $ = id => document.getElementById(id);
+const go = (patch) => { Object.assign(S, patch); save(); render(); window.scrollTo({top:0}); };
+function btn(txt, cls, fn){ const b=document.createElement("button"); b.type="button"; b.className="btn "+(cls||""); b.textContent=txt; b.onclick=fn; return b; }
+function navBtn(nav, txt, cls, fn, label){ const b=document.createElement("button"); b.type="button"; b.textContent=txt; if(cls) b.className=cls; if(label) b.setAttribute("aria-label",label); b.onclick=fn; nav.appendChild(b); return b; }
+
+function renderHeader(){
+  document.documentElement.lang = lang;
+  $("title").innerHTML = `${esc(L(UI.title))}<small>${esc(L(UI.sub))}</small>`;
+  $("lang-pl").setAttribute("aria-pressed", lang==="pl"); $("lang-de").setAttribute("aria-pressed", lang==="de");
+  const sc=$("score");
+  if (S.view==="test" && S.submitted) sc.textContent = `${L(UI.testL)}: ${fmt(totalScore())} / ${TOTAL} ${L(UI.pts)}`;
+  else if (S.view==="test") sc.textContent = `${L(UI.testL)}`;
+  else sc.textContent = `${L(UI.exProg)}: ${exSolved()} / ${exTotal}`;
+  const nav=$("nav"); nav.innerHTML=""; nav.hidden = S.view==="home";
+  if (S.view==="home") return;
+  navBtn(nav, "☰ "+L(UI.menu), "res", ()=>go({view:"home"}));
+  if (S.view==="cards"){
+    CARDS.forEach((c,i)=>navBtn(nav, i+1, S.card===i?"cur":"", ()=>go({card:i}), `${L(UI.card)} ${i+1}`));
+  } else if (S.view==="unit"){
+    UNITS.forEach((u,i)=>{
+      let cls = S.unit===i ? "cur" : "";
+      if (unitDone(i)) cls+=" done-ok"; else if (unitSolved(i)>0) cls+=" done-part";
+      navBtn(nav, i+1, cls, ()=>go({unit:i}), `${L(UI.exercise)} ${i+1}`);
+    });
+  } else {
+    TASKS.forEach((t,i)=>{
+      let cls = S.cur===i ? "cur" : "";
+      if (S.submitted) cls += S.score[i]===t.pts ? " done-ok" : " done-part";
+      else if (taskAnswered(i)) cls += " answered";
+      navBtn(nav, i+1, cls, ()=>go({cur:i}), `${L(UI.task)} ${i+1}`);
+    });
+    navBtn(nav, S.submitted?L(UI.result):L(UI.submit), "res"+(S.cur===NT?" cur":""), ()=>go({cur:NT}));
+  }
+}
+
+function optBtn(html, cls, on, onClick, disabled){
+  const b=document.createElement("button"); b.type="button"; b.className="opt "+cls+(on?" on":""); b.disabled=!!disabled;
+  b.setAttribute("aria-pressed", on?"true":"false");
+  b.innerHTML = `<span class="mk">${on?"✓":""}</span><span style="min-width:0;flex:1">${html}</span>`;
+  b.onclick=onClick; return b;
+}
+
+function renderPart(key, p, box, checked){
+  let a=S.ans[key];
+  const wrap=document.createElement("div"); wrap.className="part";
+  if (p.q) wrap.insertAdjacentHTML("beforeend", `<div class="q">${esc(L(p.q))}</div>`);
+  const set = v => { S.ans[key]=v; save(); render(); };
+
+  if (p.type==="single" || p.type==="multi"){
+    const multi = p.type==="multi";
+    const holder=document.createElement("div"); holder.className="opts";
+    perm(key, p.options.length).forEach(i=>{
+      const o=p.options[i]; const on = multi ? (a||[]).includes(i) : a===i;
+      let cls = multi ? "" : "radio";
+      if (checked){ if (on && o.ok) cls+=" is-ok"; else if (on && !o.ok) cls+=" is-bad"; else if (!on && o.ok) cls+=" miss"; }
+      holder.appendChild(optBtn(esc(L(o.t)), cls, on, ()=>{
+        if (multi){ const s=new Set(a||[]); s.has(i)?s.delete(i):s.add(i); set([...s]); } else set(i);
+      }, checked));
+    });
+    wrap.appendChild(holder);
+  }
+  else if (p.type==="tf"){
+    const holder=document.createElement("div"); holder.className="tfl";
+    p.items.forEach((it,i)=>{
+      const row=document.createElement("div"); row.className="tfrow";
+      const cur = a ? a[i] : undefined;
+      if (checked) row.classList.add(cur===it.ok ? "is-ok" : "is-bad");
+      row.insertAdjacentHTML("beforeend", `<span class="tft">${esc(L(it.t))}</span>`);
+      const bs=document.createElement("div"); bs.className="tfb";
+      [true,false].forEach((v,j)=>{
+        const b=document.createElement("button"); b.type="button"; b.textContent=PF[lang][j];
+        b.className = cur===v ? "on" : ""; b.disabled=checked; b.setAttribute("aria-pressed", cur===v?"true":"false");
+        b.onclick=()=>{ const nv=(a||Array(p.items.length).fill(null)).slice(); nv[i]=v; set(nv); };
+        bs.appendChild(b);
+      });
+      row.appendChild(bs);
+      if (checked && cur!==it.ok) row.insertAdjacentHTML("beforeend", `<span class="fix">→ ${esc(PF[lang][it.ok?0:1])}</span>`);
+      holder.appendChild(row);
+    });
+    wrap.appendChild(holder);
+  }
+  else if (p.type==="match"){
+    const terms=L(p.terms), descs=L(p.descs), n=terms.length;
+    wrap.insertAdjacentHTML("beforeend", `<div class="match"><ol>${terms.map((t,i)=>`<li><b>${i+1})</b><span>${esc(t)}</span></li>`).join("")}</ol><ul>${descs.map((d,i)=>`<li><b>${LET[i]}.</b><span>${esc(d)}</span></li>`).join("")}</ul></div>`);
+    const g=document.createElement("div"); g.className="mgrid"; g.style.setProperty("--n", n);
+    for (let i=0;i<n;i++){
+      const c=document.createElement("div"); c.innerHTML=`<span>${i+1}</span>`;
+      const sel=document.createElement("select"); sel.id=`${key}_m${i}`; sel.setAttribute("aria-label", `${i+1}`); sel.disabled=checked;
+      sel.innerHTML = `<option value="">–</option>` + LET.slice(0,descs.length).split("").map(x=>`<option${a&&a[i]===x?" selected":""}>${x}</option>`).join("");
+      if (checked) sel.className = (a&&a[i]===p.answer[i]) ? "is-ok" : "is-bad";
+      sel.onchange=()=>{ const v=(a||Array(n).fill("")).slice(); v[i]=sel.value; S.ans[key]=v; a=v; save(); renderHeader(); };
+      c.appendChild(sel); g.appendChild(c);
+    }
+    wrap.appendChild(g);
+    if (checked && !isRight(p,a)) wrap.insertAdjacentHTML("beforeend", `<div class="fix">${L(UI.correctIs)} ${p.answer.map((x,i)=>`${i+1}–${x}`).join(", ")}</div>`);
+  }
+  else if (p.type==="inputs"){
+    const g=document.createElement("div"); g.className="opts";
+    p.rows.forEach((r,i)=>{
+      const row=document.createElement("div"); row.className="inrow";
+      if (r.pre) row.insertAdjacentHTML("beforeend", `<span>${esc(L(r.pre))}</span>`);
+      const inp=document.createElement("input"); inp.id=`${key}_i${i}`; inp.inputMode="numeric"; inp.autocomplete="off"; inp.spellcheck=false;
+      inp.value=(a&&a[i])||""; inp.disabled=checked; inp.placeholder="…";
+      inp.oninput=()=>{ const v=(a||Array(p.rows.length).fill("")).slice(); v[i]=inp.value; S.ans[key]=v; a=v; save(); };
+      inp.onblur=()=>renderHeader();
+      row.appendChild(inp);
+      if (checked){
+        const v=norm(a&&a[i]); const main=r.ans.map(norm).includes(v); const alt=(r.alt||[]).map(norm).includes(v);
+        inp.className = (main||alt) ? "is-ok" : "is-bad";
+        if (alt) row.insertAdjacentHTML("beforeend", `<span class="fix">✓ (${L(UI.also)} ${r.show||r.ans[0]})</span>`);
+        else if (!main) row.insertAdjacentHTML("beforeend", `<span class="fix">→ ${r.show||r.ans[0]}</span>`);
+      }
+      g.appendChild(row);
+    });
+    wrap.appendChild(g);
+  }
+  else if (p.type==="order"){
+    const items=L(p.items); const seq=a||[]; const pm=perm(key, items.length);
+    wrap.insertAdjacentHTML("beforeend", `<div class="section-label">${esc(L(UI.yourOrder))}</div>`);
+    const list=document.createElement("div"); list.className="order-list";
+    if (!seq.length) list.innerHTML=`<div class="empty">${esc(L(UI.none))}</div>`;
+    seq.forEach((x,pos)=>{
+      let cls=""; if (checked) cls = x===pos ? "is-ok" : "is-bad";
+      const b=optBtn(esc(items[x]), cls, false, ()=>{ set(seq.filter((_,j)=>j!==pos)); }, checked);
+      b.querySelector(".mk").textContent=pos+1; list.appendChild(b);
+    });
+    wrap.appendChild(list);
+    if (!checked){
+      const rest=pm.filter(x=>!seq.includes(x));
+      if (rest.length){
+        wrap.insertAdjacentHTML("beforeend", `<div class="section-label">${esc(L(UI.tapOrder))}</div>`);
+        const pool=document.createElement("div"); pool.className="order-pool";
+        rest.forEach(x=>{ const b=optBtn(esc(items[x]), "", false, ()=>set([...seq,x])); b.querySelector(".mk").textContent="+"; pool.appendChild(b); });
+        wrap.appendChild(pool);
+      }
+      if (seq.length){ const c=btn(L(UI.clear),"",()=>set([])); c.style.alignSelf="flex-start"; wrap.appendChild(c); }
+    } else if (!isRight(p,a)) {
+      wrap.insertAdjacentHTML("beforeend", `<div class="fix">${L(UI.correctIs)} ${items.map((t,i)=>`${i+1}. ${esc(t)}`).join(" · ")}</div>`);
+    }
+  }
+  box.appendChild(wrap);
+}
+
+// ---------- views ----------
+const cardHTML = i => `<div class="lcard">${L(CARDS[i].b)}</div>`;
+
+function renderHome(){
+  const box=document.createElement("div"); box.style.cssText="display:flex;flex-direction:column;gap:16px";
+  const c0=document.createElement("section"); c0.className="card";
+  c0.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.step0))}</h2><div class="pts">${CARDS.length}</div></div><p style="margin:0;color:var(--muted)">${esc(L(UI.step0t))}</p>`);
+  const cl=document.createElement("div"); cl.className="cardlist";
+  CARDS.forEach((c,i)=>{ const b=document.createElement("button"); b.type="button"; b.className="chipc"; b.innerHTML=`<b>${i+1}</b> ${esc(L(c.t))}`; b.onclick=()=>go({view:"cards",card:i}); cl.appendChild(b); });
+  c0.appendChild(cl);
+  const a0=document.createElement("div"); a0.className="actions"; a0.appendChild(btn(L(UI.readCards),"primary",()=>go({view:"cards",card:0}))); c0.appendChild(a0);
+  box.appendChild(c0);
+
+  const c1=document.createElement("section"); c1.className="card";
+  c1.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.step1))}</h2><div class="pts">${exSolved()} / ${exTotal}</div></div><p style="margin:0;color:var(--muted)">${esc(L(UI.step1t))}</p>`);
+  const grid=document.createElement("div"); grid.className="units";
+  UNITS.forEach((u,i)=>{
+    const s=unitSolved(i), n=u.qs.length;
+    const b=document.createElement("button"); b.type="button"; b.className="unit"+(s===n?" done":"");
+    b.innerHTML=`<span class="un">${s===n?"✓":i+1}</span><span class="ut">${esc(L(u.title))}</span><span class="up"><i style="width:${Math.round(s/n*100)}%"></i></span><span class="uc">${s} / ${n}</span>`;
+    b.onclick=()=>go({view:"unit", unit:i});
+    grid.appendChild(b);
+  });
+  c1.appendChild(grid); box.appendChild(c1);
+
+  const c2=document.createElement("section"); c2.className="card testcard";
+  const done=allUnitsDone();
+  c2.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.step2))}</h2><div class="pts">${S.submitted?`${fmt(totalScore())} / ${TOTAL} ${L(UI.pts)}`:`${TOTAL} ${L(UI.pts)}`}</div></div><p style="margin:0;color:var(--muted)">${esc(L(UI.step2t))}</p><p class="note" style="margin:0">${esc(done?L(UI.ready):L(UI.testHint))}</p>`);
+  const act=document.createElement("div"); act.className="actions";
+  const started = TASKS.some((t,i)=>taskAnswered(i));
+  act.appendChild(btn(S.submitted?L(UI.showRes):(started?L(UI.contTest):L(UI.startTest)), done||started||S.submitted?"primary":"", ()=>go({view:"test", cur:S.submitted?NT:(started?S.cur:0)})));
+  c2.appendChild(act); box.appendChild(c2);
+
+  const reset=btn(L(UI.resetAll),"",null); reset.style.alignSelf="flex-start";
+  let armed=false; reset.onclick=()=>{ if(!armed){ armed=true; reset.textContent=L(UI.sure); reset.classList.add("primary"); return; } S=fresh(); save(); render(); };
+  box.appendChild(reset);
+  return box;
+}
+
+function renderCard(ci){
+  const card=document.createElement("section"); card.className="card";
+  card.insertAdjacentHTML("beforeend", `<div class="thead"><h2><span>${L(UI.card)} ${ci+1}.</span>${esc(L(CARDS[ci].t))}</h2><div class="pts">${ci+1} / ${CARDS.length}</div></div>${cardHTML(ci)}`);
+  const act=document.createElement("div"); act.className="actions";
+  if (ci>0) act.appendChild(btn(L(UI.prev),"",()=>go({card:ci-1})));
+  if (ci<CARDS.length-1) act.appendChild(btn(L(UI.next),"primary",()=>go({card:ci+1})));
+  else act.appendChild(btn(L(UI.toExercises),"primary",()=>go({view:"unit",unit:0})));
+  card.appendChild(act);
+  return card;
+}
+
+function renderUnit(ui){
+  const u=UNITS[ui];
+  const card=document.createElement("section"); card.className="card";
+  card.insertAdjacentHTML("beforeend", `<div class="thead"><h2><span>${L(UI.exercise)} ${ui+1}.</span>${esc(L(u.title))}</h2><div class="pts">${unitSolved(ui)} / ${u.qs.length}</div></div>`);
+  if (u.cards && u.cards.length){
+    card.insertAdjacentHTML("beforeend", `<details class="cards"><summary>📖 ${esc(L(UI.cardsHere))}</summary>${u.cards.map(i=>`<h3>${esc(L(CARDS[i].t))}</h3>${cardHTML(i)}`).join("")}</details>`);
+  }
+  u.qs.forEach((q,qi)=>{
+    const key=uk(ui,qi), checked=!!S.qc[key];
+    const qb=document.createElement("div"); qb.className="qbox"+(checked?(isRight(q,S.ans[key])?" ok":" bad"):"");
+    qb.insertAdjacentHTML("beforeend", `<div class="qn">${qi+1}</div>`);
+    const inner=document.createElement("div"); inner.className="qin";
+    renderPart(key, q, inner, checked);
+    if (checked){
+      const right=isRight(q,S.ans[key]);
+      inner.insertAdjacentHTML("beforeend", `<div class="verdict ${right?"ok":"bad"}">${right?"✓ "+esc(L(UI.good)):"✗ "+esc(L(UI.notYet))}</div><p class="tip"><b>${esc(L(UI.tipL))}</b> ${esc(L(q.tip))}</p>`);
+      if (!right){ const r=btn(L(UI.tryAgain),"",()=>{ delete S.qc[key]; delete S.ans[key]; delete S.perm[key]; save(); render(); }); r.style.alignSelf="flex-start"; inner.appendChild(r); }
+    } else {
+      const c=btn(L(UI.check),"primary",()=>{ S.qc[key]=true; if (isRight(q,S.ans[key])) S.solved[key]=true; save(); render(); });
+      c.style.alignSelf="flex-start"; inner.appendChild(c);
+    }
+    qb.appendChild(inner); card.appendChild(qb);
+  });
+  if (unitDone(ui)) card.insertAdjacentHTML("beforeend", `<div class="verdict ok">✓ ${esc(L(UI.unitDone))}</div>`);
+  const act=document.createElement("div"); act.className="actions";
+  if (ui>0) act.appendChild(btn(L(UI.prev),"",()=>go({unit:ui-1})));
+  if (ui<UNITS.length-1) act.appendChild(btn(L(UI.nextUnit), unitDone(ui)?"primary":"", ()=>go({unit:ui+1})));
+  else act.appendChild(btn(L(UI.toTest), "primary", ()=>go({view:"home"})));
+  card.appendChild(act);
+  return card;
+}
+
+function renderTask(ti){
+  const t=TASKS[ti], checked=S.submitted;
+  const card=document.createElement("section"); card.className="card";
+  card.insertAdjacentHTML("beforeend", `<div class="thead"><h2><span>${ti+1}.</span>${esc(L(t.title))}</h2><div class="pts">${checked?fmt(S.score[ti]):"……"} / ${t.pts} ${L(UI.pts)}</div></div>`);
+  t.parts.forEach((p,pi)=>renderPart(tk(ti,pi),p,card,checked));
+  if (checked){
+    const sc=S.score[ti]; const cls = sc===t.pts ? "ok" : sc>0 ? "part" : "bad";
+    card.insertAdjacentHTML("beforeend", `<div class="verdict ${cls}">${cls==="ok"?"✓":cls==="part"?"◐":"✗"} ${esc(L(UI[cls]))} · ${fmt(sc)} / ${t.pts} ${L(UI.pts)}</div>`);
+    card.insertAdjacentHTML("beforeend", `<div class="explain"><h3>${esc(L(UI.explain))}</h3>${L(t.explain)}</div>`);
+  }
+  const act=document.createElement("div"); act.className="actions";
+  if (ti>0) act.appendChild(btn(L(UI.prev),"",()=>go({cur:ti-1})));
+  act.appendChild(btn(ti<NT-1?L(UI.next):(checked?L(UI.result):L(UI.finish)), "primary", ()=>go({cur:ti+1})));
+  card.appendChild(act);
+  return card;
+}
+
+function renderTestEnd(){
+  const card=document.createElement("section"); card.className="card";
+  if (!S.submitted){
+    card.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.submitTitle))}</h2></div><p style="margin:0">${esc(L(UI.submitText))}</p>`);
+    let rows=""; TASKS.forEach((t,i)=>{ const a=taskAnswered(i); rows+=`<tr><td>${i+1}. ${esc(L(t.title))}</td><td style="color:${a?"var(--ok)":"var(--bad)"};font-family:var(--f-body)">${a?"✓ "+esc(L(UI.answered)):"○ "+esc(L(UI.open))}</td></tr>`; });
+    card.insertAdjacentHTML("beforeend", `<table class="restable">${rows}</table>`);
+    const act=document.createElement("div"); act.className="actions";
+    act.appendChild(btn(L(UI.prev),"",()=>go({cur:NT-1})));
+    const sb=btn(L(UI.submit),"primary",null); let armed=false;
+    sb.onclick=()=>{ if(!armed){ armed=true; sb.textContent=L(UI.submitSure); return; } S.submitted=true; TASKS.forEach((t,i)=>{ S.score[i]=taskScore(i); }); go({cur:NT}); };
+    act.appendChild(sb); card.appendChild(act);
+    return card;
+  }
+  const tot=totalScore();
+  card.insertAdjacentHTML("beforeend", `<div class="section-label">${esc(L(UI.resIntro))}</div><div class="big">${fmt(tot)} <span style="font-size:1.4rem;color:var(--muted)">/ ${TOTAL} ${L(UI.pts)}</span></div><div class="bar2"><i style="width:${Math.round(tot/TOTAL*100)}%"></i></div>`);
+  let rows=""; TASKS.forEach((t,i)=>{ rows+=`<tr><td>${i+1}. ${esc(L(t.title))}</td><td>${fmt(S.score[i])} / ${t.pts}</td></tr>`; });
+  card.insertAdjacentHTML("beforeend", `<table class="restable">${rows}</table><p class="note" style="margin:0">${esc(L(UI.seeExpl))}</p>`);
+  const act=document.createElement("div"); act.className="actions";
+  const nb=btn(L(UI.newTest),"",null); let armed=false;
+  nb.onclick=()=>{ if(!armed){ armed=true; nb.textContent=L(UI.sure); nb.classList.add("primary"); return; }
+    Object.keys(S.ans).forEach(k2=>{ if(k2[0]==="t") delete S.ans[k2]; }); Object.keys(S.perm).forEach(k2=>{ if(k2[0]==="t") delete S.perm[k2]; });
+    S.submitted=false; S.score={}; go({cur:0}); };
+  act.appendChild(btn(L(UI.menu),"",()=>go({view:"home"}))); act.appendChild(nb); card.appendChild(act);
+  return card;
+}
+
+function render(){
+  renderHeader();
+  const m=$("main"); m.innerHTML="";
+  if (S.view==="home") m.appendChild(renderHome());
+  else if (S.view==="cards") m.appendChild(renderCard(Math.min(S.card||0, CARDS.length-1)));
+  else if (S.view==="unit") m.appendChild(renderUnit(Math.min(S.unit||0, UNITS.length-1)));
+  else m.appendChild(S.cur>=NT ? renderTestEnd() : renderTask(S.cur));
+}
+const setLang = l => { lang=l; try{localStorage.setItem("grunwald-lang",lang);}catch(e){} render(); };
+$("lang-pl").onclick=()=>setLang("pl");
+$("lang-de").onclick=()=>setLang("de");
+render();
+})();
+</script>
+</body></html>

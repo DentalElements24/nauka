@@ -1,0 +1,723 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Komunizm · Trening</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one task per screen, like a worksheet on graph paper; tab strip of task numbers on top, big touch targets for a tablet */
+:root{
+  --bg:#EDF1F6; --grid:#DCE3EC; --panel:#FFFFFF; --ink:#17223A; --muted:#5A6781; --line:#C9D2DF;
+  --accent:#2C55D8; --accent-soft:#E3EAFD; --ok:#17845A; --ok-soft:#DDF3E8; --bad:#C2412A; --bad-soft:#FBE3DD;
+  --code-bg:#F4F6FA; --sel:#2C55D8; --sel-ink:#FFFFFF; --note:#FFF5D6; --note-ink:#5C4500;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1522; --grid:#18202F; --panel:#172033; --ink:#E6EBF5; --muted:#9AA7C0; --line:#2C3850;
+  --accent:#7D9BFF; --accent-soft:#1F2C50; --ok:#4CC58E; --ok-soft:#123528; --bad:#FF8A70; --bad-soft:#3D1D17;
+  --code-bg:#111A2A; --sel:#7D9BFF; --sel-ink:#0F1522; --note:#3A3115; --note-ink:#F3DE9C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1522; --grid:#18202F; --panel:#172033; --ink:#E6EBF5; --muted:#9AA7C0; --line:#2C3850;
+  --accent:#7D9BFF; --accent-soft:#1F2C50; --ok:#4CC58E; --ok-soft:#123528; --bad:#FF8A70; --bad-soft:#3D1D17;
+  --code-bg:#111A2A; --sel:#7D9BFF; --sel-ink:#0F1522; --note:#3A3115; --note-ink:#F3DE9C; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-size:1.6rem;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font-family:var(--f-body);font-size:.85rem;font-weight:500;color:var(--muted);letter-spacing:0}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.lang button{border:0;background:transparent;color:var(--ink);font:600 1rem var(--f-body);padding:10px 18px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--sel-ink)}
+.score{font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:9px 14px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+nav button{flex:0 0 auto;min-width:48px;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:700 1.05rem var(--f-display);cursor:pointer;position:relative}
+nav button.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+nav button.done-ok{background:var(--ok-soft);border-color:var(--ok)}
+nav button.done-part{background:var(--note);border-color:var(--note-ink)}
+nav button.res{padding:0 14px;font-size:.95rem}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:18px;min-width:0}
+.thead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.thead h2{font-family:var(--f-display);font-size:1.3rem;margin:0;text-wrap:balance}
+.thead h2 span{color:var(--accent);margin-right:6px}
+.pts{font-family:var(--f-mono);color:var(--muted);white-space:nowrap}
+.section-label{font:600 .78rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:10px;min-width:0}
+.q{font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;min-height:52px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.opt .mk{flex:0 0 22px;height:22px;border:2px solid var(--muted);border-radius:6px;margin-top:2px;display:grid;place-items:center;font-size:14px;font-weight:700}
+.opt.radio .mk{border-radius:50%}
+.opt.on{border-color:var(--sel);background:var(--accent-soft)}
+.opt.on .mk{background:var(--sel);border-color:var(--sel);color:var(--sel-ink)}
+.opt.is-ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.miss{border-style:dashed;border-color:var(--ok)}
+.opt:disabled{cursor:default}
+.opt pre{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .opt{width:auto;min-width:110px;justify-content:center}
+pre,.mono{font-family:var(--f-mono);font-size:.92rem}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:12px 14px;margin:0;overflow-x:auto;line-height:1.55}
+.opt pre.code{border-left-width:1px;background:transparent;border:0;padding:0}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px}
+.match ol,.match ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.match li{display:flex;gap:8px}
+.match li b{min-width:26px;color:var(--accent);font-family:var(--f-display)}
+.mgrid{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.mgrid div{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.mgrid div:last-child{border-right:0}
+.mgrid span{text-align:center;font:700 1rem var(--f-display);padding:6px 0;border-bottom:1px solid var(--line)}
+.mgrid select{appearance:none;-webkit-appearance:none;border:0;background:var(--panel);color:var(--ink);font:700 1.15rem var(--f-display);text-align:center;text-align-last:center;min-height:52px;width:100%;cursor:pointer}
+.mgrid select.is-ok{background:var(--ok-soft)} .mgrid select.is-bad{background:var(--bad-soft)}
+.inrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:1.05rem}
+.inrow input{font:600 1.05rem var(--f-mono);padding:10px 12px;min-height:48px;width:min(100%,220px);border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.inrow input.is-ok{border-color:var(--ok);background:var(--ok-soft)} .inrow input.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.inrow sub{font-size:.75em}
+.fix{font:600 .9rem var(--f-mono);color:var(--ok)}
+.order-pool,.order-list{display:grid;gap:8px}
+.order-list{counter-reset:s}
+.order-list .opt{counter-increment:s}
+.order-list .opt::before{content:counter(s) ".";font:700 1rem var(--f-display);color:var(--accent);min-width:22px}
+.empty{color:var(--muted);font-style:italic;padding:8px 0}
+.serp{display:grid;gap:10px;font-family:Arial,Helvetica,sans-serif}
+.serp .bar{border:2px solid var(--muted);border-radius:999px;padding:10px 18px;color:var(--muted)}
+.serp .ai{border:2px solid var(--ok);background:var(--ok-soft);border-radius:10px;padding:12px 16px}
+.serp .ai b{display:block;margin-bottom:4px}
+.serp .res{border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+.serp .res .t{color:var(--accent);font-size:1.05rem}
+.serp .res .u{color:var(--ok);font-size:.8rem}
+.serp .res .d{color:var(--muted);font-size:.9rem}
+.serp .num{font:700 .75rem var(--f-body);background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:1px 7px;margin-right:6px}
+.tablewrap{overflow-x:auto}
+table.sheet{border-collapse:collapse;font-size:.88rem;min-width:560px}
+table.sheet th,table.sheet td{border:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}
+table.sheet th{background:var(--code-bg);font-weight:600;color:var(--muted)}
+table.sheet td.hl{background:var(--accent-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:50px;padding:0 22px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 1rem var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--sel-ink)}
+.btn:focus-visible,.opt:focus-visible,nav button:focus-visible,select:focus-visible,input:focus-visible,.lang button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.verdict{display:flex;align-items:center;gap:10px;font:700 1.1rem var(--f-display);padding:12px 16px;border-radius:10px}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)} .verdict.part{background:var(--note);color:var(--note-ink)} .verdict.bad{background:var(--bad-soft);color:var(--bad)}
+.explain{border-top:2px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.explain h3{font-family:var(--f-display);margin:0;font-size:1.15rem}
+.explain p,.explain ul,.explain ol{margin:0}
+.explain li{margin:4px 0}
+.explain code{font-family:var(--f-mono);background:var(--code-bg);padding:1px 5px;border-radius:4px;font-size:.9em}
+.note{background:var(--note);color:var(--note-ink);border-radius:8px;padding:10px 14px}
+.pc{font:600 .8rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:3px 10px;align-self:flex-start}
+.restable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.restable td{padding:10px 6px;border-bottom:1px solid var(--line)}
+.restable td:last-child{text-align:right;font-family:var(--f-mono);font-weight:600}
+.big{font:700 3rem var(--f-display);letter-spacing:-.02em}
+.bar2{height:14px;border-radius:7px;background:var(--code-bg);border:1px solid var(--line);overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--accent)}
+@media (max-width:640px){.match{grid-template-columns:1fr}.mgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.mgrid div:nth-child(4){border-right:0}.mgrid div:nth-child(-n+4){border-bottom:1px solid var(--line)}}
+nav button.answered{border-color:var(--accent);color:var(--accent)}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.unit{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:6px 12px;align-items:center;text-align:left;padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;min-height:76px}
+.unit .un{grid-row:1/3;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font:700 1.15rem var(--f-display)}
+.unit.done{border-color:var(--ok)} .unit.done .un{background:var(--ok);color:var(--sel-ink)}
+.unit .ut{grid-column:2;grid-row:1;font-weight:600;line-height:1.3;min-width:0}
+.unit .uc{grid-column:3;grid-row:1;white-space:nowrap;font:600 .85rem var(--f-mono);color:var(--muted)}
+.unit .up{grid-column:2/4;grid-row:2;height:8px;border-radius:4px;background:var(--code-bg);border:1px solid var(--line);overflow:hidden}
+.unit .up i{display:block;height:100%;background:var(--ok)}
+.testcard{border-color:var(--accent);border-width:2px}
+.qbox{display:flex;gap:12px;padding:14px;border:1.5px solid var(--line);border-radius:12px;min-width:0}
+.qbox.ok{border-color:var(--ok)} .qbox.bad{border-color:var(--bad)}
+.qn{flex:0 0 30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 .95rem var(--f-display)}
+.qbox.ok .qn{background:var(--ok);color:var(--sel-ink)}
+.qin{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.tip{margin:0;background:var(--note);color:var(--note-ink);border-radius:8px;padding:10px 14px}
+@media (prefers-reduced-motion:no-preference){.opt,.btn,nav button{transition:background .15s,border-color .15s}}
+.lcard img.map{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+.lcard{display:flex;flex-direction:column;gap:10px;line-height:1.55}
+.lcard p,.lcard ul,.lcard ol{margin:0}.lcard li{margin:4px 0}
+ul.tl{list-style:none;padding:0;border-left:3px solid var(--accent);margin-left:6px}
+ul.tl li{padding:4px 0 4px 14px;position:relative}
+ul.tl li::before{content:"";position:absolute;left:-8px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+table.names{border-collapse:collapse;width:100%}table.names td{padding:8px 6px;border-bottom:1px solid var(--line)}table.names td:first-child{font-weight:600;width:45%}
+details.cards{border:1.5px solid var(--accent);border-radius:12px;padding:10px 14px;background:var(--accent-soft)}
+details.cards summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:32px;display:flex;align-items:center}
+details.cards h3{font-family:var(--f-display);margin:14px 0 6px}
+details.cards .lcard{background:var(--panel);border-radius:8px;padding:12px}
+.cardlist{display:flex;flex-wrap:wrap;gap:8px}
+.chipc{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer;min-height:40px}
+.chipc b{color:var(--accent);margin-right:4px}
+.tfl{display:flex;flex-direction:column;gap:8px}
+.tfrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px}
+.tfrow.is-ok{border-color:var(--ok);background:var(--ok-soft)}.tfrow.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.tft{flex:1 1 240px;min-width:0}
+.tfb{display:flex;gap:6px}
+.tfb button{min-height:44px;min-width:92px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 1rem var(--f-body);cursor:pointer}
+.tfb button.on{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+</style>
+
+</head><body>
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div class="score" id="score"></div>
+      <div class="lang" role="group" aria-label="Język / Sprache">
+        <button id="lang-pl" type="button">PL</button><button id="lang-de" type="button">DE</button>
+      </div>
+    </div>
+  </header>
+  <nav id="nav" aria-label="Nawigacja"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+(function(){
+"use strict";
+let lang = "pl";
+try { lang = localStorage.getItem("komunizm-lang") || "pl"; } catch(e) {}
+const L = o => (o == null ? "" : typeof o === "string" || Array.isArray(o) ? o : (o.all ?? o[lang] ?? o.pl));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const LET = "ABCDEFGHIJ";
+
+const UI = {
+  title:{pl:"Komunizm · trening",de:"Kommunismus · Training"},
+  sub:{pl:"Historia: od Marksa do upadku muru berlińskiego",de:"Geschichte: von Marx bis zum Fall der Mauer"},
+  check:{pl:"Sprawdź",de:"Prüfen"},
+  next:{pl:"Dalej →",de:"Weiter →"}, prev:{pl:"← Wstecz",de:"← Zurück"},
+  result:{pl:"Wynik",de:"Ergebnis"}, explain:{pl:"Wyjaśnienie",de:"Erklärung"},
+  ok:{pl:"Świetnie, wszystko dobrze!",de:"Super, alles richtig!"},
+  part:{pl:"Częściowo dobrze",de:"Teilweise richtig"}, bad:{pl:"Jeszcze nie – zobacz wyjaśnienie",de:"Noch nicht – schau dir die Erklärung an"},
+  pts:{pl:"pkt",de:"Pkt"},
+  sure:{pl:"Na pewno? Dotknij jeszcze raz",de:"Sicher? Nochmal antippen"},
+  tapOrder:{pl:"Dotykaj w dobrej kolejności:",de:"Tippe in der richtigen Reihenfolge an:"},
+  yourOrder:{pl:"Twoja kolejność:",de:"Deine Reihenfolge:"}, none:{pl:"jeszcze nic",de:"noch nichts"},
+  clear:{pl:"Wyczyść",de:"Leeren"}, also:{pl:"też dobrze:",de:"auch richtig:"},
+  correctIs:{pl:"dobrze:",de:"richtig:"},
+  resIntro:{pl:"Twój wynik w teście",de:"Dein Ergebnis im Test"},
+  task:{pl:"Zadanie",de:"Aufgabe"},
+  step0:{pl:"Krok 1 · Karty do nauki",de:"Schritt 1 · Lernkarten"},
+  step0t:{pl:"Najpierw przeczytaj karty. Wszystko, co jest w ćwiczeniach i w teście, znajdziesz tutaj.",de:"Lies zuerst die Lernkarten. Alles, was in den Übungen und im Test vorkommt, steht hier."},
+  readCards:{pl:"Czytaj karty",de:"Karten lesen"}, card:{pl:"Karta",de:"Karte"},
+  step1:{pl:"Krok 2 · Ćwiczenia",de:"Schritt 2 · Übungen"},
+  step1t:{pl:"Łatwe zadania do każdego tematu. Każde od razu sprawdzisz i zobaczysz wskazówkę.",de:"Leichte Aufgaben zu jedem Thema. Jede prüfst du sofort und siehst einen Tipp."},
+  step2:{pl:"Krok 3 · Test",de:"Schritt 3 · Test"},
+  step2t:{pl:"Test: 10 zadań. Wynik i wyjaśnienia zobaczysz dopiero po oddaniu testu.",de:"Test: 10 Aufgaben. Ergebnis und Erklärungen siehst du erst nach dem Abgeben."},
+  startTest:{pl:"Rozpocznij test",de:"Test starten"}, contTest:{pl:"Kontynuuj test",de:"Test fortsetzen"}, showRes:{pl:"Zobacz wynik testu",de:"Testergebnis ansehen"},
+  testHint:{pl:"Najpierw zrób wszystkie ćwiczenia – wtedy test pójdzie łatwiej.",de:"Mach zuerst alle Übungen – dann klappt der Test besser."},
+  ready:{pl:"Wszystkie ćwiczenia zrobione – możesz pisać test!",de:"Alle Übungen geschafft – du kannst den Test schreiben!"},
+  menu:{pl:"Menu",de:"Menü"},
+  nextUnit:{pl:"Następne ćwiczenie →",de:"Nächste Übung →"}, toTest:{pl:"Do testu →",de:"Zum Test →"},
+  good:{pl:"Dobrze!",de:"Richtig!"}, notYet:{pl:"Jeszcze nie.",de:"Noch nicht."},
+  tryAgain:{pl:"Spróbuj jeszcze raz",de:"Nochmal versuchen"},
+  unitDone:{pl:"Ćwiczenie zrobione – wszystko dobrze!",de:"Übung geschafft – alles richtig!"},
+  submit:{pl:"Oddaj test",de:"Test abgeben"}, submitSure:{pl:"Na pewno oddać? Dotknij jeszcze raz",de:"Wirklich abgeben? Nochmal antippen"},
+  answered:{pl:"odpowiedź jest",de:"beantwortet"}, open:{pl:"brak odpowiedzi",de:"noch offen"},
+  finish:{pl:"Zakończ →",de:"Fertig →"}, submitTitle:{pl:"Oddanie testu",de:"Test abgeben"},
+  submitText:{pl:"Sprawdź, czy odpowiedziałeś na wszystkie zadania. Po oddaniu zobaczysz punkty i wyjaśnienia.",de:"Schau, ob du alle Aufgaben beantwortet hast. Nach dem Abgeben siehst du die Punkte und die Erklärungen."},
+  newTest:{pl:"Napisz test jeszcze raz",de:"Test nochmal schreiben"},
+  resetAll:{pl:"Wszystko od nowa (ćwiczenia i test)",de:"Alles zurücksetzen (Übungen und Test)"},
+  exercise:{pl:"Ćwiczenie",de:"Übung"}, tipL:{pl:"Wskazówka:",de:"Tipp:"},
+  exProg:{pl:"Ćwiczenia",de:"Übungen"}, testL:{pl:"Test",de:"Test"},
+  cardsHere:{pl:"Karty do tego ćwiczenia (dotknij, żeby otworzyć)",de:"Lernkarten zu dieser Übung (antippen zum Öffnen)"},
+  seeExpl:{pl:"Dotknij numeru zadania na górze, żeby zobaczyć wyjaśnienia. Tematy z mniejszą liczbą punktów powtórz w kartach i ćwiczeniach.",de:"Tippe oben auf eine Aufgabennummer, um die Erklärungen zu sehen. Themen mit wenigen Punkten nochmal mit Karten und Übungen wiederholen."},
+  toExercises:{pl:"Do ćwiczeń →",de:"Zu den Übungen →"}
+};
+
+// ===== Kommunismus (PL/DE) =====
+const PF = {pl:["Prawda","Fałsz"],de:["Richtig","Falsch"]};
+const CARDS = [
+{ t:{pl:"Czym jest komunizm?",de:"Was ist Kommunismus?"},
+  b:{pl:`<p><b>Komunizm</b> to ideologia polityczna. Jej celem było <b>społeczeństwo bezklasowe</b> – bez bogatych i biednych, bez podziału na właścicieli fabryk i robotników.</p><ul><li>Fabryki, ziemia i maszyny (tzw. <b>środki produkcji</b>) miały należeć do wszystkich, a nie do prywatnych właścicieli.</li><li>Droga do tego miała prowadzić przez <b>rewolucję</b> robotników i <b>dyktaturę proletariatu</b>.</li></ul><p class="note">W praktyce w państwach komunistycznych rządziła <b>jedna partia</b>, a ludzie nie mieli wolności słowa ani wolnych wyborów.</p>`,
+     de:`<p><b>Kommunismus</b> ist eine politische Ideologie. Ihr Ziel war eine <b>klassenlose Gesellschaft</b> – ohne Arm und Reich, ohne Trennung in Fabrikbesitzer und Arbeiter.</p><ul><li>Fabriken, Land und Maschinen (die <b>Produktionsmittel</b>) sollten allen gehören und nicht einzelnen Besitzern.</li><li>Der Weg dahin sollte über eine <b>Revolution</b> der Arbeiter und die <b>Diktatur des Proletariats</b> führen.</li></ul><p class="note">In der Praxis herrschte in kommunistischen Staaten <b>eine einzige Partei</b>. Die Menschen hatten keine Meinungsfreiheit und keine freien Wahlen.</p>`}},
+{ t:{pl:"Karol Marks i Fryderyk Engels",de:"Karl Marx und Friedrich Engels"},
+  b:{pl:`<p>Twórcami idei komunizmu byli dwaj Niemcy: <b>Karol Marks</b> (ur. 1818 w Trewirze) i <b>Fryderyk Engels</b> (ur. 1820).</p><ul><li><b>1848</b> – napisali „<b>Manifest komunistyczny</b>”. Kończy się słowami: „Proletariusze wszystkich krajów, łączcie się!”</li><li><b>1867</b> – Marks wydał pierwszy tom dzieła „<b>Kapitał</b>”.</li></ul><p>Żyli w czasach rewolucji przemysłowej, gdy robotnicy pracowali po 12–16 godzin dziennie za małe pieniądze – nawet dzieci.</p>`,
+     de:`<p>Die Idee des Kommunismus stammt von zwei Deutschen: <b>Karl Marx</b> (geb. 1818 in Trier) und <b>Friedrich Engels</b> (geb. 1820).</p><ul><li><b>1848</b> – sie schrieben das „<b>Kommunistische Manifest</b>“. Es endet mit: „Proletarier aller Länder, vereinigt euch!“</li><li><b>1867</b> – Marx veröffentlichte den ersten Band von „<b>Das Kapital</b>“.</li></ul><p>Sie lebten in der Zeit der Industrialisierung, als Arbeiter 12–16 Stunden am Tag für wenig Geld arbeiteten – sogar Kinder.</p>`}},
+{ t:{pl:"Rewolucja w Rosji (1917)",de:"Die Revolution in Russland (1917)"},
+  b:{pl:`<p>W czasie I wojny światowej w Rosji panowała bieda i głód.</p><ul><li><b>Luty/marzec 1917</b> – upadek cara.</li><li><b>Październik/listopad 1917</b> – <b>rewolucja październikowa</b>: władzę przejęli <b>bolszewicy</b> pod wodzą <b>Włodzimierza Lenina</b>.</li><li>Potem była krwawa <b>wojna domowa</b> (do ok. 1921).</li><li><b>1922</b> – powstał <b>Związek Radziecki (ZSRR)</b>, pierwsze państwo komunistyczne.</li></ul><p class="note">Ciekawostka: rewolucja „październikowa” była w listopadzie – w Rosji używano wtedy starego kalendarza.</p>`,
+     de:`<p>Im Ersten Weltkrieg herrschten in Russland Armut und Hunger.</p><ul><li><b>Februar/März 1917</b> – der Zar wurde gestürzt.</li><li><b>Oktober/November 1917</b> – <b>Oktoberrevolution</b>: Die <b>Bolschewiki</b> unter <b>Wladimir Lenin</b> übernahmen die Macht.</li><li>Danach folgte ein blutiger <b>Bürgerkrieg</b> (bis etwa 1921).</li><li><b>1922</b> – die <b>Sowjetunion (UdSSR)</b> wurde gegründet, der erste kommunistische Staat.</li></ul><p class="note">Spannend: Die „Oktober“revolution war im November – Russland benutzte damals noch einen alten Kalender.</p>`}},
+{ t:{pl:"Stalin",de:"Stalin"},
+  b:{pl:`<p>Po śmierci Lenina (<b>1924</b>) władzę w ZSRR przejął <b>Józef Stalin</b>. Rządził do śmierci w <b>1953</b> roku.</p><ul><li><b>Kult jednostki</b> – Stalina przedstawiano jako nieomylnego „ojca narodów”.</li><li><b>Wielki terror</b> (1937–1938) – masowe aresztowania i egzekucje.</li><li><b>Gułag</b> – system obozów pracy, przez które przeszły miliony ludzi.</li><li><b>Wielki głód</b> na Ukrainie (1932–1933, tzw. Hołodomor) – zmarły miliony ludzi.</li></ul>`,
+     de:`<p>Nach Lenins Tod (<b>1924</b>) übernahm <b>Josef Stalin</b> die Macht in der Sowjetunion. Er herrschte bis zu seinem Tod <b>1953</b>.</p><ul><li><b>Personenkult</b> – Stalin wurde als unfehlbarer „Vater der Völker“ verehrt.</li><li><b>Großer Terror</b> (1937–1938) – Massenverhaftungen und Hinrichtungen.</li><li><b>Gulag</b> – ein System von Arbeitslagern, durch das Millionen Menschen gingen.</li><li><b>Hungersnot</b> in der Ukraine (1932–1933, Holodomor) – Millionen Menschen starben.</li></ul>`}},
+{ t:{pl:"Jak działało państwo komunistyczne?",de:"Wie funktionierte ein kommunistischer Staat?"},
+  b:{pl:`<ul><li><b>Jedna partia</b> rządziła wszystkim. Innych partii albo nie było, albo nie miały znaczenia.</li><li><b>Brak wolnych wyborów.</b></li><li><b>Cenzura</b> – gazety, radio, książki i filmy kontrolowało państwo.</li><li><b>Tajna policja</b> śledziła ludzi (w ZSRR NKWD/KGB, w NRD Stasi, w PRL Służba Bezpieczeństwa – SB).</li><li><b>Propaganda</b> – plakaty, hasła, defilady.</li><li>Ludzie nie mogli swobodnie wyjeżdżać za granicę.</li></ul>`,
+     de:`<ul><li><b>Eine Partei</b> bestimmte alles. Andere Parteien gab es nicht oder sie hatten nichts zu sagen.</li><li><b>Keine freien Wahlen.</b></li><li><b>Zensur</b> – Zeitungen, Radio, Bücher und Filme wurden vom Staat kontrolliert.</li><li><b>Geheimpolizei</b> überwachte die Menschen (Sowjetunion: NKWD/KGB, DDR: Stasi, Polen: SB).</li><li><b>Propaganda</b> – Plakate, Parolen, Paraden.</li><li>Die Menschen durften nicht frei ins Ausland reisen.</li></ul>`}},
+{ t:{pl:"Gospodarka planowa",de:"Planwirtschaft"},
+  b:{pl:`<p>W komunizmie gospodarką kierowało państwo – to <b>gospodarka planowa</b>. Urzędnicy ustalali w planach (np. <b>planach pięcioletnich</b>), co i ile produkować oraz ile to kosztuje.</p><p>W <b>gospodarce rynkowej</b> (na Zachodzie) decydują firmy i klienci – przez podaż i popyt.</p><p class="note">Skutek gospodarki planowej: często brakowało towarów. W PRL stało się w <b>kolejkach</b>, a mięso, cukier czy benzynę kupowało się na <b>kartki</b>.</p>`,
+     de:`<p>Im Kommunismus lenkte der Staat die Wirtschaft – das ist die <b>Planwirtschaft</b>. Beamte legten in Plänen (z. B. <b>Fünfjahresplänen</b>) fest, was und wie viel produziert wird und was es kostet.</p><p>In der <b>Marktwirtschaft</b> (im Westen) entscheiden Firmen und Kunden – über Angebot und Nachfrage.</p><p class="note">Folge der Planwirtschaft: Oft fehlten Waren. In Polen stand man in langen <b>Schlangen</b>; Fleisch, Zucker oder Benzin gab es nur auf <b>Lebensmittelkarten</b>.</p>`}},
+{ t:{pl:"Blok wschodni i zimna wojna",de:"Ostblock und Kalter Krieg"},
+  b:{pl:`<p>Po II wojnie światowej ZSRR zaprowadził komunizm w krajach Europy Środkowo-Wschodniej, m.in. w <b>Polsce</b>, NRD, Czechosłowacji, na Węgrzech, w Rumunii i Bułgarii. Tak powstał <b>blok wschodni</b>.</p><ul><li><b>Żelazna kurtyna</b> – granica dzieląca Europę na Wschód i Zachód (określenie spopularyzował Winston Churchill w 1946 r.).</li><li><b>Zimna wojna</b> (ok. 1947–1991) – rywalizacja USA i ZSRR bez bezpośredniej wojny między nimi, za to z wyścigiem zbrojeń i wyścigiem w kosmos.</li><li><b>1949</b> – NATO (Zachód), <b>1955</b> – <b>Układ Warszawski</b> (Wschód).</li></ul><p class="note">Ciekawostka: w 1957 r. ZSRR wysłał w kosmos pierwszego sztucznego satelitę – <b>Sputnik</b>. W 1969 r. Amerykanie wylądowali na Księżycu.</p>`,
+     de:`<p>Nach dem Zweiten Weltkrieg setzte die Sowjetunion in Mittel- und Osteuropa den Kommunismus durch, u. a. in <b>Polen</b>, der DDR, der Tschechoslowakei, Ungarn, Rumänien und Bulgarien. So entstand der <b>Ostblock</b>.</p><ul><li><b>Eiserner Vorhang</b> – die Grenze, die Europa in Ost und West teilte (bekannt gemacht von Winston Churchill 1946).</li><li><b>Kalter Krieg</b> (ca. 1947–1991) – Wettstreit zwischen USA und Sowjetunion, ohne direkten Krieg gegeneinander, aber mit Wettrüsten und Wettlauf ins All.</li><li><b>1949</b> – NATO (Westen), <b>1955</b> – <b>Warschauer Pakt</b> (Osten).</li></ul><p class="note">Spannend: 1957 schoss die Sowjetunion den ersten Satelliten ins All – <b>Sputnik</b>. 1969 landeten Amerikaner auf dem Mond.</p>`}},
+{ t:{pl:"NRD i mur berliński",de:"DDR und Berliner Mauer"},
+  b:{pl:`<p>Po wojnie Niemcy zostały podzielone. <b>1949</b> powstały dwa państwa: na Zachodzie <b>RFN</b> (demokracja), na Wschodzie komunistyczna <b>NRD</b>.</p><ul><li><b>17 czerwca 1953</b> – powstanie robotników w NRD, stłumione przez czołgi radzieckie.</li><li>Miliony ludzi uciekły z NRD na Zachód. Dlatego <b>13 sierpnia 1961</b> zbudowano <b>mur berliński</b>.</li><li>Przy murze zginęło co najmniej 140 osób.</li><li><b>9 listopada 1989</b> – <b>upadek muru</b>. <b>3 października 1990</b> – zjednoczenie Niemiec.</li></ul>`,
+     de:`<p>Nach dem Krieg wurde Deutschland geteilt. <b>1949</b> entstanden zwei Staaten: im Westen die <b>Bundesrepublik</b> (Demokratie), im Osten die kommunistische <b>DDR</b>.</p><ul><li><b>17. Juni 1953</b> – Volksaufstand in der DDR, niedergeschlagen von sowjetischen Panzern.</li><li>Millionen Menschen flohen aus der DDR in den Westen. Deshalb wurde am <b>13. August 1961</b> die <b>Berliner Mauer</b> gebaut.</li><li>An der Mauer kamen mindestens 140 Menschen ums Leben.</li><li><b>9. November 1989</b> – <b>Fall der Mauer</b>. <b>3. Oktober 1990</b> – Deutsche Einheit.</li></ul>`}},
+{ t:{pl:"Polska Ludowa (PRL)",de:"Volksrepublik Polen (PRL)"},
+  b:{pl:`<p>Po 1945 r. komuniści przejęli władzę w Polsce przy wsparciu ZSRR. Państwo nazywało się od 1952 r. <b>Polska Rzeczpospolita Ludowa (PRL)</b>.</p><ul><li>Rządziła <b>PZPR</b> – Polska Zjednoczona Partia Robotnicza (od 1948 r.).</li><li>Najważniejszy był <b>I sekretarz</b> partii, np. Bolesław Bierut, Władysław Gomułka, Edward Gierek, Wojciech Jaruzelski.</li><li>Tajna policja: <b>UB</b>, później <b>SB</b>.</li><li>Codzienność: kolejki, kartki, cenzura – ale też darmowa szkoła i praca dla wszystkich.</li></ul>`,
+     de:`<p>Nach 1945 übernahmen in Polen die Kommunisten mit Hilfe der Sowjetunion die Macht. Ab 1952 hieß der Staat <b>Volksrepublik Polen (PRL)</b>.</p><ul><li>Es regierte die <b>PZPR</b> – die Polnische Vereinigte Arbeiterpartei (ab 1948).</li><li>Der wichtigste Mann war der <b>Erste Sekretär</b> der Partei, z. B. Bolesław Bierut, Władysław Gomułka, Edward Gierek, Wojciech Jaruzelski.</li><li>Geheimpolizei: <b>UB</b>, später <b>SB</b>.</li><li>Alltag: Schlangen, Lebensmittelkarten, Zensur – aber auch kostenlose Schule und Arbeit für alle.</li></ul>`}},
+{ t:{pl:"Bunty przeciw komunizmowi",de:"Aufstände gegen den Kommunismus"},
+  b:{pl:`<ul class="tl"><li><b>1953</b> – powstanie w NRD (17 czerwca)</li><li><b>1956</b> – <b>Poznański Czerwiec</b> w Polsce; jesienią <b>powstanie węgierskie</b>, stłumione przez armię radziecką</li><li><b>1968</b> – <b>Praska Wiosna</b> w Czechosłowacji, zdławiona przez wojska Układu Warszawskiego; w Polsce protesty studentów (Marzec 1968)</li><li><b>1970</b> – protesty robotników na Wybrzeżu (Grudzień 1970), wojsko strzelało do ludzi</li><li><b>1976</b> – protesty w Radomiu i Ursusie</li></ul>`,
+     de:`<ul class="tl"><li><b>1953</b> – Volksaufstand in der DDR (17. Juni)</li><li><b>1956</b> – Arbeiteraufstand in <b>Posen</b> (Polen); im Herbst <b>Ungarischer Volksaufstand</b>, von der sowjetischen Armee niedergeschlagen</li><li><b>1968</b> – <b>Prager Frühling</b> in der Tschechoslowakei, von Truppen des Warschauer Pakts beendet; in Polen Studentenproteste (März 1968)</li><li><b>1970</b> – Arbeiterproteste an der polnischen Ostseeküste (Dezember 1970), das Militär schoss auf Menschen</li><li><b>1976</b> – Proteste in Radom und Ursus</li></ul>`}},
+{ t:{pl:"Solidarność",de:"Solidarność"},
+  b:{pl:`<ul><li><b>1978</b> – Polak <b>Karol Wojtyła</b> został papieżem <b>Janem Pawłem II</b>. Jego pielgrzymka do Polski w 1979 r. dodała ludziom odwagi.</li><li><b>Sierpień 1980</b> – strajki w <b>Stoczni Gdańskiej</b>. 31 sierpnia podpisano <b>porozumienia sierpniowe</b>.</li><li>Powstał <b>NSZZ „Solidarność”</b> – pierwszy niezależny związek zawodowy w bloku wschodnim. Na czele stanął elektryk <b>Lech Wałęsa</b>. Związek miał ok. <b>10 milionów członków</b>.</li><li><b>13 grudnia 1981</b> – gen. <b>Wojciech Jaruzelski</b> wprowadził <b>stan wojenny</b>. Solidarność zdelegalizowano, tysiące ludzi internowano.</li><li><b>1983</b> – Lech Wałęsa dostał <b>Pokojową Nagrodę Nobla</b>.</li></ul>`,
+     de:`<ul><li><b>1978</b> – der Pole <b>Karol Wojtyła</b> wurde als <b>Johannes Paul II.</b> Papst. Seine Reise nach Polen 1979 machte den Menschen Mut.</li><li><b>August 1980</b> – Streiks auf der <b>Danziger Werft</b>. Am 31. August wurden die <b>Augustabkommen</b> unterzeichnet.</li><li>Es entstand die <b>Solidarność</b> („Solidarität“) – die erste unabhängige Gewerkschaft im Ostblock. Ihr Anführer war der Elektriker <b>Lech Wałęsa</b>. Sie hatte etwa <b>10 Millionen Mitglieder</b>.</li><li><b>13. Dezember 1981</b> – General <b>Wojciech Jaruzelski</b> verhängte das <b>Kriegsrecht</b>. Solidarność wurde verboten, Tausende wurden interniert.</li><li><b>1983</b> – Lech Wałęsa erhielt den <b>Friedensnobelpreis</b>.</li></ul>`}},
+{ t:{pl:"Koniec komunizmu w Europie (1989–1991)",de:"Das Ende des Kommunismus in Europa (1989–1991)"},
+  b:{pl:`<ul><li><b>1985</b> – w ZSRR władzę objął <b>Michaił Gorbaczow</b>. Wprowadził reformy: <b>pieriestrojka</b> (przebudowa) i <b>głasnost</b> (jawność).</li><li><b>Luty–kwiecień 1989</b> – <b>Okrągły Stół</b> w Polsce: rozmowy władzy z opozycją.</li><li><b>4 czerwca 1989</b> – <b>częściowo wolne wybory</b> w Polsce. Solidarność wygrała prawie wszystkie miejsca, o które mogła walczyć.</li><li><b>1989</b> – <b>Tadeusz Mazowiecki</b> został pierwszym niekomunistycznym premierem w bloku wschodnim.</li><li><b>9 listopada 1989</b> – upadek muru berlińskiego. Potem upadł komunizm w kolejnych krajach.</li><li><b>Grudzień 1991</b> – <b>rozpad ZSRR</b>.</li></ul><p class="note">Polska była pierwsza – dlatego mówi się, że upadek komunizmu w Europie zaczął się w Polsce.</p>`,
+     de:`<ul><li><b>1985</b> – in der Sowjetunion kam <b>Michail Gorbatschow</b> an die Macht. Er begann Reformen: <b>Perestroika</b> (Umbau) und <b>Glasnost</b> (Offenheit).</li><li><b>Februar–April 1989</b> – <b>Runder Tisch</b> in Polen: Gespräche zwischen Regierung und Opposition.</li><li><b>4. Juni 1989</b> – <b>teilweise freie Wahlen</b> in Polen. Die Solidarność gewann fast alle Sitze, um die sie kämpfen durfte.</li><li><b>1989</b> – <b>Tadeusz Mazowiecki</b> wurde der erste nichtkommunistische Regierungschef im Ostblock.</li><li><b>9. November 1989</b> – Fall der Berliner Mauer. Danach fiel der Kommunismus in weiteren Ländern.</li><li><b>Dezember 1991</b> – <b>Zerfall der Sowjetunion</b>.</li></ul><p class="note">Polen war das erste Land – deshalb sagt man, das Ende des Kommunismus in Europa begann in Polen.</p>`}},
+{ t:{pl:"Komunizm na świecie i dziś",de:"Kommunismus weltweit und heute"},
+  b:{pl:`<ul><li><b>Chiny</b> – <b>1949</b> Mao Zedong ogłosił Chińską Republikę Ludową. Do dziś rządzi tam Komunistyczna Partia Chin, choć gospodarka działa w dużej części rynkowo.</li><li><b>Kuba</b> – <b>1959</b> rewolucja Fidela Castro.</li><li>Komunistyczne partie rządzą dziś m.in. w <b>Chinach, na Kubie, w Wietnamie i Laosie</b>. Do tej grupy często zalicza się też <b>Koreę Północną</b>.</li></ul>`,
+     de:`<ul><li><b>China</b> – <b>1949</b> rief Mao Zedong die Volksrepublik China aus. Bis heute regiert dort die Kommunistische Partei, obwohl die Wirtschaft zu großen Teilen marktwirtschaftlich funktioniert.</li><li><b>Kuba</b> – <b>1959</b> Revolution von Fidel Castro.</li><li>Kommunistische Parteien regieren heute u. a. in <b>China, Kuba, Vietnam und Laos</b>. Oft wird auch <b>Nordkorea</b> dazugezählt.</li></ul>`}},
+{ t:{pl:"Oś czasu",de:"Zeitleiste"},
+  b:{pl:`<ul class="tl"><li><b>1848</b> – Manifest komunistyczny</li><li><b>1917</b> – rewolucja październikowa w Rosji</li><li><b>1922</b> – powstanie ZSRR</li><li><b>1924–1953</b> – rządy Stalina</li><li><b>1949</b> – powstanie NRD; Chiny komunistyczne</li><li><b>1955</b> – Układ Warszawski</li><li><b>1956</b> – Poznański Czerwiec, powstanie na Węgrzech</li><li><b>1961</b> – budowa muru berlińskiego</li><li><b>1968</b> – Praska Wiosna</li><li><b>1980</b> – powstanie Solidarności</li><li><b>1981</b> – stan wojenny w Polsce</li><li><b>1989</b> – Okrągły Stół, wybory 4 czerwca, upadek muru</li><li><b>1991</b> – rozpad ZSRR</li></ul>`,
+     de:`<ul class="tl"><li><b>1848</b> – Kommunistisches Manifest</li><li><b>1917</b> – Oktoberrevolution in Russland</li><li><b>1922</b> – Gründung der Sowjetunion</li><li><b>1924–1953</b> – Herrschaft Stalins</li><li><b>1949</b> – Gründung der DDR; China wird kommunistisch</li><li><b>1955</b> – Warschauer Pakt</li><li><b>1956</b> – Aufstände in Posen und Ungarn</li><li><b>1961</b> – Bau der Berliner Mauer</li><li><b>1968</b> – Prager Frühling</li><li><b>1980</b> – Gründung der Solidarność</li><li><b>1981</b> – Kriegsrecht in Polen</li><li><b>1989</b> – Runder Tisch, Wahlen am 4. Juni, Fall der Mauer</li><li><b>1991</b> – Zerfall der Sowjetunion</li></ul>`}},
+{ t:{pl:"Ważne pojęcia",de:"Wichtige Begriffe"},
+  b:{pl:`<ul><li><b>proletariat</b> – robotnicy, którzy nie mają nic poza swoją pracą</li><li><b>burżuazja</b> – właściciele fabryk i majątku</li><li><b>gospodarka planowa</b> – państwo decyduje, co się produkuje</li><li><b>cenzura</b> – kontrola tego, co wolno pisać i mówić</li><li><b>propaganda</b> – wpływanie na myśli ludzi przez państwo</li><li><b>kult jednostki</b> – przesadne wychwalanie przywódcy</li><li><b>żelazna kurtyna</b> – granica między Wschodem a Zachodem</li><li><b>internowanie</b> – zamknięcie ludzi bez wyroku sądu (np. w stanie wojennym)</li></ul>`,
+     de:`<ul><li><b>Proletariat</b> – Arbeiter, die nichts besitzen außer ihrer Arbeitskraft</li><li><b>Bourgeoisie</b> – Besitzer von Fabriken und Vermögen</li><li><b>Planwirtschaft</b> – der Staat entscheidet, was produziert wird</li><li><b>Zensur</b> – Kontrolle darüber, was man schreiben und sagen darf</li><li><b>Propaganda</b> – der Staat beeinflusst das Denken der Menschen</li><li><b>Personenkult</b> – übertriebene Verehrung eines Anführers</li><li><b>Eiserner Vorhang</b> – Grenze zwischen Ost und West</li><li><b>Internierung</b> – Einsperren ohne Gerichtsurteil (z. B. im Kriegsrecht)</li></ul>`}}
+];
+
+const UNITS = [
+ { title:{pl:"Idea komunizmu",de:"Die Idee"}, cards:[0,1,14], qs:[
+  {type:"single", q:{pl:"Jaki był cel komunizmu?",de:"Was war das Ziel des Kommunismus?"}, options:[{t:{pl:"społeczeństwo bezklasowe, bez bogatych i biednych",de:"eine klassenlose Gesellschaft ohne Arm und Reich"},ok:1},{t:{pl:"powrót władzy królów",de:"die Rückkehr der Könige"},ok:0},{t:{pl:"jak najwięcej prywatnych firm",de:"möglichst viele Privatfirmen"},ok:0}], tip:{pl:"Społeczeństwo bezklasowe – wszyscy mieli być równi.",de:"Klassenlose Gesellschaft – alle sollten gleich sein."}},
+  {type:"single", q:{pl:"Do kogo miały należeć fabryki i ziemia?",de:"Wem sollten Fabriken und Land gehören?"}, options:[{t:{pl:"do wszystkich (wspólnie)",de:"allen gemeinsam"},ok:1},{t:{pl:"do kilku bogatych rodzin",de:"wenigen reichen Familien"},ok:0},{t:{pl:"do Kościoła",de:"der Kirche"},ok:0}], tip:{pl:"Środki produkcji miały być wspólne.",de:"Die Produktionsmittel sollten allen gehören."}},
+  {type:"single", q:{pl:"Kto napisał „Manifest komunistyczny”?",de:"Wer schrieb das „Kommunistische Manifest“?"}, options:[{t:{pl:"Marks i Engels",de:"Marx und Engels"},ok:1},{t:{pl:"Lenin i Stalin",de:"Lenin und Stalin"},ok:0},{t:{pl:"Gorbaczow",de:"Gorbatschow"},ok:0}], tip:{pl:"Karol Marks i Fryderyk Engels, 1848.",de:"Karl Marx und Friedrich Engels, 1848."}},
+  {type:"inputs", q:{pl:"Wpisz rok.",de:"Trage das Jahr ein."}, rows:[{pre:{pl:"Manifest komunistyczny:",de:"Kommunistisches Manifest:"},ans:["1848"]}], tip:{pl:"1848 – w tym samym roku w Europie wybuchła Wiosna Ludów.",de:"1848 – im selben Jahr gab es in Europa viele Revolutionen."}},
+  {type:"single", q:{pl:"Jak nazywa się robotników w teorii Marksa?",de:"Wie heißen die Arbeiter in der Theorie von Marx?"}, options:[{t:{pl:"proletariat",de:"Proletariat"},ok:1},{t:{pl:"burżuazja",de:"Bourgeoisie"},ok:0},{t:{pl:"szlachta",de:"Adel"},ok:0}], tip:{pl:"Proletariat = robotnicy, burżuazja = właściciele.",de:"Proletariat = Arbeiter, Bourgeoisie = Besitzer."}}]},
+
+ { title:{pl:"Rosja i ZSRR",de:"Russland und Sowjetunion"}, cards:[2,3], qs:[
+  {type:"single", q:{pl:"Kto kierował rewolucją październikową?",de:"Wer führte die Oktoberrevolution an?"}, options:[{t:{pl:"Lenin",de:"Lenin"},ok:1},{t:{pl:"car Mikołaj II",de:"Zar Nikolaus II."},ok:0},{t:{pl:"Karol Marks",de:"Karl Marx"},ok:0}], tip:{pl:"Lenin i bolszewicy, 1917. Marks już wtedy nie żył.",de:"Lenin und die Bolschewiki, 1917. Marx war da schon tot."}},
+  {type:"inputs", q:{pl:"Wpisz lata.",de:"Trage die Jahre ein."}, rows:[{pre:{pl:"rewolucja październikowa:",de:"Oktoberrevolution:"},ans:["1917"]},{pre:{pl:"powstanie ZSRR:",de:"Gründung der Sowjetunion:"},ans:["1922"]},{pre:{pl:"śmierć Stalina:",de:"Tod Stalins:"},ans:["1953"]}], tip:{pl:"1917 – rewolucja, 1922 – ZSRR, 1953 – śmierć Stalina.",de:"1917 – Revolution, 1922 – Sowjetunion, 1953 – Stalins Tod."}},
+  {type:"single", q:{pl:"W którym miesiącu (według naszego kalendarza) była rewolucja październikowa?",de:"In welchem Monat (nach unserem Kalender) war die Oktoberrevolution?"}, options:[{t:{pl:"w listopadzie",de:"im November"},ok:1},{t:{pl:"w październiku",de:"im Oktober"},ok:0},{t:{pl:"w marcu",de:"im März"},ok:0}], tip:{pl:"Rosja używała starego kalendarza – u nas był już listopad.",de:"Russland nutzte einen alten Kalender – bei uns war schon November."}},
+  {type:"single", q:{pl:"Czym był Gułag?",de:"Was war der Gulag?"}, options:[{t:{pl:"system obozów pracy w ZSRR",de:"ein System von Arbeitslagern in der Sowjetunion"},ok:1},{t:{pl:"radziecka rakieta",de:"eine sowjetische Rakete"},ok:0},{t:{pl:"partia komunistyczna",de:"die kommunistische Partei"},ok:0}], tip:{pl:"Przez Gułag przeszły miliony ludzi.",de:"Millionen Menschen mussten in den Gulag."}},
+  {type:"single", q:{pl:"Co oznacza „kult jednostki”?",de:"Was bedeutet „Personenkult“?"}, options:[{t:{pl:"przesadne wychwalanie przywódcy",de:"übertriebene Verehrung eines Anführers"},ok:1},{t:{pl:"sport dla jednej osoby",de:"Sport für eine Person"},ok:0},{t:{pl:"wolne wybory",de:"freie Wahlen"},ok:0}], tip:{pl:"Stalin był „ojcem narodów” – tak głosiła propaganda.",de:"Stalin war der „Vater der Völker“ – so behauptete die Propaganda."}}]},
+
+ { title:{pl:"Życie w państwie komunistycznym",de:"Leben im kommunistischen Staat"}, cards:[4,5,14], qs:[
+  {type:"multi", q:{pl:"Co było typowe dla państwa komunistycznego? Zaznacz wszystkie.",de:"Was war typisch für einen kommunistischen Staat? Tippe alle an."}, options:[{t:{pl:"rządy jednej partii",de:"Herrschaft einer Partei"},ok:1},{t:{pl:"cenzura",de:"Zensur"},ok:1},{t:{pl:"wolne wybory",de:"freie Wahlen"},ok:0},{t:{pl:"tajna policja",de:"Geheimpolizei"},ok:1},{t:{pl:"swobodne podróże za granicę",de:"freies Reisen ins Ausland"},ok:0}], tip:{pl:"Wolnych wyborów i swobodnych podróży nie było.",de:"Freie Wahlen und freies Reisen gab es nicht."}},
+  {type:"single", q:{pl:"Kto w gospodarce planowej decyduje, co się produkuje?",de:"Wer entscheidet in der Planwirtschaft, was produziert wird?"}, options:[{t:{pl:"państwo",de:"der Staat"},ok:1},{t:{pl:"klienci w sklepach",de:"die Kunden"},ok:0},{t:{pl:"prywatne firmy",de:"private Firmen"},ok:0}], tip:{pl:"Państwo układało plany, np. pięcioletnie.",de:"Der Staat machte Pläne, z. B. Fünfjahrespläne."}},
+  {type:"single", q:{pl:"Jaki był częsty skutek gospodarki planowej?",de:"Was war eine häufige Folge der Planwirtschaft?"}, options:[{t:{pl:"braki towarów i kolejki",de:"fehlende Waren und lange Schlangen"},ok:1},{t:{pl:"za dużo towarów w sklepach",de:"zu viele Waren in den Läden"},ok:0},{t:{pl:"bardzo niskie bezrobocie na Zachodzie",de:"wenig Arbeitslose im Westen"},ok:0}], tip:{pl:"Kolejki i kartki na żywność – to symbol PRL.",de:"Schlangen und Lebensmittelkarten – ein Symbol der Volksrepublik Polen."}},
+  {type:"single", q:{pl:"Jak nazywała się tajna policja w NRD?",de:"Wie hieß die Geheimpolizei der DDR?"}, options:[{t:{pl:"Stasi",de:"Stasi"},ok:1},{t:{pl:"SB",de:"SB"},ok:0},{t:{pl:"KGB",de:"KGB"},ok:0}], tip:{pl:"NRD – Stasi, PRL – SB, ZSRR – KGB.",de:"DDR – Stasi, Polen – SB, Sowjetunion – KGB."}},
+  {type:"single", q:{pl:"Co to jest cenzura?",de:"Was ist Zensur?"}, options:[{t:{pl:"kontrola tego, co wolno pisać i mówić",de:"Kontrolle darüber, was man schreiben und sagen darf"},ok:1},{t:{pl:"podatek od książek",de:"eine Steuer auf Bücher"},ok:0},{t:{pl:"rodzaj wyborów",de:"eine Art Wahl"},ok:0}], tip:{pl:"Państwo sprawdzało gazety, książki i filmy przed publikacją.",de:"Der Staat prüfte Zeitungen, Bücher und Filme vorher."}}]},
+
+ { title:{pl:"Zimna wojna i Niemcy",de:"Kalter Krieg und Deutschland"}, cards:[6,7], qs:[
+  {type:"single", q:{pl:"Kto rywalizował w zimnej wojnie?",de:"Wer stand sich im Kalten Krieg gegenüber?"}, options:[{t:{pl:"USA i ZSRR",de:"USA und Sowjetunion"},ok:1},{t:{pl:"Polska i Niemcy",de:"Polen und Deutschland"},ok:0},{t:{pl:"Chiny i Japonia",de:"China und Japan"},ok:0}], tip:{pl:"Dwa supermocarstwa: USA i ZSRR.",de:"Zwei Supermächte: USA und Sowjetunion."}},
+  {type:"single", q:{pl:"Jak nazywano granicę między Wschodem a Zachodem Europy?",de:"Wie nannte man die Grenze zwischen Ost- und Westeuropa?"}, options:[{t:{pl:"żelazna kurtyna",de:"Eiserner Vorhang"},ok:1},{t:{pl:"złota brama",de:"Goldenes Tor"},ok:0},{t:{pl:"wielki mur",de:"Große Mauer"},ok:0}], tip:{pl:"Żelazna kurtyna – określenie spopularyzował Churchill.",de:"Eiserner Vorhang – bekannt gemacht von Churchill."}},
+  {type:"single", q:{pl:"Sojusz wojskowy państw bloku wschodniego to…",de:"Das Militärbündnis des Ostblocks hieß …"}, options:[{t:{pl:"Układ Warszawski",de:"Warschauer Pakt"},ok:1},{t:{pl:"NATO",de:"NATO"},ok:0},{t:{pl:"Unia Europejska",de:"Europäische Union"},ok:0}], tip:{pl:"Układ Warszawski (1955) – Wschód. NATO (1949) – Zachód.",de:"Warschauer Pakt (1955) – Osten. NATO (1949) – Westen."}},
+  {type:"inputs", q:{pl:"Mur berliński – wpisz lata.",de:"Berliner Mauer – trage die Jahre ein."}, rows:[{pre:{pl:"budowa muru:",de:"Bau der Mauer:"},ans:["1961"]},{pre:{pl:"upadek muru:",de:"Fall der Mauer:"},ans:["1989"]}], tip:{pl:"13 sierpnia 1961 – 9 listopada 1989.",de:"13. August 1961 – 9. November 1989."}},
+  {type:"single", q:{pl:"Dlaczego zbudowano mur berliński?",de:"Warum wurde die Berliner Mauer gebaut?"}, options:[{t:{pl:"żeby ludzie nie uciekali z NRD na Zachód",de:"damit die Menschen nicht aus der DDR in den Westen flohen"},ok:1},{t:{pl:"żeby chronić miasto przed powodzią",de:"zum Schutz vor Hochwasser"},ok:0},{t:{pl:"jako zabytek dla turystów",de:"als Sehenswürdigkeit für Touristen"},ok:0}], tip:{pl:"Przed 1961 r. z NRD uciekły miliony ludzi.",de:"Vor 1961 waren Millionen Menschen aus der DDR geflohen."}},
+  {type:"single", q:{pl:"Jak nazywał się pierwszy sztuczny satelita (1957)?",de:"Wie hieß der erste Satellit im All (1957)?"}, options:[{t:"Sputnik",ok:1},{t:"Apollo",ok:0},{t:"Gagarin",ok:0}], tip:{pl:"Sputnik – radziecki. Apollo – amerykańskie loty na Księżyc.",de:"Sputnik – sowjetisch. Apollo – die amerikanischen Mondflüge."}}]},
+
+ { title:{pl:"Polska Ludowa i bunty",de:"Volksrepublik Polen und Aufstände"}, cards:[8,9], qs:[
+  {type:"single", q:{pl:"Jak nazywała się partia rządząca w PRL?",de:"Wie hieß die herrschende Partei in der Volksrepublik Polen?"}, options:[{t:"PZPR",ok:1},{t:"SPD",ok:0},{t:{pl:"Solidarność",de:"Solidarność"},ok:0}], tip:{pl:"PZPR – Polska Zjednoczona Partia Robotnicza.",de:"PZPR – Polnische Vereinigte Arbeiterpartei."}},
+  {type:"single", q:{pl:"Co znaczy skrót PRL?",de:"Wofür steht PRL?"}, options:[{t:{pl:"Polska Rzeczpospolita Ludowa",de:"Volksrepublik Polen"},ok:1},{t:{pl:"Polska Republika Liberalna",de:"Liberale Republik Polen"},ok:0},{t:{pl:"Polski Ruch Ludowy",de:"Polnische Volksbewegung"},ok:0}], tip:{pl:"Polska Rzeczpospolita Ludowa – nazwa od 1952 r.",de:"Polska Rzeczpospolita Ludowa – Name ab 1952."}},
+  {type:"single", q:{pl:"Gdzie w 1956 r. wybuchło wielkie powstanie stłumione przez armię radziecką?",de:"Wo gab es 1956 einen großen Aufstand, den die sowjetische Armee niederschlug?"}, options:[{t:{pl:"na Węgrzech",de:"in Ungarn"},ok:1},{t:{pl:"we Francji",de:"in Frankreich"},ok:0},{t:{pl:"w Szwecji",de:"in Schweden"},ok:0}], tip:{pl:"Powstanie węgierskie, jesień 1956. W czerwcu 1956 był też Poznański Czerwiec.",de:"Ungarischer Volksaufstand, Herbst 1956. Im Juni 1956 gab es auch den Aufstand in Posen."}},
+  {type:"single", q:{pl:"Co to była Praska Wiosna (1968)?",de:"Was war der Prager Frühling (1968)?"}, options:[{t:{pl:"próba reform w Czechosłowacji, zdławiona przez wojska Układu Warszawskiego",de:"ein Reformversuch in der Tschechoslowakei, beendet von Truppen des Warschauer Pakts"},ok:1},{t:{pl:"festiwal kwiatów w Pradze",de:"ein Blumenfest in Prag"},ok:0},{t:{pl:"pokój między USA a ZSRR",de:"ein Frieden zwischen USA und Sowjetunion"},ok:0}], tip:{pl:"„Socjalizm z ludzką twarzą” – ale ZSRR na to nie pozwolił.",de:"„Sozialismus mit menschlichem Antlitz“ – doch die Sowjetunion ließ das nicht zu."}},
+  {type:"order", q:{pl:"Ułóż wydarzenia od najwcześniejszego.",de:"Ordne die Ereignisse vom frühesten an."}, items:{pl:["powstanie w NRD","Poznański Czerwiec","Praska Wiosna","Grudzień 1970 na Wybrzeżu"],de:["Volksaufstand in der DDR","Aufstand in Posen","Prager Frühling","Proteste an der Ostseeküste (Dezember 1970)"]}, tip:{pl:"1953 → 1956 → 1968 → 1970.",de:"1953 → 1956 → 1968 → 1970."}}]},
+
+ { title:{pl:"Solidarność i koniec komunizmu",de:"Solidarność und das Ende"}, cards:[10,11], qs:[
+  {type:"single", q:{pl:"Gdzie w sierpniu 1980 r. zaczęły się strajki, z których powstała Solidarność?",de:"Wo begannen im August 1980 die Streiks, aus denen die Solidarność entstand?"}, options:[{t:{pl:"w Stoczni Gdańskiej",de:"auf der Danziger Werft"},ok:1},{t:{pl:"w Krakowie",de:"in Krakau"},ok:0},{t:{pl:"w Berlinie",de:"in Berlin"},ok:0}], tip:{pl:"Stocznia Gdańska – tam pracował Lech Wałęsa.",de:"Danziger Werft – dort arbeitete Lech Wałęsa."}},
+  {type:"single", q:{pl:"Kto był przywódcą Solidarności?",de:"Wer war der Anführer der Solidarność?"}, options:[{t:"Lech Wałęsa",ok:1},{t:"Wojciech Jaruzelski",ok:0},{t:"Edward Gierek",ok:0}], tip:{pl:"Wałęsa – elektryk, potem laureat Nobla (1983) i prezydent Polski.",de:"Wałęsa – Elektriker, später Friedensnobelpreis (1983) und Präsident Polens."}},
+  {type:"inputs", q:{pl:"Stan wojenny – wpisz datę.",de:"Kriegsrecht – trage das Datum ein."}, rows:[{pre:{pl:"dzień:",de:"Tag:"},ans:["13"]},{pre:{pl:"miesiąc (liczba):",de:"Monat (Zahl):"},ans:["12"]},{pre:{pl:"rok:",de:"Jahr:"},ans:["1981"]}], tip:{pl:"13 grudnia 1981 – gen. Jaruzelski.",de:"13. Dezember 1981 – General Jaruzelski."}},
+  {type:"single", q:{pl:"Co to był Okrągły Stół (1989)?",de:"Was war der Runde Tisch (1989)?"}, options:[{t:{pl:"rozmowy władzy komunistycznej z opozycją",de:"Gespräche zwischen kommunistischer Regierung und Opposition"},ok:1},{t:{pl:"mebel w Sejmie",de:"ein Möbelstück im Parlament"},ok:0},{t:{pl:"spotkanie USA i ZSRR",de:"ein Treffen von USA und Sowjetunion"},ok:0}], tip:{pl:"Luty–kwiecień 1989. Potem były wybory 4 czerwca.",de:"Februar–April 1989. Danach kamen die Wahlen am 4. Juni."}},
+  {type:"single", q:{pl:"Kto wprowadził w ZSRR reformy pieriestrojka i głasnost?",de:"Wer begann in der Sowjetunion die Reformen Perestroika und Glasnost?"}, options:[{t:{pl:"Michaił Gorbaczow",de:"Michail Gorbatschow"},ok:1},{t:{pl:"Józef Stalin",de:"Josef Stalin"},ok:0},{t:{pl:"Lenin",de:"Lenin"},ok:0}], tip:{pl:"Gorbaczow, od 1985 r.",de:"Gorbatschow, ab 1985."}},
+  {type:"single", q:{pl:"Kiedy rozpadł się ZSRR?",de:"Wann zerfiel die Sowjetunion?"}, options:[{t:{pl:"w 1991",de:"1991"},ok:1},{t:{pl:"w 1945",de:"1945"},ok:0},{t:{pl:"w 1968",de:"1968"},ok:0}], tip:{pl:"Grudzień 1991.",de:"Dezember 1991."}}]},
+
+ { title:{pl:"Świat i oś czasu",de:"Welt und Zeitleiste"}, cards:[12,13], qs:[
+  {type:"single", q:{pl:"Kto w 1949 r. ogłosił Chińską Republikę Ludową?",de:"Wer rief 1949 die Volksrepublik China aus?"}, options:[{t:"Mao Zedong",ok:1},{t:"Fidel Castro",ok:0},{t:"Lenin",ok:0}], tip:{pl:"Mao – Chiny 1949. Castro – Kuba 1959.",de:"Mao – China 1949. Castro – Kuba 1959."}},
+  {type:"multi", q:{pl:"W których krajach rządzi dziś partia komunistyczna? Zaznacz wszystkie.",de:"In welchen Ländern regiert heute eine kommunistische Partei? Tippe alle an."}, options:[{t:{pl:"Chiny",de:"China"},ok:1},{t:{pl:"Kuba",de:"Kuba"},ok:1},{t:{pl:"Wietnam",de:"Vietnam"},ok:1},{t:{pl:"Polska",de:"Polen"},ok:0},{t:{pl:"Niemcy",de:"Deutschland"},ok:0}], tip:{pl:"Chiny, Kuba, Wietnam, Laos (i często zaliczana Korea Północna).",de:"China, Kuba, Vietnam, Laos (und oft wird Nordkorea dazugezählt)."}},
+  {type:"order", q:{pl:"Ułóż od najwcześniejszego.",de:"Ordne vom frühesten an."}, items:{pl:["Manifest komunistyczny","rewolucja październikowa","budowa muru berlińskiego","powstanie Solidarności","rozpad ZSRR"],de:["Kommunistisches Manifest","Oktoberrevolution","Bau der Berliner Mauer","Gründung der Solidarność","Zerfall der Sowjetunion"]}, tip:{pl:"1848 → 1917 → 1961 → 1980 → 1991.",de:"1848 → 1917 → 1961 → 1980 → 1991."}},
+  {type:"single", q:{pl:"W którym mieście urodził się Karol Marks?",de:"In welcher Stadt wurde Karl Marx geboren?"}, options:[{t:{pl:"w Trewirze (Niemcy)",de:"in Trier (Deutschland)"},ok:1},{t:{pl:"w Moskwie",de:"in Moskau"},ok:0},{t:{pl:"w Warszawie",de:"in Warschau"},ok:0}], tip:{pl:"Trewir (niem. Trier), 1818 – uważane za najstarsze miasto Niemiec.",de:"Trier, 1818 – sie gilt als älteste Stadt Deutschlands."}}]}
+];
+
+const TASKS = [
+ { pts:4, title:{pl:"Postacie",de:"Personen"},
+   parts:[{type:"match", q:{pl:"Dopasuj postacie do opisów.",de:"Ordne die Personen zu."},
+     terms:{pl:["Karol Marks","Lenin","Józef Stalin","Lech Wałęsa","Wojciech Jaruzelski","Michaił Gorbaczow","Mao Zedong","Jan Paweł II"],de:["Karl Marx","Lenin","Josef Stalin","Lech Wałęsa","Wojciech Jaruzelski","Michail Gorbatschow","Mao Zedong","Johannes Paul II."]},
+     descs:{pl:["przywódca Solidarności","papież z Polski","współautor „Manifestu komunistycznego”","przywódca rewolucji 1917","wprowadził stan wojenny","reformy: pieriestrojka i głasnost","przywódca komunistycznych Chin","dyktator ZSRR, kult jednostki"],de:["Anführer der Solidarność","Papst aus Polen","Mitautor des „Kommunistischen Manifests“","Anführer der Revolution 1917","verhängte das Kriegsrecht","Reformen Perestroika und Glasnost","Anführer des kommunistischen China","Diktator der Sowjetunion, Personenkult"]},
+     answer:["C","D","H","A","E","F","G","B"]}],
+   explain:{pl:`<p>Marks – C · Lenin – D · Stalin – H · Wałęsa – A · Jaruzelski – E · Gorbaczow – F · Mao – G · Jan Paweł II – B</p>`,de:`<p>Marx – C · Lenin – D · Stalin – H · Wałęsa – A · Jaruzelski – E · Gorbatschow – F · Mao – G · Johannes Paul II. – B</p>`}},
+ { pts:5, title:{pl:"Daty",de:"Jahreszahlen"},
+   parts:[{type:"inputs", q:{pl:"Wpisz rok.",de:"Trage das Jahr ein."},
+     rows:[{pre:{pl:"Manifest komunistyczny:",de:"Kommunistisches Manifest:"},ans:["1848"]},{pre:{pl:"rewolucja październikowa:",de:"Oktoberrevolution:"},ans:["1917"]},{pre:{pl:"budowa muru berlińskiego:",de:"Bau der Berliner Mauer:"},ans:["1961"]},{pre:{pl:"powstanie Solidarności:",de:"Gründung der Solidarność:"},ans:["1980"]},{pre:{pl:"rozpad ZSRR:",de:"Zerfall der Sowjetunion:"},ans:["1991"]}]}],
+   explain:{pl:`<p>1848 · 1917 · 1961 · 1980 · 1991</p>`,de:`<p>1848 · 1917 · 1961 · 1980 · 1991</p>`}},
+ { pts:4, title:{pl:"Idea i rzeczywistość",de:"Idee und Wirklichkeit"},
+   parts:[
+    {type:"single", q:{pl:"Celem komunizmu było…",de:"Ziel des Kommunismus war …"}, options:[{t:{pl:"społeczeństwo bezklasowe",de:"eine klassenlose Gesellschaft"},ok:1},{t:{pl:"monarchia",de:"eine Monarchie"},ok:0},{t:{pl:"wolny rynek",de:"ein freier Markt"},ok:0}]},
+    {type:"multi", q:{pl:"Jak wyglądała rzeczywistość w państwach komunistycznych? Zaznacz wszystkie.",de:"Wie sah die Wirklichkeit in kommunistischen Staaten aus? Tippe alle an."}, options:[{t:{pl:"rządy jednej partii",de:"Herrschaft einer Partei"},ok:1},{t:{pl:"cenzura i propaganda",de:"Zensur und Propaganda"},ok:1},{t:{pl:"wolne wybory co 4 lata",de:"freie Wahlen alle 4 Jahre"},ok:0},{t:{pl:"tajna policja śledziła ludzi",de:"Geheimpolizei überwachte die Menschen"},ok:1}]}],
+   explain:{pl:`<p>Idea: <b>społeczeństwo bezklasowe</b>. Rzeczywistość: <b>dyktatura jednej partii</b>, cenzura, propaganda i tajna policja. Wolnych wyborów nie było.</p>`,de:`<p>Idee: <b>klassenlose Gesellschaft</b>. Wirklichkeit: <b>Diktatur einer Partei</b>, Zensur, Propaganda und Geheimpolizei. Freie Wahlen gab es nicht.</p>`}},
+ { pts:3, title:{pl:"Gospodarka planowa",de:"Planwirtschaft"},
+   parts:[
+    {type:"single", q:{pl:"W gospodarce planowej o produkcji decyduje…",de:"In der Planwirtschaft entscheidet über die Produktion …"}, options:[{t:{pl:"państwo",de:"der Staat"},ok:1},{t:{pl:"klient",de:"der Kunde"},ok:0},{t:{pl:"prywatna firma",de:"eine Privatfirma"},ok:0}]},
+    {type:"single", q:{pl:"W gospodarce rynkowej decydują…",de:"In der Marktwirtschaft entscheiden …"}, options:[{t:{pl:"podaż i popyt (firmy i klienci)",de:"Angebot und Nachfrage (Firmen und Kunden)"},ok:1},{t:{pl:"tylko partia",de:"nur die Partei"},ok:0},{t:{pl:"tajna policja",de:"die Geheimpolizei"},ok:0}]},
+    {type:"single", q:{pl:"Co było typowe w sklepach w PRL?",de:"Was war in polnischen Läden in der PRL-Zeit typisch?"}, options:[{t:{pl:"kolejki i kartki",de:"Schlangen und Lebensmittelkarten"},ok:1},{t:{pl:"ogromny wybór towarów z Zachodu",de:"riesige Auswahl an Westwaren"},ok:0},{t:{pl:"zakupy przez internet",de:"Einkaufen im Internet"},ok:0}]}],
+   explain:{pl:`<p>Gospodarka planowa: decyduje <b>państwo</b>. Gospodarka rynkowa: <b>podaż i popyt</b>. Skutek planowania: braki, <b>kolejki i kartki</b>.</p>`,de:`<p>Planwirtschaft: Es entscheidet der <b>Staat</b>. Marktwirtschaft: <b>Angebot und Nachfrage</b>. Folge der Planung: Mangel, <b>Schlangen und Lebensmittelkarten</b>.</p>`}},
+ { pts:4, title:{pl:"Kolejność wydarzeń",de:"Reihenfolge"},
+   parts:[{type:"order", q:{pl:"Ułóż wydarzenia od najwcześniejszego.",de:"Ordne die Ereignisse vom frühesten an."},
+     items:{pl:["powstanie ZSRR","powstanie NRD","Praska Wiosna","stan wojenny w Polsce","wybory 4 czerwca","upadek muru berlińskiego"],de:["Gründung der Sowjetunion","Gründung der DDR","Prager Frühling","Kriegsrecht in Polen","Wahlen am 4. Juni in Polen","Fall der Berliner Mauer"]}}],
+   explain:{pl:`<ol><li>1922 – ZSRR</li><li>1949 – NRD</li><li>1968 – Praska Wiosna</li><li>13.12.1981 – stan wojenny</li><li>4.06.1989 – wybory</li><li>9.11.1989 – upadek muru</li></ol><p class="note">Wybory w Polsce były przed upadkiem muru – Polska była pierwsza!</p>`,de:`<ol><li>1922 – Sowjetunion</li><li>1949 – DDR</li><li>1968 – Prager Frühling</li><li>13.12.1981 – Kriegsrecht</li><li>4.6.1989 – Wahlen in Polen</li><li>9.11.1989 – Mauerfall</li></ol><p class="note">Die Wahlen in Polen waren vor dem Mauerfall – Polen war zuerst!</p>`}},
+ { pts:5, title:{pl:"Prawda czy fałsz?",de:"Richtig oder falsch?"},
+   parts:[{type:"tf", q:{pl:"Oceń zdania.",de:"Beurteile die Aussagen."}, items:[
+     {t:{pl:"Karol Marks był Rosjaninem.",de:"Karl Marx war Russe."},ok:false},
+     {t:{pl:"Mur berliński miał zatrzymać ucieczki z NRD.",de:"Die Berliner Mauer sollte Fluchten aus der DDR verhindern."},ok:true},
+     {t:{pl:"Solidarność była pierwszym niezależnym związkiem zawodowym w bloku wschodnim.",de:"Die Solidarność war die erste unabhängige Gewerkschaft im Ostblock."},ok:true},
+     {t:{pl:"W PRL odbywały się w pełni wolne wybory.",de:"In der Volksrepublik Polen gab es völlig freie Wahlen."},ok:false},
+     {t:{pl:"Lech Wałęsa dostał Pokojową Nagrodę Nobla.",de:"Lech Wałęsa erhielt den Friedensnobelpreis."},ok:true}]}],
+   explain:{pl:`<ul><li>Fałsz – Marks był <b>Niemcem</b> (ur. w Trewirze).</li><li>Prawda.</li><li>Prawda.</li><li>Fałsz – wybory nie były wolne; nawet w 1989 r. tylko <b>częściowo</b> wolne.</li><li>Prawda – w 1983 r.</li></ul>`,de:`<ul><li>Falsch – Marx war <b>Deutscher</b> (geb. in Trier).</li><li>Richtig.</li><li>Richtig.</li><li>Falsch – die Wahlen waren nicht frei; sogar 1989 nur <b>teilweise</b> frei.</li><li>Richtig – 1983.</li></ul>`}},
+ { pts:4, title:{pl:"Zimna wojna",de:"Kalter Krieg"},
+   parts:[
+    {type:"single", q:{pl:"Zimna wojna to rywalizacja…",de:"Der Kalte Krieg war der Wettstreit zwischen …"}, options:[{t:{pl:"USA i ZSRR",de:"USA und Sowjetunion"},ok:1},{t:{pl:"Polski i Litwy",de:"Polen und Litauen"},ok:0},{t:{pl:"Francji i Anglii",de:"Frankreich und England"},ok:0}]},
+    {type:"single", q:{pl:"Dlaczego wojna była „zimna”?",de:"Warum hieß der Krieg „kalt“?"}, options:[{t:{pl:"bo USA i ZSRR nie walczyły ze sobą bezpośrednio",de:"weil USA und Sowjetunion nicht direkt gegeneinander kämpften"},ok:1},{t:{pl:"bo toczyła się zimą",de:"weil er im Winter stattfand"},ok:0},{t:{pl:"bo walczono na Antarktydzie",de:"weil in der Antarktis gekämpft wurde"},ok:0}]},
+    {type:"single", q:{pl:"Sojusz wojskowy bloku wschodniego (1955):",de:"Militärbündnis des Ostblocks (1955):"}, options:[{t:{pl:"Układ Warszawski",de:"Warschauer Pakt"},ok:1},{t:"NATO",ok:0},{t:{pl:"Liga Narodów",de:"Völkerbund"},ok:0}]},
+    {type:"single", q:{pl:"Granica między Wschodem a Zachodem to…",de:"Die Grenze zwischen Ost und West hieß …"}, options:[{t:{pl:"żelazna kurtyna",de:"Eiserner Vorhang"},ok:1},{t:{pl:"linia Maginota",de:"Maginot-Linie"},ok:0},{t:{pl:"wał pomorski",de:"Pommernwall"},ok:0}]}],
+   explain:{pl:`<p><b>USA i ZSRR</b> rywalizowały bez bezpośredniej wojny – stąd „zimna”. Wschód: <b>Układ Warszawski</b> (1955), Zachód: NATO (1949). Granica: <b>żelazna kurtyna</b>.</p>`,de:`<p><b>USA und Sowjetunion</b> standen sich gegenüber, ohne direkt Krieg zu führen – daher „kalt“. Osten: <b>Warschauer Pakt</b> (1955), Westen: NATO (1949). Grenze: <b>Eiserner Vorhang</b>.</p>`}},
+ { pts:4, title:{pl:"Solidarność",de:"Solidarność"},
+   parts:[
+    {type:"single", q:{pl:"Gdzie powstała Solidarność?",de:"Wo entstand die Solidarność?"}, options:[{t:{pl:"w Stoczni Gdańskiej",de:"auf der Danziger Werft"},ok:1},{t:{pl:"w Moskwie",de:"in Moskau"},ok:0},{t:{pl:"w Pradze",de:"in Prag"},ok:0}]},
+    {type:"single", q:{pl:"Kiedy wprowadzono stan wojenny?",de:"Wann wurde das Kriegsrecht verhängt?"}, options:[{t:{pl:"13 grudnia 1981",de:"13. Dezember 1981"},ok:1},{t:{pl:"9 listopada 1989",de:"9. November 1989"},ok:0},{t:{pl:"31 sierpnia 1980",de:"31. August 1980"},ok:0}]},
+    {type:"single", q:{pl:"Ilu członków miała Solidarność?",de:"Wie viele Mitglieder hatte die Solidarność?"}, options:[{t:{pl:"ok. 10 milionów",de:"etwa 10 Millionen"},ok:1},{t:{pl:"ok. 10 tysięcy",de:"etwa 10 Tausend"},ok:0},{t:{pl:"ok. 100",de:"etwa 100"},ok:0}]},
+    {type:"single", q:{pl:"Kto dodał Polakom odwagi pielgrzymką w 1979 r.?",de:"Wer machte den Polen 1979 mit seiner Reise Mut?"}, options:[{t:{pl:"papież Jan Paweł II",de:"Papst Johannes Paul II."},ok:1},{t:{pl:"Michaił Gorbaczow",de:"Michail Gorbatschow"},ok:0},{t:{pl:"Edward Gierek",de:"Edward Gierek"},ok:0}]}],
+   explain:{pl:`<p>Solidarność powstała w <b>sierpniu 1980</b> w <b>Stoczni Gdańskiej</b>, miała ok. <b>10 mln</b> członków. <b>13 grudnia 1981</b> – stan wojenny. Wcześniej, w 1979 r., odwagi dodała pielgrzymka <b>Jana Pawła II</b>.</p>`,de:`<p>Die Solidarność entstand im <b>August 1980</b> auf der <b>Danziger Werft</b> und hatte etwa <b>10 Mio.</b> Mitglieder. <b>13. Dezember 1981</b> – Kriegsrecht. Schon 1979 hatte die Reise von <b>Johannes Paul II.</b> Mut gemacht.</p>`}},
+ { pts:4, title:{pl:"Koniec komunizmu",de:"Das Ende des Kommunismus"},
+   parts:[
+    {type:"single", q:{pl:"Rozmowy władzy z opozycją w Polsce w 1989 r. to…",de:"Die Gespräche zwischen Regierung und Opposition in Polen 1989 hießen …"}, options:[{t:{pl:"Okrągły Stół",de:"Runder Tisch"},ok:1},{t:{pl:"Wielka Ława",de:"Lange Bank"},ok:0},{t:{pl:"Złoty Tron",de:"Goldener Thron"},ok:0}]},
+    {type:"single", q:{pl:"Kto został pierwszym niekomunistycznym premierem w bloku wschodnim?",de:"Wer wurde der erste nichtkommunistische Regierungschef im Ostblock?"}, options:[{t:{pl:"Tadeusz Mazowiecki",de:"Tadeusz Mazowiecki"},ok:1},{t:{pl:"Wojciech Jaruzelski",de:"Wojciech Jaruzelski"},ok:0},{t:{pl:"Władysław Gomułka",de:"Władysław Gomułka"},ok:0}]},
+    {type:"single", q:{pl:"Co oznacza „głasnost”?",de:"Was bedeutet „Glasnost“?"}, options:[{t:{pl:"jawność, otwartość",de:"Offenheit"},ok:1},{t:{pl:"przemysł",de:"Industrie"},ok:0},{t:{pl:"wojsko",de:"Militär"},ok:0}]},
+    {type:"single", q:{pl:"Kiedy rozpadł się ZSRR?",de:"Wann zerfiel die Sowjetunion?"}, options:[{t:{pl:"w grudniu 1991",de:"im Dezember 1991"},ok:1},{t:{pl:"w czerwcu 1989",de:"im Juni 1989"},ok:0},{t:{pl:"w 1953",de:"1953"},ok:0}]}],
+   explain:{pl:`<p><b>Okrągły Stół</b> (luty–kwiecień 1989) → wybory <b>4 czerwca 1989</b> → premier <b>Tadeusz Mazowiecki</b>. W ZSRR reformy Gorbaczowa: pieriestrojka (przebudowa) i <b>głasnost</b> (jawność). <b>Grudzień 1991</b> – rozpad ZSRR.</p>`,de:`<p><b>Runder Tisch</b> (Februar–April 1989) → Wahlen am <b>4. Juni 1989</b> → Regierungschef <b>Tadeusz Mazowiecki</b>. In der Sowjetunion Gorbatschows Reformen: Perestroika (Umbau) und <b>Glasnost</b> (Offenheit). <b>Dezember 1991</b> – Zerfall der Sowjetunion.</p>`}},
+ { pts:3, title:{pl:"Pojęcia",de:"Begriffe"},
+   parts:[{type:"match", q:{pl:"Dopasuj pojęcia do wyjaśnień.",de:"Ordne die Begriffe zu."},
+     terms:{pl:["proletariat","cenzura","kult jednostki","internowanie","propaganda","żelazna kurtyna"],de:["Proletariat","Zensur","Personenkult","Internierung","Propaganda","Eiserner Vorhang"]},
+     descs:{pl:["zamknięcie bez wyroku sądu","granica między Wschodem a Zachodem","robotnicy","przesadne wychwalanie przywódcy","kontrola tego, co wolno pisać i mówić","wpływanie przez państwo na myśli ludzi"],de:["Einsperren ohne Gerichtsurteil","Grenze zwischen Ost und West","Arbeiter","übertriebene Verehrung eines Anführers","Kontrolle darüber, was man schreiben und sagen darf","der Staat beeinflusst das Denken der Menschen"]},
+     answer:["C","E","D","A","F","B"]}],
+   explain:{pl:`<p>proletariat – C · cenzura – E · kult jednostki – D · internowanie – A · propaganda – F · żelazna kurtyna – B</p>`,de:`<p>Proletariat – C · Zensur – E · Personenkult – D · Internierung – A · Propaganda – F · Eiserner Vorhang – B</p>`}}
+];
+
+
+const NT = TASKS.length, TOTAL = TASKS.reduce((s,t)=>s+t.pts,0);
+const KEY = "komunizm-state-v1";
+let S = null;
+function fresh(){ return { view:"home", card:0, unit:0, cur:0, ans:{}, perm:{}, qc:{}, solved:{}, submitted:false, score:{} }; }
+try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e) { S = null; }
+if (!S || typeof S !== "object" || !S.ans || !S.view) S = fresh();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const tk = (ti,pi) => "t"+ti+"_"+pi, uk = (ui,qi) => "u"+ui+"_"+qi;
+function perm(key, n){
+  if (!S.perm[key] || S.perm[key].length !== n){
+    const a = [...Array(n).keys()];
+    for (let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    S.perm[key] = a;
+  }
+  return S.perm[key];
+}
+const norm = s => String(s||"").toUpperCase().replace(/[\s.,'’_]/g,"").replace(/^0+(?=.)/,"");
+
+// ---------- scoring ----------
+function partResult(p, a){
+  if (p.type === "match"){ let g=0; p.answer.forEach((x,i)=>{ if(a && a[i]===x) g++; }); return [g,p.answer.length]; }
+  if (p.type === "inputs"){ let g=0; p.rows.forEach((r,i)=>{ const v=norm(a&&a[i]); if(r.ans.map(norm).includes(v)||(r.alt||[]).map(norm).includes(v)) g++; }); return [g,p.rows.length]; }
+  if (p.type === "tf"){ let g=0; p.items.forEach((it,i)=>{ if(a && a[i]===it.ok) g++; }); return [g,p.items.length]; }
+  if (p.type === "single"){ return [a!=null && p.options[a] && p.options[a].ok ? 1:0, 1]; }
+  if (p.type === "multi"){ const sel=new Set(a||[]); const ok=p.options.every((o,i)=>!!o.ok===sel.has(i)); return [ok?1:0,1]; }
+  if (p.type === "order"){ const n=L(p.items).length; let g=0; (a||[]).forEach((x,i)=>{ if(x===i) g++; }); return [g,n]; }
+  return [0,1];
+}
+const isRight = (p,a) => { const [g,t]=partResult(p,a); return g===t; };
+function hasAnswer(p,a){
+  if (a==null) return false;
+  if (Array.isArray(a)) return a.some(x => x!=="" && x!=null);
+  return true;
+}
+function taskScore(ti){
+  const t=TASKS[ti]; let g=0,tot=0;
+  t.parts.forEach((p,pi)=>{ const [a,b]=partResult(p, S.ans[tk(ti,pi)]); g+=a/b; tot+=1; });
+  return Math.round(t.pts * g / tot * 2) / 2;
+}
+const taskAnswered = ti => TASKS[ti].parts.some((p,pi)=>hasAnswer(p, S.ans[tk(ti,pi)]));
+const totalScore = () => TASKS.reduce((s,t,i)=> s + (S.submitted ? (S.score[i]||0) : 0), 0);
+const unitSolved = ui => UNITS[ui].qs.filter((q,qi)=>S.solved[uk(ui,qi)]).length;
+const unitDone = ui => unitSolved(ui) === UNITS[ui].qs.length;
+const allUnitsDone = () => UNITS.every((u,i)=>unitDone(i));
+const exTotal = UNITS.reduce((s,u)=>s+u.qs.length,0);
+const exSolved = () => UNITS.reduce((s,u,i)=>s+unitSolved(i),0);
+const fmt = n => (Math.round(n*2)/2).toLocaleString(lang==="pl"?"pl-PL":"de-DE");
+
+// ---------- render helpers ----------
+const $ = id => document.getElementById(id);
+const go = (patch) => { Object.assign(S, patch); save(); render(); window.scrollTo({top:0}); };
+function btn(txt, cls, fn){ const b=document.createElement("button"); b.type="button"; b.className="btn "+(cls||""); b.textContent=txt; b.onclick=fn; return b; }
+function navBtn(nav, txt, cls, fn, label){ const b=document.createElement("button"); b.type="button"; b.textContent=txt; if(cls) b.className=cls; if(label) b.setAttribute("aria-label",label); b.onclick=fn; nav.appendChild(b); return b; }
+
+function renderHeader(){
+  document.documentElement.lang = lang;
+  $("title").innerHTML = `${esc(L(UI.title))}<small>${esc(L(UI.sub))}</small>`;
+  $("lang-pl").setAttribute("aria-pressed", lang==="pl"); $("lang-de").setAttribute("aria-pressed", lang==="de");
+  const sc=$("score");
+  if (S.view==="test" && S.submitted) sc.textContent = `${L(UI.testL)}: ${fmt(totalScore())} / ${TOTAL} ${L(UI.pts)}`;
+  else if (S.view==="test") sc.textContent = `${L(UI.testL)}`;
+  else sc.textContent = `${L(UI.exProg)}: ${exSolved()} / ${exTotal}`;
+  const nav=$("nav"); nav.innerHTML=""; nav.hidden = S.view==="home";
+  if (S.view==="home") return;
+  navBtn(nav, "☰ "+L(UI.menu), "res", ()=>go({view:"home"}));
+  if (S.view==="cards"){
+    CARDS.forEach((c,i)=>navBtn(nav, i+1, S.card===i?"cur":"", ()=>go({card:i}), `${L(UI.card)} ${i+1}`));
+  } else if (S.view==="unit"){
+    UNITS.forEach((u,i)=>{
+      let cls = S.unit===i ? "cur" : "";
+      if (unitDone(i)) cls+=" done-ok"; else if (unitSolved(i)>0) cls+=" done-part";
+      navBtn(nav, i+1, cls, ()=>go({unit:i}), `${L(UI.exercise)} ${i+1}`);
+    });
+  } else {
+    TASKS.forEach((t,i)=>{
+      let cls = S.cur===i ? "cur" : "";
+      if (S.submitted) cls += S.score[i]===t.pts ? " done-ok" : " done-part";
+      else if (taskAnswered(i)) cls += " answered";
+      navBtn(nav, i+1, cls, ()=>go({cur:i}), `${L(UI.task)} ${i+1}`);
+    });
+    navBtn(nav, S.submitted?L(UI.result):L(UI.submit), "res"+(S.cur===NT?" cur":""), ()=>go({cur:NT}));
+  }
+}
+
+function optBtn(html, cls, on, onClick, disabled){
+  const b=document.createElement("button"); b.type="button"; b.className="opt "+cls+(on?" on":""); b.disabled=!!disabled;
+  b.setAttribute("aria-pressed", on?"true":"false");
+  b.innerHTML = `<span class="mk">${on?"✓":""}</span><span style="min-width:0;flex:1">${html}</span>`;
+  b.onclick=onClick; return b;
+}
+
+function renderPart(key, p, box, checked){
+  let a=S.ans[key];
+  const wrap=document.createElement("div"); wrap.className="part";
+  if (p.q) wrap.insertAdjacentHTML("beforeend", `<div class="q">${esc(L(p.q))}</div>`);
+  const set = v => { S.ans[key]=v; save(); render(); };
+
+  if (p.type==="single" || p.type==="multi"){
+    const multi = p.type==="multi";
+    const holder=document.createElement("div"); holder.className="opts";
+    perm(key, p.options.length).forEach(i=>{
+      const o=p.options[i]; const on = multi ? (a||[]).includes(i) : a===i;
+      let cls = multi ? "" : "radio";
+      if (checked){ if (on && o.ok) cls+=" is-ok"; else if (on && !o.ok) cls+=" is-bad"; else if (!on && o.ok) cls+=" miss"; }
+      holder.appendChild(optBtn(esc(L(o.t)), cls, on, ()=>{
+        if (multi){ const s=new Set(a||[]); s.has(i)?s.delete(i):s.add(i); set([...s]); } else set(i);
+      }, checked));
+    });
+    wrap.appendChild(holder);
+  }
+  else if (p.type==="tf"){
+    const holder=document.createElement("div"); holder.className="tfl";
+    p.items.forEach((it,i)=>{
+      const row=document.createElement("div"); row.className="tfrow";
+      const cur = a ? a[i] : undefined;
+      if (checked) row.classList.add(cur===it.ok ? "is-ok" : "is-bad");
+      row.insertAdjacentHTML("beforeend", `<span class="tft">${esc(L(it.t))}</span>`);
+      const bs=document.createElement("div"); bs.className="tfb";
+      [true,false].forEach((v,j)=>{
+        const b=document.createElement("button"); b.type="button"; b.textContent=PF[lang][j];
+        b.className = cur===v ? "on" : ""; b.disabled=checked; b.setAttribute("aria-pressed", cur===v?"true":"false");
+        b.onclick=()=>{ const nv=(a||Array(p.items.length).fill(null)).slice(); nv[i]=v; set(nv); };
+        bs.appendChild(b);
+      });
+      row.appendChild(bs);
+      if (checked && cur!==it.ok) row.insertAdjacentHTML("beforeend", `<span class="fix">→ ${esc(PF[lang][it.ok?0:1])}</span>`);
+      holder.appendChild(row);
+    });
+    wrap.appendChild(holder);
+  }
+  else if (p.type==="match"){
+    const terms=L(p.terms), descs=L(p.descs), n=terms.length;
+    wrap.insertAdjacentHTML("beforeend", `<div class="match"><ol>${terms.map((t,i)=>`<li><b>${i+1})</b><span>${esc(t)}</span></li>`).join("")}</ol><ul>${descs.map((d,i)=>`<li><b>${LET[i]}.</b><span>${esc(d)}</span></li>`).join("")}</ul></div>`);
+    const g=document.createElement("div"); g.className="mgrid"; g.style.setProperty("--n", n);
+    for (let i=0;i<n;i++){
+      const c=document.createElement("div"); c.innerHTML=`<span>${i+1}</span>`;
+      const sel=document.createElement("select"); sel.id=`${key}_m${i}`; sel.setAttribute("aria-label", `${i+1}`); sel.disabled=checked;
+      sel.innerHTML = `<option value="">–</option>` + LET.slice(0,descs.length).split("").map(x=>`<option${a&&a[i]===x?" selected":""}>${x}</option>`).join("");
+      if (checked) sel.className = (a&&a[i]===p.answer[i]) ? "is-ok" : "is-bad";
+      sel.onchange=()=>{ const v=(a||Array(n).fill("")).slice(); v[i]=sel.value; S.ans[key]=v; a=v; save(); renderHeader(); };
+      c.appendChild(sel); g.appendChild(c);
+    }
+    wrap.appendChild(g);
+    if (checked && !isRight(p,a)) wrap.insertAdjacentHTML("beforeend", `<div class="fix">${L(UI.correctIs)} ${p.answer.map((x,i)=>`${i+1}–${x}`).join(", ")}</div>`);
+  }
+  else if (p.type==="inputs"){
+    const g=document.createElement("div"); g.className="opts";
+    p.rows.forEach((r,i)=>{
+      const row=document.createElement("div"); row.className="inrow";
+      if (r.pre) row.insertAdjacentHTML("beforeend", `<span>${esc(L(r.pre))}</span>`);
+      const inp=document.createElement("input"); inp.id=`${key}_i${i}`; inp.inputMode="numeric"; inp.autocomplete="off"; inp.spellcheck=false;
+      inp.value=(a&&a[i])||""; inp.disabled=checked; inp.placeholder="…";
+      inp.oninput=()=>{ const v=(a||Array(p.rows.length).fill("")).slice(); v[i]=inp.value; S.ans[key]=v; a=v; save(); };
+      inp.onblur=()=>renderHeader();
+      row.appendChild(inp);
+      if (checked){
+        const v=norm(a&&a[i]); const main=r.ans.map(norm).includes(v); const alt=(r.alt||[]).map(norm).includes(v);
+        inp.className = (main||alt) ? "is-ok" : "is-bad";
+        if (alt) row.insertAdjacentHTML("beforeend", `<span class="fix">✓ (${L(UI.also)} ${r.show||r.ans[0]})</span>`);
+        else if (!main) row.insertAdjacentHTML("beforeend", `<span class="fix">→ ${r.show||r.ans[0]}</span>`);
+      }
+      g.appendChild(row);
+    });
+    wrap.appendChild(g);
+  }
+  else if (p.type==="order"){
+    const items=L(p.items); const seq=a||[]; const pm=perm(key, items.length);
+    wrap.insertAdjacentHTML("beforeend", `<div class="section-label">${esc(L(UI.yourOrder))}</div>`);
+    const list=document.createElement("div"); list.className="order-list";
+    if (!seq.length) list.innerHTML=`<div class="empty">${esc(L(UI.none))}</div>`;
+    seq.forEach((x,pos)=>{
+      let cls=""; if (checked) cls = x===pos ? "is-ok" : "is-bad";
+      const b=optBtn(esc(items[x]), cls, false, ()=>{ set(seq.filter((_,j)=>j!==pos)); }, checked);
+      b.querySelector(".mk").textContent=pos+1; list.appendChild(b);
+    });
+    wrap.appendChild(list);
+    if (!checked){
+      const rest=pm.filter(x=>!seq.includes(x));
+      if (rest.length){
+        wrap.insertAdjacentHTML("beforeend", `<div class="section-label">${esc(L(UI.tapOrder))}</div>`);
+        const pool=document.createElement("div"); pool.className="order-pool";
+        rest.forEach(x=>{ const b=optBtn(esc(items[x]), "", false, ()=>set([...seq,x])); b.querySelector(".mk").textContent="+"; pool.appendChild(b); });
+        wrap.appendChild(pool);
+      }
+      if (seq.length){ const c=btn(L(UI.clear),"",()=>set([])); c.style.alignSelf="flex-start"; wrap.appendChild(c); }
+    } else if (!isRight(p,a)) {
+      wrap.insertAdjacentHTML("beforeend", `<div class="fix">${L(UI.correctIs)} ${items.map((t,i)=>`${i+1}. ${esc(t)}`).join(" · ")}</div>`);
+    }
+  }
+  box.appendChild(wrap);
+}
+
+// ---------- views ----------
+const cardHTML = i => `<div class="lcard">${L(CARDS[i].b)}</div>`;
+
+function renderHome(){
+  const box=document.createElement("div"); box.style.cssText="display:flex;flex-direction:column;gap:16px";
+  const c0=document.createElement("section"); c0.className="card";
+  c0.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.step0))}</h2><div class="pts">${CARDS.length}</div></div><p style="margin:0;color:var(--muted)">${esc(L(UI.step0t))}</p>`);
+  const cl=document.createElement("div"); cl.className="cardlist";
+  CARDS.forEach((c,i)=>{ const b=document.createElement("button"); b.type="button"; b.className="chipc"; b.innerHTML=`<b>${i+1}</b> ${esc(L(c.t))}`; b.onclick=()=>go({view:"cards",card:i}); cl.appendChild(b); });
+  c0.appendChild(cl);
+  const a0=document.createElement("div"); a0.className="actions"; a0.appendChild(btn(L(UI.readCards),"primary",()=>go({view:"cards",card:0}))); c0.appendChild(a0);
+  box.appendChild(c0);
+
+  const c1=document.createElement("section"); c1.className="card";
+  c1.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.step1))}</h2><div class="pts">${exSolved()} / ${exTotal}</div></div><p style="margin:0;color:var(--muted)">${esc(L(UI.step1t))}</p>`);
+  const grid=document.createElement("div"); grid.className="units";
+  UNITS.forEach((u,i)=>{
+    const s=unitSolved(i), n=u.qs.length;
+    const b=document.createElement("button"); b.type="button"; b.className="unit"+(s===n?" done":"");
+    b.innerHTML=`<span class="un">${s===n?"✓":i+1}</span><span class="ut">${esc(L(u.title))}</span><span class="up"><i style="width:${Math.round(s/n*100)}%"></i></span><span class="uc">${s} / ${n}</span>`;
+    b.onclick=()=>go({view:"unit", unit:i});
+    grid.appendChild(b);
+  });
+  c1.appendChild(grid); box.appendChild(c1);
+
+  const c2=document.createElement("section"); c2.className="card testcard";
+  const done=allUnitsDone();
+  c2.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.step2))}</h2><div class="pts">${S.submitted?`${fmt(totalScore())} / ${TOTAL} ${L(UI.pts)}`:`${TOTAL} ${L(UI.pts)}`}</div></div><p style="margin:0;color:var(--muted)">${esc(L(UI.step2t))}</p><p class="note" style="margin:0">${esc(done?L(UI.ready):L(UI.testHint))}</p>`);
+  const act=document.createElement("div"); act.className="actions";
+  const started = TASKS.some((t,i)=>taskAnswered(i));
+  act.appendChild(btn(S.submitted?L(UI.showRes):(started?L(UI.contTest):L(UI.startTest)), done||started||S.submitted?"primary":"", ()=>go({view:"test", cur:S.submitted?NT:(started?S.cur:0)})));
+  c2.appendChild(act); box.appendChild(c2);
+
+  const reset=btn(L(UI.resetAll),"",null); reset.style.alignSelf="flex-start";
+  let armed=false; reset.onclick=()=>{ if(!armed){ armed=true; reset.textContent=L(UI.sure); reset.classList.add("primary"); return; } S=fresh(); save(); render(); };
+  box.appendChild(reset);
+  return box;
+}
+
+function renderCard(ci){
+  const card=document.createElement("section"); card.className="card";
+  card.insertAdjacentHTML("beforeend", `<div class="thead"><h2><span>${L(UI.card)} ${ci+1}.</span>${esc(L(CARDS[ci].t))}</h2><div class="pts">${ci+1} / ${CARDS.length}</div></div>${cardHTML(ci)}`);
+  const act=document.createElement("div"); act.className="actions";
+  if (ci>0) act.appendChild(btn(L(UI.prev),"",()=>go({card:ci-1})));
+  if (ci<CARDS.length-1) act.appendChild(btn(L(UI.next),"primary",()=>go({card:ci+1})));
+  else act.appendChild(btn(L(UI.toExercises),"primary",()=>go({view:"unit",unit:0})));
+  card.appendChild(act);
+  return card;
+}
+
+function renderUnit(ui){
+  const u=UNITS[ui];
+  const card=document.createElement("section"); card.className="card";
+  card.insertAdjacentHTML("beforeend", `<div class="thead"><h2><span>${L(UI.exercise)} ${ui+1}.</span>${esc(L(u.title))}</h2><div class="pts">${unitSolved(ui)} / ${u.qs.length}</div></div>`);
+  if (u.cards && u.cards.length){
+    card.insertAdjacentHTML("beforeend", `<details class="cards"><summary>📖 ${esc(L(UI.cardsHere))}</summary>${u.cards.map(i=>`<h3>${esc(L(CARDS[i].t))}</h3>${cardHTML(i)}`).join("")}</details>`);
+  }
+  u.qs.forEach((q,qi)=>{
+    const key=uk(ui,qi), checked=!!S.qc[key];
+    const qb=document.createElement("div"); qb.className="qbox"+(checked?(isRight(q,S.ans[key])?" ok":" bad"):"");
+    qb.insertAdjacentHTML("beforeend", `<div class="qn">${qi+1}</div>`);
+    const inner=document.createElement("div"); inner.className="qin";
+    renderPart(key, q, inner, checked);
+    if (checked){
+      const right=isRight(q,S.ans[key]);
+      inner.insertAdjacentHTML("beforeend", `<div class="verdict ${right?"ok":"bad"}">${right?"✓ "+esc(L(UI.good)):"✗ "+esc(L(UI.notYet))}</div><p class="tip"><b>${esc(L(UI.tipL))}</b> ${esc(L(q.tip))}</p>`);
+      if (!right){ const r=btn(L(UI.tryAgain),"",()=>{ delete S.qc[key]; delete S.ans[key]; delete S.perm[key]; save(); render(); }); r.style.alignSelf="flex-start"; inner.appendChild(r); }
+    } else {
+      const c=btn(L(UI.check),"primary",()=>{ S.qc[key]=true; if (isRight(q,S.ans[key])) S.solved[key]=true; save(); render(); });
+      c.style.alignSelf="flex-start"; inner.appendChild(c);
+    }
+    qb.appendChild(inner); card.appendChild(qb);
+  });
+  if (unitDone(ui)) card.insertAdjacentHTML("beforeend", `<div class="verdict ok">✓ ${esc(L(UI.unitDone))}</div>`);
+  const act=document.createElement("div"); act.className="actions";
+  if (ui>0) act.appendChild(btn(L(UI.prev),"",()=>go({unit:ui-1})));
+  if (ui<UNITS.length-1) act.appendChild(btn(L(UI.nextUnit), unitDone(ui)?"primary":"", ()=>go({unit:ui+1})));
+  else act.appendChild(btn(L(UI.toTest), "primary", ()=>go({view:"home"})));
+  card.appendChild(act);
+  return card;
+}
+
+function renderTask(ti){
+  const t=TASKS[ti], checked=S.submitted;
+  const card=document.createElement("section"); card.className="card";
+  card.insertAdjacentHTML("beforeend", `<div class="thead"><h2><span>${ti+1}.</span>${esc(L(t.title))}</h2><div class="pts">${checked?fmt(S.score[ti]):"……"} / ${t.pts} ${L(UI.pts)}</div></div>`);
+  t.parts.forEach((p,pi)=>renderPart(tk(ti,pi),p,card,checked));
+  if (checked){
+    const sc=S.score[ti]; const cls = sc===t.pts ? "ok" : sc>0 ? "part" : "bad";
+    card.insertAdjacentHTML("beforeend", `<div class="verdict ${cls}">${cls==="ok"?"✓":cls==="part"?"◐":"✗"} ${esc(L(UI[cls]))} · ${fmt(sc)} / ${t.pts} ${L(UI.pts)}</div>`);
+    card.insertAdjacentHTML("beforeend", `<div class="explain"><h3>${esc(L(UI.explain))}</h3>${L(t.explain)}</div>`);
+  }
+  const act=document.createElement("div"); act.className="actions";
+  if (ti>0) act.appendChild(btn(L(UI.prev),"",()=>go({cur:ti-1})));
+  act.appendChild(btn(ti<NT-1?L(UI.next):(checked?L(UI.result):L(UI.finish)), "primary", ()=>go({cur:ti+1})));
+  card.appendChild(act);
+  return card;
+}
+
+function renderTestEnd(){
+  const card=document.createElement("section"); card.className="card";
+  if (!S.submitted){
+    card.insertAdjacentHTML("beforeend", `<div class="thead"><h2>${esc(L(UI.submitTitle))}</h2></div><p style="margin:0">${esc(L(UI.submitText))}</p>`);
+    let rows=""; TASKS.forEach((t,i)=>{ const a=taskAnswered(i); rows+=`<tr><td>${i+1}. ${esc(L(t.title))}</td><td style="color:${a?"var(--ok)":"var(--bad)"};font-family:var(--f-body)">${a?"✓ "+esc(L(UI.answered)):"○ "+esc(L(UI.open))}</td></tr>`; });
+    card.insertAdjacentHTML("beforeend", `<table class="restable">${rows}</table>`);
+    const act=document.createElement("div"); act.className="actions";
+    act.appendChild(btn(L(UI.prev),"",()=>go({cur:NT-1})));
+    const sb=btn(L(UI.submit),"primary",null); let armed=false;
+    sb.onclick=()=>{ if(!armed){ armed=true; sb.textContent=L(UI.submitSure); return; } S.submitted=true; TASKS.forEach((t,i)=>{ S.score[i]=taskScore(i); }); go({cur:NT}); };
+    act.appendChild(sb); card.appendChild(act);
+    return card;
+  }
+  const tot=totalScore();
+  card.insertAdjacentHTML("beforeend", `<div class="section-label">${esc(L(UI.resIntro))}</div><div class="big">${fmt(tot)} <span style="font-size:1.4rem;color:var(--muted)">/ ${TOTAL} ${L(UI.pts)}</span></div><div class="bar2"><i style="width:${Math.round(tot/TOTAL*100)}%"></i></div>`);
+  let rows=""; TASKS.forEach((t,i)=>{ rows+=`<tr><td>${i+1}. ${esc(L(t.title))}</td><td>${fmt(S.score[i])} / ${t.pts}</td></tr>`; });
+  card.insertAdjacentHTML("beforeend", `<table class="restable">${rows}</table><p class="note" style="margin:0">${esc(L(UI.seeExpl))}</p>`);
+  const act=document.createElement("div"); act.className="actions";
+  const nb=btn(L(UI.newTest),"",null); let armed=false;
+  nb.onclick=()=>{ if(!armed){ armed=true; nb.textContent=L(UI.sure); nb.classList.add("primary"); return; }
+    Object.keys(S.ans).forEach(k2=>{ if(k2[0]==="t") delete S.ans[k2]; }); Object.keys(S.perm).forEach(k2=>{ if(k2[0]==="t") delete S.perm[k2]; });
+    S.submitted=false; S.score={}; go({cur:0}); };
+  act.appendChild(btn(L(UI.menu),"",()=>go({view:"home"}))); act.appendChild(nb); card.appendChild(act);
+  return card;
+}
+
+function render(){
+  renderHeader();
+  const m=$("main"); m.innerHTML="";
+  if (S.view==="home") m.appendChild(renderHome());
+  else if (S.view==="cards") m.appendChild(renderCard(Math.min(S.card||0, CARDS.length-1)));
+  else if (S.view==="unit") m.appendChild(renderUnit(Math.min(S.unit||0, UNITS.length-1)));
+  else m.appendChild(S.cur>=NT ? renderTestEnd() : renderTask(S.cur));
+}
+const setLang = l => { lang=l; try{localStorage.setItem("komunizm-lang",lang);}catch(e){} render(); };
+$("lang-pl").onclick=()=>setLang("pl");
+$("lang-de").onclick=()=>setLang("de");
+render();
+})();
+</script>
+</body></html>

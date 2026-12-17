@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Titus · Nauka</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1b1f24;--muted:#5d6670;--acc:#2350d8;--line:#dfe3e8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh}
+header{flex:none;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.home{border:0;background:none;font-size:20px;font-weight:800;color:var(--ink);cursor:pointer;padding:6px 4px;white-space:nowrap}
+.home span{color:var(--acc)}
+select{flex:1;min-width:220px;font:inherit;font-size:18px;font-weight:600;padding:12px 14px;border:2px solid var(--acc);border-radius:12px;background:#fff;color:var(--ink);appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--acc) 50%),linear-gradient(135deg,var(--acc) 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 15px) 50%;background-size:7px 7px;background-repeat:no-repeat;padding-right:42px}
+.newtab{font-size:14px;color:var(--muted);text-decoration:none;padding:8px;white-space:nowrap}
+main{flex:1;min-height:0;position:relative}
+iframe{border:0;width:100%;height:100%;display:block;background:#fff}
+#grid{height:100%;overflow:auto;padding:18px 14px 40px;-webkit-overflow-scrolling:touch}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 4px 10px}
+h2:first-child{margin-top:4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;font:inherit;cursor:pointer;display:flex;gap:12px;align-items:center;min-height:76px}
+.tile:active{transform:scale(.98)}
+.tile .ic{font-size:30px;flex:none}
+.tile b{display:block;font-size:17px}
+.tile small{color:var(--muted);font-size:14px}
+.hint{color:var(--muted);margin:0 4px 6px;font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <button class="home" id="home" type="button" title="Übersicht">📚 Titus <span>· Nauka</span></button>
+  <select id="pick" aria-label="Test wählen / Wybierz test"></select>
+  <a class="newtab" id="newtab" href="#" target="_blank" rel="noopener" hidden>↗ eigenes Fenster</a>
+</header>
+<main id="main"><div id="grid"></div></main>
+<script>
+const BASE = "https://dentalelements24.github.io/";
+const GROUPS = [
+ ["Egzaminy klasa 7 · Prüfungen Klasse 7", [
+  ["biologia-o07","🧬","Biologia","Biologie"],
+  ["edukacja-zdrowotna-o07","❤️","Edukacja zdrowotna","Gesundheitserziehung"],
+  ["fizyka-o07","⚡","Fizyka","Physik"],
+  ["geografia-o07","🗺️","Geografia","Geografie"],
+  ["matematyka-o07","➗","Matematyka","Mathe"],
+  ["informatyka-o07","💻","Informatyka","Informatik"],
+  ["jezyk-polski-o07","📖","Język polski","Polnisch"],
+  ["jezyk-niemiecki-o07","🇩🇪","Język niemiecki","Deutsch"],
+  ["jezyk-angielski-o07","🇬🇧","Język angielski","Englisch"],
+  ["jezyk-hiszpanski-o07","🇪🇸","Język hiszpański","Spanisch"],
+  ["jezyk-rosyjski-o07","🇷🇺","Język rosyjski","Russisch"]]],
+ ["Historia · Geschichte", [
+  ["historia-grunwald","⚔️","Bitwa pod Grunwaldem","Schlacht bei Grunwald"],
+  ["historia-komunizm","🚩","Komunizm","Kommunismus"]]],
+ ["Niemcy · Deutschland", [
+  ["bundeslaender","🏛️","Bundesländer","Bundesländer und Hauptstädte"]]]
+];
+const ALL = GROUPS.flatMap(g => g[1]);
+const pick = document.getElementById("pick"), main = document.getElementById("main"), grid = document.getElementById("grid"), newtab = document.getElementById("newtab");
+
+// Auswahlliste
+const o0 = new Option("— Wybierz test · Test auswählen —", ""); pick.add(o0);
+for (const [g, items] of GROUPS) { const og = document.createElement("optgroup"); og.label = g;
+  for (const [id, ic, pl, de] of items) og.appendChild(new Option(`${ic}  ${pl} · ${de}`, id)); pick.appendChild(og); }
+
+// Übersicht mit Kacheln
+let html = `<p class="hint">Wybierz test u góry albo dotknij kafelka. · Oben auswählen oder eine Kachel antippen.</p>`;
+for (const [g, items] of GROUPS) { html += `<h2>${g}</h2><div class="tiles">`;
+  for (const [id, ic, pl, de] of items) html += `<button class="tile" type="button" data-id="${id}"><span class="ic">${ic}</span><span><b>${pl}</b><small>${de}</small></span></button>`;
+  html += `</div>`; }
+grid.innerHTML = html;
+grid.addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) go(t.dataset.id); });
+
+let frame = null;
+function show(id) {
+  const item = ALL.find(x => x[0] === id);
+  if (!item) { pick.value = ""; newtab.hidden = true; if (frame) { frame.remove(); frame = null; } grid.hidden = false; document.title = "Titus · Nauka"; return; }
+  pick.value = id; grid.hidden = true; newtab.hidden = false; newtab.href = BASE + id + "/";
+  if (!frame) { frame = document.createElement("iframe"); frame.title = "Test"; main.appendChild(frame); }
+  if (frame.dataset.id !== id) { frame.src = BASE + id + "/"; frame.dataset.id = id; }
+  document.title = item[2] + " · Titus";
+}
+function go(id) { if (location.hash.slice(1) !== id) location.hash = id; else show(id); try { localStorage.setItem("nauka-last", id); } catch (e) {} }
+pick.addEventListener("change", () => go(pick.value));
+document.getElementById("home").addEventListener("click", () => go(""));
+addEventListener("hashchange", () => show(decodeURIComponent(location.hash.slice(1))));
+show(decodeURIComponent(location.hash.slice(1)));
+</script>
+</body>
+</html>

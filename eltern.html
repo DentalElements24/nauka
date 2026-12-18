@@ -74,7 +74,7 @@ async function load(){
   sessionStorage.setItem("eltern-pin", pin);
   try { if (localStorage.getItem("nauka-notrack") === null) { localStorage.setItem("nauka-notrack","1"); $("notrack").checked = true; } } catch(e){}
   $("login").hidden = true; $("out").hidden = false;
-  render((await r.json()).events || []);
+  render(((await r.json()).events || []).filter(e => !String(e.s).startsWith("k12-")));
 }
 
 function render(ev){

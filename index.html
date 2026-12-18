@@ -14,6 +14,7 @@ header{flex:none;background:var(--card);border-bottom:1px solid var(--line);padd
 .home{border:0;background:none;font-size:20px;font-weight:800;color:var(--ink);cursor:pointer;padding:6px 4px;white-space:nowrap}
 .home span{color:var(--acc)}
 select{flex:1;min-width:220px;font:inherit;font-size:18px;font-weight:600;padding:12px 14px;border:2px solid var(--acc);border-radius:12px;background:#fff;color:var(--ink);appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--acc) 50%),linear-gradient(135deg,var(--acc) 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 15px) 50%;background-size:7px 7px;background-repeat:no-repeat;padding-right:42px}
+.today{font-size:15px;font-weight:600;color:#1a7f45;background:#e7f6ed;border-radius:999px;padding:6px 12px;white-space:nowrap}
 .newtab{font-size:14px;color:var(--muted);text-decoration:none;padding:8px;white-space:nowrap}
 main{flex:1;min-height:0;position:relative}
 iframe{border:0;width:100%;height:100%;display:block;background:#fff}
@@ -33,6 +34,7 @@ h2:first-child{margin-top:4px}
 <header>
   <button class="home" id="home" type="button" title="Übersicht">📚 Titus <span>· Nauka</span></button>
   <select id="pick" aria-label="Test wählen / Wybierz test"></select>
+  <span class="today" id="today"></span>
   <a class="newtab" id="newtab" href="#" target="_blank" rel="noopener" hidden>↗ eigenes Fenster</a>
 </header>
 <main id="main"><div id="grid"></div></main>
@@ -74,12 +76,13 @@ grid.innerHTML = html;
 grid.addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) go(t.dataset.id); });
 
 let frame = null;
+window.NAUKA_CURRENT = () => frame ? frame.dataset.id : "";
 function show(id) {
   const item = ALL.find(x => x[0] === id);
   if (!item) { pick.value = ""; newtab.hidden = true; if (frame) { frame.remove(); frame = null; } grid.hidden = false; document.title = "Titus · Nauka"; return; }
   pick.value = id; grid.hidden = true; newtab.hidden = false; newtab.href = BASE + id + "/";
   if (!frame) { frame = document.createElement("iframe"); frame.title = "Test"; main.appendChild(frame); }
-  if (frame.dataset.id !== id) { frame.src = BASE + id + "/"; frame.dataset.id = id; }
+  if (frame.dataset.id !== id) { frame.src = BASE + id + "/"; frame.dataset.id = id; frame.onload = () => window.NAUKA_HOOK && NAUKA_HOOK(frame); window.NAUKA_OPEN && NAUKA_OPEN(id); }
   document.title = item[2] + " · Titus";
 }
 function go(id) { if (location.hash.slice(1) !== id) location.hash = id; else show(id); try { localStorage.setItem("nauka-last", id); } catch (e) {} }
@@ -88,5 +91,6 @@ document.getElementById("home").addEventListener("click", () => go(""));
 addEventListener("hashchange", () => show(decodeURIComponent(location.hash.slice(1))));
 show(decodeURIComponent(location.hash.slice(1)));
 </script>
+<script src="track.js"></script>
 </body>
 </html>

@@ -51,4 +51,5 @@ addEventListener("storage", e => {
   poke();
 });
 window.NAUKA_OPEN = s => send(s, "open", {});
+if (cur()) { send(cur(), "open", {}); const fr = document.querySelector("iframe"); if (fr) window.NAUKA_HOOK(fr); }
 })();
